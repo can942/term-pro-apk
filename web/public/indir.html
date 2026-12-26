@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>El Terminali v2 — Kurulum</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="theme-color" content="#0f243d" />
+  <script src="./sync-config.js?v=2026122565"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 18px; background: #08111f; color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex; align-items: center; justify-content: center; min-height: 100dvh;
+    }
+    .box {
+      background: #12233c; border: 1.5px solid #25416a; border-radius: 20px;
+      padding: 24px 20px; max-width: 430px; width: 100%; text-align: center;
+      box-shadow: 0 18px 44px rgba(0,0,0,.45);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: rgba(56,189,248,.16); color: #38bdf8; border: 1px solid rgba(56,189,248,.4);
+      margin-bottom: 10px;
+    }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; min-height: 50px; border-radius: 13px; border: none;
+      font-weight: 800; font-size: 15px; text-decoration: none; cursor: pointer; margin-top: 10px;
+    }
+    .btn-apk { background: linear-gradient(135deg, #22c55e, #16a34a); color: #052e16; box-shadow: 0 8px 20px rgba(34,197,94,.3); }
+    .btn-web { background: #38bdf8; color: #082f49; }
+    .btn-sec { background: #1a3052; color: #f1f5f9; border: 1px solid #2d4d7a; }
+    .guide {
+      text-align: left; background: #0a1526; border: 1px solid #223b5e;
+      border-radius: 13px; padding: 13px 14px; margin-top: 14px;
+      font-size: 13px; line-height: 1.6; color: #cbd5e1;
+    }
+    .guide strong { color: #fff; }
+    .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; text-align: left; }
+    .feat { background: #0a1526; border: 1px solid #1e3a5f; border-radius: 10px; padding: 8px 9px; font-size: 11.5px; color: #cbd5e1; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <img src="./icon-192.png" alt="El Terminali v2" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;box-shadow:0 6px 18px rgba(0,0,0,.35);" />
+    <div id="osPill" class="pill">El Terminali v2 • Akıllı Kurulum</div>
+    <h2 style="margin:0 0 6px; font-size:21px;">El Terminali v2</h2>
+    <p id="subDesc" style="color:#94a3b8; font-size:13px; margin:0 0 8px; line-height:1.45;"></p>
+
+    <div id="androidZone" style="display:none;">
+      <a id="btnApkDownload" href="#" class="btn btn-apk">Android Uygulamasını İndir (APK)</a>
+      <div class="feats">
+        <div class="feat">Ana Ekran RKS Widget</div>
+        <div class="feat">İkon Üzeri RKS Sayısı</div>
+        <div class="feat">Kilit Ekranı Alarmları</div>
+        <div class="feat">ML Kit Hızlı Okuma</div>
+      </div>
+      <a href="/" class="btn btn-sec" style="min-height:42px; font-size:13.5px;">APK Kurmadan Web'den Aç</a>
+      <div class="guide">
+        <strong>Android Kurulumu (30 sn):</strong><br/>
+        1. Yukarıdaki yeşil butona basıp <strong>El_Terminali_v2.apk</strong> dosyasını indir.<br/>
+        2. İnen dosyaya dokun; sorarsa <strong>Bu kaynaktan izin ver</strong> seçeneğini aç ve <strong>Yükle</strong> de.<br/>
+        3. Açılınca Ayarlar'dan bildirim ve pil izinlerini 1 kez onayla — web güncellemeleri otomatik gelir.
+      </div>
+    </div>
+
+    <div id="iosZone" style="display:none;">
+      <a href="/" class="btn btn-web">Uygulamayı Aç</a>
+      <div class="guide">
+        <strong>iPhone (Safari) Ana Ekrana Ekleme:</strong><br/>
+        1. Yukarıdaki <strong>Uygulamayı Aç</strong> butonuna dokun.<br/>
+        2. Safari'nin alt ortasındaki <strong>Paylaş</strong> simgesine bas.<br/>
+        3. <strong>Ana Ekrana Ekle &rarr; Ekle</strong> seç — tam ekran uygulama olarak açılır.
+      </div>
+    </div>
+
+    <div id="desktopZone" style="display:none;">
+      <button id="btnInstallPwa" class="btn btn-web" style="display:none;" type="button">Uygulamayı Kur</button>
+      <a href="/" class="btn btn-web">Uygulamayı Aç</a>
+      <a id="btnApkDesktop" href="#" class="btn btn-sec" style="min-height:42px; font-size:13.5px;">Android APK İndir</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const installed = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true || !!window.AndroidBridge;
+      if (installed) {
+        localStorage.setItem('et_v2_installed', '1');
+        window.location.replace('/');
+        return;
+      }
+      const cfg = window.APP_CONFIG || {};
+      const apkUrl = cfg.APK_DOWNLOAD_URL || 'https://github.com/can942/term-pro-apk/releases/latest/download/El_Terminali_v2.apk';
+      const ua = navigator.userAgent || '';
+      const isAndroid = /android/i.test(ua);
+      const isIos = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      document.getElementById('btnApkDownload').href = apkUrl;
+      document.getElementById('btnApkDesktop').href = apkUrl;
+
+      if (isAndroid) {
+        document.getElementById('osPill').textContent = 'Android Cihaz Algılandı';
+        document.getElementById('subDesc').textContent = 'Widget, ikon RKS sayısı, kilit ekranı alarmı ve hızlı ML Kit okuyucu için Android uygulamasını kur.';
+        document.getElementById('androidZone').style.display = 'block';
+      } else if (isIos) {
+        document.getElementById('osPill').textContent = 'iPhone / iOS Algılandı';
+        document.getElementById('subDesc').textContent = 'iPhone için Safari üzerinden tek tıkla ana ekrana eklenip tam ekran çalışır.';
+        document.getElementById('iosZone').style.display = 'block';
+      } else {
+        document.getElementById('osPill').textContent = 'El Terminali v2 • Web & Mobil';
+        document.getElementById('subDesc').textContent = 'Doğrudan tarayıcıdan açabilir veya Android APK dosyasını indirebilirsin.';
+        document.getElementById('desktopZone').style.display = 'block';
+      }
+
+      let dp = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault(); dp = e;
+        const b = document.getElementById('btnInstallPwa');
+        if (b) {
+          b.style.display = 'flex';
+          b.onclick = async () => {
+            dp.prompt();
+            const c = await dp.userChoice;
+            if (c && c.outcome === 'accepted') localStorage.setItem('et_v2_installed', '1');
+            dp = null;
+          };
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

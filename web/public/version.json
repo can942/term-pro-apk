@@ -1,0 +1,6 @@
+{
+  "version": "v2",
+  "build": "2026.12.25.65",
+  "shortVer": "v65",
+  "notes": "v65: Yavaş telefon hızlandırması (anında önbellek açılışı + parçalı 19.129 katalog çözümü + tembel sekme çizimi), kişiye özel Notlarım paneli, ikon RKS sayısı rozeti + uzun basma kısayolları, Android/iOS akıllı tek link indir.html, uzaktan kullanıcı silme tam veri imhası ve yerel Kotlin APK ML Kit köprüleri."
+}
