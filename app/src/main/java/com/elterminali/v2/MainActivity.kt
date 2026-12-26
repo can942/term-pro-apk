@@ -9,6 +9,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.media.MediaPlayer
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -30,8 +32,12 @@ import android.webkit.WebSettings
 import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -43,6 +49,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : AppCompatActivity() {
 
@@ -51,6 +59,24 @@ class MainActivity : AppCompatActivity() {
     private var pendingCameraPhotoUri: Uri? = null
     private var pendingWidgetAction: String? = null
     private var lastVolDownMs: Long = 0L
+    private var pendingApkFile: File? = null
+
+    @Volatile
+    private var isCheckingOrUpdating: Boolean = false
+
+    private val unknownSourcesLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            val file = pendingApkFile
+            if (file != null && file.exists() &&
+                (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls())
+            ) {
+                pendingApkFile = null
+                installApkFile(file)
+            } else if (file != null) {
+                pendingApkFile = null
+                Toast.makeText(this, "Kurulum izni verilmedi. İzin verip tekrar deneyin.", Toast.LENGTH_LONG).show()
+            }
+        }
 
     private val nativeScannerLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -103,7 +129,7 @@ class MainActivity : AppCompatActivity() {
         ws.allowFileAccess = true
         ws.allowContentAccess = true
         ws.mediaPlaybackRequiresUserGesture = false
-        ws.cacheMode = WebSettings.LOAD_DEFAULT
+        ws.cacheMode = if (isNetworkAvailable()) WebSettings.LOAD_DEFAULT else WebSettings.LOAD_CACHE_ELSE_NETWORK
         ws.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         ws.setSupportMultipleWindows(false)
 
@@ -116,7 +142,7 @@ class MainActivity : AppCompatActivity() {
                 if (scheme == "http" || scheme == "https") {
                     val host = uri.host?.lowercase() ?: ""
                     val appHost = Uri.parse(BuildConfig.APP_URL).host?.lowercase() ?: ""
-                    if (host == appHost || host.endsWith(".pages.dev") || host.contains("script.google.com")) {
+                    if (host == appHost || host.endsWith(".pages.dev") || host.endsWith(".workers.dev") || host.contains("script.google.com")) {
                         return false
                     }
                 }
@@ -204,6 +230,7 @@ class MainActivity : AppCompatActivity() {
         handleIncomingIntent(intent)
         webView.loadUrl(BuildConfig.APP_URL)
         AlarmScheduler.rescheduleAll(this)
+        checkApkUpdateInternal(silent = true)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -231,6 +258,238 @@ class MainActivity : AppCompatActivity() {
         webView.postDelayed({
             webView.evaluateJavascript("if(window.onNativeWidgetAction) window.onNativeWidgetAction($jsSafe);", null)
         }, 450)
+    }
+
+    private fun isNetworkAvailable(): Boolean {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        val net = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(net) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    private fun openUrlFollowingRedirects(urlStr: String, connectTimeoutMs: Int, readTimeoutMs: Int): HttpURLConnection {
+        var currentUrl = urlStr
+        var redirects = 0
+        while (redirects < 6) {
+            val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
+                requestMethod = "GET"
+                setRequestProperty("User-Agent", "ElTerminaliV2/${BuildConfig.VERSION_NAME}")
+                setRequestProperty("Cache-Control", "no-cache")
+            }
+            val code = conn.responseCode
+            if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                val loc = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (loc.isNullOrBlank()) throw IllegalStateException("Yönlendirme adresi boş")
+                currentUrl = URL(URL(currentUrl), loc).toString()
+                redirects++
+            } else {
+                return conn
+            }
+        }
+        throw IllegalStateException("Çok fazla yönlendirme")
+    }
+
+    private fun checkApkUpdateInternal(silent: Boolean) {
+        if (!isNetworkAvailable()) {
+            if (!silent) {
+                runOnUiThread {
+                    Toast.makeText(this, "İnternet bağlantısı yok, güncelleme kontrol edilemedi.", Toast.LENGTH_SHORT).show()
+                }
+            }
+            return
+        }
+        if (isCheckingOrUpdating) {
+            if (!silent) {
+                runOnUiThread {
+                    Toast.makeText(this, "Güncelleme kontrolü zaten sürüyor...", Toast.LENGTH_SHORT).show()
+                }
+            }
+            return
+        }
+
+        isCheckingOrUpdating = true
+        Thread {
+            var conn: HttpURLConnection? = null
+            try {
+                val checkUrl = "${BuildConfig.UPDATE_JSON_URL}?t=${System.currentTimeMillis()}"
+                conn = openUrlFollowingRedirects(checkUrl, 6000, 6000)
+                if (conn.responseCode != HttpURLConnection.HTTP_OK) {
+                    throw IllegalStateException("HTTP ${conn.responseCode}")
+                }
+                val body = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val obj = JSONObject(body)
+                val remoteCode = obj.optInt("versionCode", 0)
+                val remoteName = obj.optString("versionName", remoteCode.toString())
+                val apkUrl = obj.optString("apkUrl", "").trim()
+
+                if (remoteCode > BuildConfig.VERSION_CODE && apkUrl.startsWith("https://")) {
+                    runOnUiThread {
+                        isCheckingOrUpdating = false
+                        if (!isFinishing && !isDestroyed) {
+                            showUpdateDialog(remoteName, apkUrl)
+                        }
+                    }
+                } else {
+                    isCheckingOrUpdating = false
+                    if (!silent) {
+                        runOnUiThread {
+                            Toast.makeText(this, "Uygulama zaten güncel (v${BuildConfig.VERSION_NAME})", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                isCheckingOrUpdating = false
+                if (!silent) {
+                    runOnUiThread {
+                        Toast.makeText(this, "Güncelleme sunucusuna ulaşılamadı.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } finally {
+                conn?.disconnect()
+            }
+        }.start()
+    }
+
+    private fun showUpdateDialog(remoteName: String, apkUrl: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Yeni Sürüm Hazır (v$remoteName)")
+            .setMessage("Mevcut sürüm: v${BuildConfig.VERSION_NAME}\nYeni sürüm: v$remoteName\n\nWidget ve uygulama güncellemelerini yüklemek için şimdi güncelleyebilirsiniz.")
+            .setPositiveButton("Şimdi Güncelle") { _, _ ->
+                downloadAndInstallApk(remoteName, apkUrl)
+            }
+            .setNegativeButton("Sonra", null)
+            .show()
+    }
+
+    private fun downloadAndInstallApk(remoteName: String, apkUrl: String) {
+        if (isCheckingOrUpdating) return
+        isCheckingOrUpdating = true
+
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+        val statusTv = TextView(this).apply {
+            text = "v$remoteName indiriliyor..."
+            textSize = 15f
+        }
+        val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            isIndeterminate = true
+            max = 100
+        }
+        layout.addView(statusTv)
+        layout.addView(bar)
+
+        val progressDialog = AlertDialog.Builder(this)
+            .setTitle("APK Güncelleniyor")
+            .setView(layout)
+            .setCancelable(false)
+            .create()
+        progressDialog.show()
+
+        Thread {
+            var conn: HttpURLConnection? = null
+            try {
+                conn = openUrlFollowingRedirects("$apkUrl?t=${System.currentTimeMillis()}", 10000, 30000)
+                if (conn.responseCode != HttpURLConnection.HTTP_OK) {
+                    throw IllegalStateException("HTTP ${conn.responseCode}")
+                }
+                val totalBytes = conn.contentLengthLong
+                val apkFile = File(cacheDir, "update_el_terminali.apk")
+                if (apkFile.exists()) apkFile.delete()
+
+                var downloaded = 0L
+                var lastUiUpdate = 0L
+                conn.inputStream.use { input ->
+                    FileOutputStream(apkFile).use { output ->
+                        val buffer = ByteArray(16384)
+                        var read: Int
+                        while (input.read(buffer).also { read = it } != -1) {
+                            output.write(buffer, 0, read)
+                            downloaded += read
+                            val now = System.currentTimeMillis()
+                            if (now - lastUiUpdate > 150L) {
+                                lastUiUpdate = now
+                                val mb = downloaded / (1024f * 1024f)
+                                runOnUiThread {
+                                    if (totalBytes > 0L) {
+                                        val pct = ((downloaded * 100L) / totalBytes).toInt().coerceIn(0, 100)
+                                        bar.isIndeterminate = false
+                                        bar.progress = pct
+                                        statusTv.text = String.format("v%s indiriliyor... %%%d (%.1f MB)", remoteName, pct, mb)
+                                    } else {
+                                        statusTv.text = String.format("v%s indiriliyor... (%.1f MB)", remoteName, mb)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (downloaded < 100_000L) {
+                    throw IllegalStateException("İndirilen APK dosyası eksik")
+                }
+
+                runOnUiThread {
+                    if (progressDialog.isShowing) progressDialog.dismiss()
+                    isCheckingOrUpdating = false
+                    if (!isFinishing && !isDestroyed) {
+                        triggerApkInstall(apkFile)
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    if (progressDialog.isShowing) progressDialog.dismiss()
+                    isCheckingOrUpdating = false
+                    Toast.makeText(this, "İndirme başarısız: ${e.message ?: "bağlantı hatası"}", Toast.LENGTH_LONG).show()
+                }
+            } finally {
+                conn?.disconnect()
+            }
+        }.start()
+    }
+
+    private fun triggerApkInstall(apkFile: File) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            pendingApkFile = apkFile
+            AlertDialog.Builder(this)
+                .setTitle("Kurulum İzni Gerekli")
+                .setMessage("Uygulama içinden güncelleme yapabilmek için bir defaya mahsus 'Bu kaynaktan izin ver' seçeneğini açıp geri dönün.")
+                .setPositiveButton("İzin Ver") { _, _ ->
+                    try {
+                        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                        unknownSourcesLauncher.launch(intent)
+                    } catch (_: Exception) {
+                        pendingApkFile = null
+                        Toast.makeText(this, "İzin ekranı açılamadı.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .setNegativeButton("İptal") { _, _ ->
+                    pendingApkFile = null
+                }
+                .show()
+        } else {
+            installApkFile(apkFile)
+        }
+    }
+
+    private fun installApkFile(apkFile: File) {
+        try {
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", apkFile)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Kurulum başlatılamadı: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 
     // Ses Kısma tuşuna hızlı 2 kez basınca fiziksel el terminali gibi ML Kit barkod okuyucuyu aç!
@@ -264,9 +523,21 @@ class MainActivity : AppCompatActivity() {
             return JSONObject().apply {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
+                put("versionCode", BuildConfig.VERSION_CODE)
+                put("hasUpdater", true)
                 put("mlKitOcr", true)
                 put("mlKitBarcode", true)
             }.toString()
+        }
+
+        @JavascriptInterface
+        fun checkApkUpdate() {
+            checkApkUpdateInternal(silent = false)
+        }
+
+        @JavascriptInterface
+        fun checkApkUpdate(silent: Boolean) {
+            checkApkUpdateInternal(silent = silent)
         }
 
         @JavascriptInterface
@@ -312,320 +583,4 @@ class MainActivity : AppCompatActivity() {
             RksDataStore.saveLockBar(this@MainActivity, enabled, mode)
             val sum = RksDataStore.computeLiveSummary(this@MainActivity, daysBefore = 0, onlyReturnable = false)
             val top = sum.urgentItems.take(2).joinToString(", ") { it.name }
-            BadgeHelper.updateIconRksBadge(this@MainActivity, sum.urgentCount, top)
-        }
-
-        @JavascriptInterface
-        fun setMaxBrightness(on: Boolean) {
-            runOnUiThread {
-                val lp = window.attributes
-                lp.screenBrightness = if (on) 1.0f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-                window.attributes = lp
-            }
-        }
-
-        @JavascriptInterface
-        fun setSystemAlarm(hour: Int, minute: Int, message: String, daysCsv: String) {
-            runOnUiThread {
-                try {
-                    val i = Intent(AlarmClock.ACTION_SET_ALARM).apply {
-                        putExtra(AlarmClock.EXTRA_HOUR, hour.coerceIn(0, 23))
-                        putExtra(AlarmClock.EXTRA_MINUTES, minute.coerceIn(0, 59))
-                        putExtra(AlarmClock.EXTRA_MESSAGE, message)
-                        putExtra(AlarmClock.EXTRA_SKIP_UI, false)
-                    }
-                    startActivity(i)
-                } catch (_: Exception) {
-                    Toast.makeText(this@MainActivity, "Saat uygulaması açılamadı", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-
-        @JavascriptInterface
-        fun startNativeBarcodeScan() {
-            runOnUiThread {
-                nativeScannerLauncher.launch(Intent(this@MainActivity, NativeScannerActivity::class.java))
-            }
-        }
-
-        // GOOGLE ML KIT TEXT RECOGNITION v2 (%100 ÇEVRİMDIŞI, YEREL, ~120ms!)
-        @JavascriptInterface
-        fun ocrImageBase64(base64Str: String, callbackId: String) {
-            Thread {
-                try {
-                    val bytes = Base64.decode(base64Str, Base64.DEFAULT)
-                    val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                        ?: throw IllegalArgumentException("Görsel çözülemedi")
-                    val img = InputImage.fromBitmap(bmp, 0)
-                    val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-                    recognizer.process(img)
-                        .addOnSuccessListener { visionText ->
-                            val linesArr = JSONArray()
-                            val wordsArr = JSONArray()
-                            for (block in visionText.textBlocks) {
-                                for (line in block.lines) {
-                                    val lb = line.boundingBox
-                                    val lObj = JSONObject().apply {
-                                        put("text", line.text)
-                                        put("bbox", JSONObject().apply {
-                                            put("x0", lb?.left ?: 0)
-                                            put("y0", lb?.top ?: 0)
-                                            put("x1", lb?.right ?: 0)
-                                            put("y1", lb?.bottom ?: 0)
-                                        })
-                                    }
-                                    linesArr.put(lObj)
-                                    for (el in line.elements) {
-                                        val eb = el.boundingBox
-                                        val wObj = JSONObject().apply {
-                                            put("text", el.text)
-                                            put("confidence", 92)
-                                            put("bbox", JSONObject().apply {
-                                                put("x0", eb?.left ?: 0)
-                                                put("y0", eb?.top ?: 0)
-                                                put("x1", eb?.right ?: 0)
-                                                put("y1", eb?.bottom ?: 0)
-                                            })
-                                        }
-                                        wordsArr.put(wObj)
-                                    }
-                                }
-                            }
-                            val resp = JSONObject().apply {
-                                put("ok", true)
-                                put("text", visionText.text)
-                                put("lines", linesArr)
-                                put("words", wordsArr)
-                                put("confidence", 92)
-                            }.toString()
-                            deliverOcrResult(callbackId, resp)
-                        }
-                        .addOnFailureListener { err ->
-                            val resp = JSONObject().apply {
-                                put("ok", false)
-                                put("error", err.message ?: "ML Kit hata")
-                            }.toString()
-                            deliverOcrResult(callbackId, resp)
-                        }
-                } catch (e: Exception) {
-                    val resp = JSONObject().apply {
-                        put("ok", false)
-                        put("error", e.message ?: "OCR hata")
-                    }.toString()
-                    deliverOcrResult(callbackId, resp)
-                }
-            }.start()
-        }
-
-        private fun deliverOcrResult(cbId: String, jsonStr: String) {
-            runOnUiThread {
-                val qId = JSONObject.quote(cbId)
-                val qJson = JSONObject.quote(jsonStr)
-                webView.evaluateJavascript("if(window.__nativeOcrCallback) window.__nativeOcrCallback($qId, $qJson);", null)
-            }
-        }
-
-        // GÜVENLİK: UZAKTAN KULLANICI ATMA / SİLME TAM VERİ İMHASI
-        @JavascriptInterface
-        fun wipeAllData() {
-            RksDataStore.wipeAll(this@MainActivity)
-            AlarmScheduler.cancelAll(this@MainActivity)
-            BadgeHelper.clearAllNotificationsAndBadge(this@MainActivity)
-            RksWidgetProvider.refreshAllWidgets(this@MainActivity)
-            runOnUiThread {
-                try {
-                    WebStorage.getInstance().deleteAllData()
-                    CookieManager.getInstance().removeAllCookies(null)
-                    webView.clearCache(true)
-                } catch (_: Exception) {}
-            }
-        }
-
-        @JavascriptInterface
-        fun saveBase64File(filename: String, mimeType: String, base64Data: String, shareAfter: Boolean) {
-            try {
-                val bytes = Base64.decode(base64Data, Base64.DEFAULT)
-                val safeName = filename.replace(Regex("[^A-Za-z0-9._\\-ğüşöçıİĞÜŞÖÇ ]"), "_")
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    val cv = ContentValues().apply {
-                        put(MediaStore.Downloads.DISPLAY_NAME, safeName)
-                        put(MediaStore.Downloads.MIME_TYPE, mimeType.ifBlank { "application/octet-stream" })
-                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/ElTerminali")
-                    }
-                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
-                    if (uri != null) {
-                        contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                        if (shareAfter) shareUris(listOf(uri), mimeType, safeName, "")
-                    }
-                } else {
-                    val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "ElTerminali").apply { mkdirs() }
-                    val f = File(dir, safeName)
-                    FileOutputStream(f).use { it.write(bytes) }
-                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
-                    if (shareAfter) shareUris(listOf(uri), mimeType, safeName, "")
-                }
-            } catch (_: Exception) {}
-        }
-
-        @JavascriptInterface
-        fun shareExcelViaMail(toEmail: String, subject: String, bodyTxt: String, fileName: String, xmlContent: String) {
-            val f = File(cacheDir, fileName.ifBlank { "rapor.xls" })
-            f.writeText(xmlContent, Charsets.UTF_8)
-            val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
-            shareMailWithUris(toEmail, subject, bodyTxt, arrayListOf(uri))
-        }
-
-        @JavascriptInterface
-        fun shareImhaMailWithFiles(toEmail: String, subject: String, bodyTxt: String, filesJson: String) {
-            try {
-                val arr = JSONArray(filesJson)
-                val uris = ArrayList<Uri>()
-                for (i in 0 until arr.length()) {
-                    val o = arr.optJSONObject(i) ?: continue
-                    val name = o.optString("name", "ek_${i + 1}")
-                    val b64 = o.optString("base64", "")
-                    if (b64.isBlank()) continue
-                    val f = File(cacheDir, name)
-                    FileOutputStream(f).use { it.write(Base64.decode(b64, Base64.DEFAULT)) }
-                    uris.add(FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f))
-                }
-                shareMailWithUris(toEmail, subject, bodyTxt, uris)
-            } catch (_: Exception) {}
-        }
-
-        @JavascriptInterface
-        fun shareEt2File(fileName: String, content: String, summary: String) {
-            val f = File(cacheDir, fileName.ifBlank { "paket.et2" })
-            f.writeText(content, Charsets.UTF_8)
-            val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
-            shareUris(listOf(uri), "text/plain", fileName, summary)
-        }
-
-        @JavascriptInterface
-        fun playSystemSound(key: String) {
-            val rawId = when (key) {
-                "barkod" -> R.raw.barkod
-                "kaydet" -> R.raw.kaydet
-                "hata" -> R.raw.hata
-                "alarm-acil" -> R.raw.alarm_acil
-                "alarm-klasik" -> R.raw.alarm_klasik
-                "bildirim-ciftnote" -> R.raw.bildirim_ciftnote
-                else -> R.raw.bildirim_yumusak
-            }
-            runOnUiThread {
-                try {
-                    val mp = MediaPlayer.create(this@MainActivity, rawId)
-                    mp?.setOnCompletionListener { it.release() }
-                    mp?.start()
-                } catch (_: Exception) {}
-            }
-        }
-
-        @JavascriptInterface
-        fun saveIntegrityHash(key: String, hash: String) = RksDataStore.saveIntegrityHash(this@MainActivity, key, hash)
-
-        @JavascriptInterface
-        fun getIntegrityHash(key: String): String = RksDataStore.getIntegrityHash(this@MainActivity, key)
-
-        @JavascriptInterface
-        fun getNotificationPermissionStatus(): String {
-            return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-            ) "granted" else "default"
-        }
-
-        @JavascriptInterface
-        fun requestNotificationPermission() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                runOnUiThread {
-                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 102)
-                }
-            }
-        }
-
-        @JavascriptInterface
-        fun requestExactAlarmPermission() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                runOnUiThread {
-                    try {
-                        startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
-                    } catch (_: Exception) {}
-                }
-            }
-        }
-
-        @JavascriptInterface
-        @SuppressLint("BatteryLife")
-        fun requestIgnoreBatteryOpt() {
-            runOnUiThread {
-                try {
-                    startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
-                } catch (_: Exception) {
-                    openNotificationSettings()
-                }
-            }
-        }
-
-        @JavascriptInterface
-        fun openNotificationSettings() {
-            runOnUiThread {
-                try {
-                    val i = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                    }
-                    startActivity(i)
-                } catch (_: Exception) {}
-            }
-        }
-
-        @JavascriptInterface
-        fun openLockScreenNotifSettings() = openNotificationSettings()
-
-        @JavascriptInterface
-        fun getPermissionChecklistJson(): String {
-            val notifOk = getNotificationPermissionStatus() == "granted"
-            val exactOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                (getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
-            } else true
-            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-            val batOk = pm.isIgnoringBatteryOptimizations(packageName)
-            return JSONObject().apply {
-                put("notif", notifOk)
-                put("exactAlarm", exactOk)
-                put("batteryOpt", batOk)
-            }.toString()
-        }
-
-        private fun shareMailWithUris(toEmail: String, subject: String, bodyTxt: String, uris: ArrayList<Uri>) {
-            runOnUiThread {
-                try {
-                    val i = Intent(if (uris.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND).apply {
-                        type = "*/*"
-                        if (toEmail.isNotBlank()) putExtra(Intent.EXTRA_EMAIL, arrayOf(toEmail))
-                        putExtra(Intent.EXTRA_SUBJECT, subject)
-                        putExtra(Intent.EXTRA_TEXT, bodyTxt)
-                        if (uris.size > 1) putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-                        else if (uris.size == 1) putExtra(Intent.EXTRA_STREAM, uris[0])
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    startActivity(Intent.createChooser(i, "Raporu Gönder"))
-                } catch (_: Exception) {}
-            }
-        }
-
-        private fun shareUris(uris: List<Uri>, mimeType: String, title: String, text: String) {
-            runOnUiThread {
-                try {
-                    val i = Intent(Intent.ACTION_SEND).apply {
-                        type = mimeType.ifBlank { "*/*" }
-                        putExtra(Intent.EXTRA_SUBJECT, title)
-                        if (text.isNotBlank()) putExtra(Intent.EXTRA_TEXT, text)
-                        putExtra(Intent.EXTRA_STREAM, uris[0])
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    startActivity(Intent.createChooser(i, "Paylaş"))
-                } catch (_: Exception) {}
-            }
-        }
-    }
-}
+            BadgeHelper.updateIconRksBadge(this@
