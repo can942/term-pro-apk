@@ -15,7 +15,7 @@ android {
         versionName = "2.65"
 
         // İleride ana domain'e geçerken SADECE bu satırı değiştirip kaydetmen yeterli!
-        buildConfigField("String", "APP_URL", "\"https://test.term-pro-251.pages.dev\"")
+        buildConfigField("String", "APP_URL", "\"https://holy-forest-432e.canyarar58.workers.dev\"")
     }
 
     signingConfigs {
