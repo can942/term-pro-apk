@@ -26,20 +26,39 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Release APK Derle
-        run: gradle assembleRelease --no-daemon --stacktrace
+      - name: Otomatik Sürüm Numarası Hesapla
+        id: ver
+        run: |
+          NEW_CODE=$((65 + ${{ github.run_number }}))
+          NEW_NAME="2.${NEW_CODE}"
+          echo "code=${NEW_CODE}" >> "$GITHUB_OUTPUT"
+          echo "name=${NEW_NAME}" >> "$GITHUB_OUTPUT"
+          echo "Yeni Sürüm: ${NEW_NAME} (code: ${NEW_CODE})"
 
-      - name: APK Dosyasını Hazırla
+      - name: Release APK Derle
+        run: gradle assembleRelease -PversionCode=${{ steps.ver.outputs.code }} -PversionName=${{ steps.ver.outputs.name }} --no-daemon --stacktrace
+
+      - name: APK ve version.json Hazırla
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/El_Terminali_v2.apk
-          ls -lh dist/El_Terminali_v2.apk
+          cat <<EOF > dist/version.json
+          {
+            "versionCode": ${{ steps.ver.outputs.code }},
+            "versionName": "${{ steps.ver.outputs.name }}",
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/download/v2-latest/El_Terminali_v2.apk"
+          }
+          EOF
+          ls -lh dist/
+          cat dist/version.json
 
       - name: Actions Artifact Olarak Yükle
         uses: actions/upload-artifact@v4
         with:
           name: El_Terminali_v2_APK
-          path: dist/El_Terminali_v2.apk
+          path: |
+            dist/El_Terminali_v2.apk
+            dist/version.json
           retention-days: 90
 
       - name: GitHub Release (Sabit İndirme Linki) Yayınla
@@ -48,6 +67,9 @@ jobs:
           tag_name: v2-latest
           name: El Terminali v2 (Android APK)
           body: |
-            Otomatik derlenen güncel Android APK (Widget + İkon RKS Sayısı + Kilit Ekranı Alarmı + ML Kit OCR & Barkod).
-          files: dist/El_Terminali_v2.apk
+            Otomatik derlenen güncel Android APK (v${{ steps.ver.outputs.name }} - Kod: ${{ steps.ver.outputs.code }}).
+            Widget + İkon RKS Sayısı + Kilit Ekranı Alarmı + ML Kit OCR & Barkod + Uygulama İçi Güncelleme.
+          files: |
+            dist/El_Terminali_v2.apk
+            dist/version.json
           make_latest: true
