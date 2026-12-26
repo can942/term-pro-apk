@@ -583,4 +583,320 @@ class MainActivity : AppCompatActivity() {
             RksDataStore.saveLockBar(this@MainActivity, enabled, mode)
             val sum = RksDataStore.computeLiveSummary(this@MainActivity, daysBefore = 0, onlyReturnable = false)
             val top = sum.urgentItems.take(2).joinToString(", ") { it.name }
-            BadgeHelper.updateIconRksBadge(this@
+            BadgeHelper.updateIconRksBadge(this@MainActivity, sum.urgentCount, top)
+        }
+
+        @JavascriptInterface
+        fun setMaxBrightness(on: Boolean) {
+            runOnUiThread {
+                val lp = window.attributes
+                lp.screenBrightness = if (on) 1.0f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                window.attributes = lp
+            }
+        }
+
+        @JavascriptInterface
+        fun setSystemAlarm(hour: Int, minute: Int, message: String, daysCsv: String) {
+            runOnUiThread {
+                try {
+                    val i = Intent(AlarmClock.ACTION_SET_ALARM).apply {
+                        putExtra(AlarmClock.EXTRA_HOUR, hour.coerceIn(0, 23))
+                        putExtra(AlarmClock.EXTRA_MINUTES, minute.coerceIn(0, 59))
+                        putExtra(AlarmClock.EXTRA_MESSAGE, message)
+                        putExtra(AlarmClock.EXTRA_SKIP_UI, false)
+                    }
+                    startActivity(i)
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "Saat uygulaması açılamadı", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun startNativeBarcodeScan() {
+            runOnUiThread {
+                nativeScannerLauncher.launch(Intent(this@MainActivity, NativeScannerActivity::class.java))
+            }
+        }
+
+        // GOOGLE ML KIT TEXT RECOGNITION v2 (%100 ÇEVRİMDIŞI, YEREL, ~120ms!)
+        @JavascriptInterface
+        fun ocrImageBase64(base64Str: String, callbackId: String) {
+            Thread {
+                try {
+                    val bytes = Base64.decode(base64Str, Base64.DEFAULT)
+                    val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                        ?: throw IllegalArgumentException("Görsel çözülemedi")
+                    val img = InputImage.fromBitmap(bmp, 0)
+                    val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                    recognizer.process(img)
+                        .addOnSuccessListener { visionText ->
+                            val linesArr = JSONArray()
+                            val wordsArr = JSONArray()
+                            for (block in visionText.textBlocks) {
+                                for (line in block.lines) {
+                                    val lb = line.boundingBox
+                                    val lObj = JSONObject().apply {
+                                        put("text", line.text)
+                                        put("bbox", JSONObject().apply {
+                                            put("x0", lb?.left ?: 0)
+                                            put("y0", lb?.top ?: 0)
+                                            put("x1", lb?.right ?: 0)
+                                            put("y1", lb?.bottom ?: 0)
+                                        })
+                                    }
+                                    linesArr.put(lObj)
+                                    for (el in line.elements) {
+                                        val eb = el.boundingBox
+                                        val wObj = JSONObject().apply {
+                                            put("text", el.text)
+                                            put("confidence", 92)
+                                            put("bbox", JSONObject().apply {
+                                                put("x0", eb?.left ?: 0)
+                                                put("y0", eb?.top ?: 0)
+                                                put("x1", eb?.right ?: 0)
+                                                put("y1", eb?.bottom ?: 0)
+                                            })
+                                        }
+                                        wordsArr.put(wObj)
+                                    }
+                                }
+                            }
+                            val resp = JSONObject().apply {
+                                put("ok", true)
+                                put("text", visionText.text)
+                                put("lines", linesArr)
+                                put("words", wordsArr)
+                                put("confidence", 92)
+                            }.toString()
+                            deliverOcrResult(callbackId, resp)
+                        }
+                        .addOnFailureListener { err ->
+                            val resp = JSONObject().apply {
+                                put("ok", false)
+                                put("error", err.message ?: "ML Kit hata")
+                            }.toString()
+                            deliverOcrResult(callbackId, resp)
+                        }
+                } catch (e: Exception) {
+                    val resp = JSONObject().apply {
+                        put("ok", false)
+                        put("error", e.message ?: "OCR hata")
+                    }.toString()
+                    deliverOcrResult(callbackId, resp)
+                }
+            }.start()
+        }
+
+        private fun deliverOcrResult(cbId: String, jsonStr: String) {
+            runOnUiThread {
+                val qId = JSONObject.quote(cbId)
+                val qJson = JSONObject.quote(jsonStr)
+                webView.evaluateJavascript("if(window.__nativeOcrCallback) window.__nativeOcrCallback($qId, $qJson);", null)
+            }
+        }
+
+        // GÜVENLİK: UZAKTAN KULLANICI ATMA / SİLME TAM VERİ İMHASI
+        @JavascriptInterface
+        fun wipeAllData() {
+            RksDataStore.wipeAll(this@MainActivity)
+            AlarmScheduler.cancelAll(this@MainActivity)
+            BadgeHelper.clearAllNotificationsAndBadge(this@MainActivity)
+            RksWidgetProvider.refreshAllWidgets(this@MainActivity)
+            runOnUiThread {
+                try {
+                    WebStorage.getInstance().deleteAllData()
+                    CookieManager.getInstance().removeAllCookies(null)
+                    webView.clearCache(true)
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun saveBase64File(filename: String, mimeType: String, base64Data: String, shareAfter: Boolean) {
+            try {
+                val bytes = Base64.decode(base64Data, Base64.DEFAULT)
+                val safeName = filename.replace(Regex("[^A-Za-z0-9._\\-ğüşöçıİĞÜŞÖÇ ]"), "_")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val cv = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                        put(MediaStore.Downloads.MIME_TYPE, mimeType.ifBlank { "application/octet-stream" })
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/ElTerminali")
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
+                    if (uri != null) {
+                        contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                        if (shareAfter) shareUris(listOf(uri), mimeType, safeName, "")
+                    }
+                } else {
+                    val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "ElTerminali").apply { mkdirs() }
+                    val f = File(dir, safeName)
+                    FileOutputStream(f).use { it.write(bytes) }
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
+                    if (shareAfter) shareUris(listOf(uri), mimeType, safeName, "")
+                }
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun shareExcelViaMail(toEmail: String, subject: String, bodyTxt: String, fileName: String, xmlContent: String) {
+            val f = File(cacheDir, fileName.ifBlank { "rapor.xls" })
+            f.writeText(xmlContent, Charsets.UTF_8)
+            val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
+            shareMailWithUris(toEmail, subject, bodyTxt, arrayListOf(uri))
+        }
+
+        @JavascriptInterface
+        fun shareImhaMailWithFiles(toEmail: String, subject: String, bodyTxt: String, filesJson: String) {
+            try {
+                val arr = JSONArray(filesJson)
+                val uris = ArrayList<Uri>()
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val name = o.optString("name", "ek_${i + 1}")
+                    val b64 = o.optString("base64", "")
+                    if (b64.isBlank()) continue
+                    val f = File(cacheDir, name)
+                    FileOutputStream(f).use { it.write(Base64.decode(b64, Base64.DEFAULT)) }
+                    uris.add(FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f))
+                }
+                shareMailWithUris(toEmail, subject, bodyTxt, uris)
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun shareEt2File(fileName: String, content: String, summary: String) {
+            val f = File(cacheDir, fileName.ifBlank { "paket.et2" })
+            f.writeText(content, Charsets.UTF_8)
+            val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
+            shareUris(listOf(uri), "text/plain", fileName, summary)
+        }
+
+        @JavascriptInterface
+        fun playSystemSound(key: String) {
+            val rawId = when (key) {
+                "barkod" -> R.raw.barkod
+                "kaydet" -> R.raw.kaydet
+                "hata" -> R.raw.hata
+                "alarm-acil" -> R.raw.alarm_acil
+                "alarm-klasik" -> R.raw.alarm_klasik
+                "bildirim-ciftnote" -> R.raw.bildirim_ciftnote
+                else -> R.raw.bildirim_yumusak
+            }
+            runOnUiThread {
+                try {
+                    val mp = MediaPlayer.create(this@MainActivity, rawId)
+                    mp?.setOnCompletionListener { it.release() }
+                    mp?.start()
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun saveIntegrityHash(key: String, hash: String) = RksDataStore.saveIntegrityHash(this@MainActivity, key, hash)
+
+        @JavascriptInterface
+        fun getIntegrityHash(key: String): String = RksDataStore.getIntegrityHash(this@MainActivity, key)
+
+        @JavascriptInterface
+        fun getNotificationPermissionStatus(): String {
+            return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            ) "granted" else "default"
+        }
+
+        @JavascriptInterface
+        fun requestNotificationPermission() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                runOnUiThread {
+                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 102)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestExactAlarmPermission() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                runOnUiThread {
+                    try {
+                        startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                    } catch (_: Exception) {}
+                }
+            }
+        }
+
+        @JavascriptInterface
+        @SuppressLint("BatteryLife")
+        fun requestIgnoreBatteryOpt() {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+                } catch (_: Exception) {
+                    openNotificationSettings()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openNotificationSettings() {
+            runOnUiThread {
+                try {
+                    val i = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    }
+                    startActivity(i)
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun openLockScreenNotifSettings() = openNotificationSettings()
+
+        @JavascriptInterface
+        fun getPermissionChecklistJson(): String {
+            val notifOk = getNotificationPermissionStatus() == "granted"
+            val exactOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                (getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
+            } else true
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            val batOk = pm.isIgnoringBatteryOptimizations(packageName)
+            return JSONObject().apply {
+                put("notif", notifOk)
+                put("exactAlarm", exactOk)
+                put("batteryOpt", batOk)
+            }.toString()
+        }
+
+        private fun shareMailWithUris(toEmail: String, subject: String, bodyTxt: String, uris: ArrayList<Uri>) {
+            runOnUiThread {
+                try {
+                    val i = Intent(if (uris.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND).apply {
+                        type = "*/*"
+                        if (toEmail.isNotBlank()) putExtra(Intent.EXTRA_EMAIL, arrayOf(toEmail))
+                        putExtra(Intent.EXTRA_SUBJECT, subject)
+                        putExtra(Intent.EXTRA_TEXT, bodyTxt)
+                        if (uris.size > 1) putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                        else if (uris.size == 1) putExtra(Intent.EXTRA_STREAM, uris[0])
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(i, "Raporu Gönder"))
+                } catch (_: Exception) {}
+            }
+        }
+
+        private fun shareUris(uris: List<Uri>, mimeType: String, title: String, text: String) {
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_SEND).apply {
+                        type = mimeType.ifBlank { "*/*" }
+                        putExtra(Intent.EXTRA_SUBJECT, title)
+                        if (text.isNotBlank()) putExtra(Intent.EXTRA_TEXT, text)
+                        putExtra(Intent.EXTRA_STREAM, uris[0])
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(i, "Paylaş"))
+                } catch (_: Exception) {}
+            }
+        }
+    }
+}
