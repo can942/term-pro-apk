@@ -24,7 +24,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-  <script src="./sync-config.js?v=2026122565"></script>
+  <script src="./sync-config.js?v=2026122767"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -405,7 +405,9 @@
       background: #020617; border: 1px solid var(--border); aspect-ratio: 16 / 10;
       display: flex; align-items: center; justify-content: center; margin-top: 8px;
     }
-    .cam-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-box video { width: 100%; height: 100%; object-fit: cover; display: block; background: #020617; }
+    .cam-box video::-webkit-media-controls, .cam-box video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+    .btn-rescan-2x .rs-pill, .btn-rescan-2x .rs-bar { display: none !important; }
     .cam-overlay {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; background: rgba(2,6,23,.82);
@@ -2073,7 +2075,7 @@
       </label>
       <button id="btnLogin" class="btn btn-primary btn-block" type="submit">Giriş Yap</button>
       <button id="btnLoginAdminQrReset" class="btn btn-sm btn-block login-qr-btn" type="button"><svg class="ic ic-sm"><use href="#ic-lock"/></svg>Şifremi Unuttum — Admin'e İstek At</button>
-      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v65 (Şifreli Online)</div>
+      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v67 (Şifreli Online)</div>
     </form>
   </div>
 
@@ -2206,7 +2208,7 @@
       </div>
 
       <div class="cam-box" style="margin-top:4px; aspect-ratio:16/10;">
-        <video id="svVideo" playsinline muted></video>
+        <video id="svVideo" playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
         <div class="scan-frame" style="display:block;"></div>
         <div class="scan-line" style="display:block;"></div>
         <div id="svCamOverlay" class="cam-overlay">
@@ -2457,8 +2459,8 @@
             <input id="searchInput" class="input" placeholder="Ürün adı, barkod veya SKU ara..." autocomplete="off" style="padding-right:42px;" />
             <button id="btnClearSearch" class="search-clear" type="button" title="Temizle"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
           </div>
-          <button id="btnQuickScanTop" class="btn btn-primary btn-rescan-2x btn-quick-scan-top" type="button" title="Yeni Ürün Okut (2 defa bas)">
-            <svg class="ic"><use href="#ic-camera"/></svg><span class="rs-txt" style="display:none;"></span><span class="rs-pill" style="display:none;"></span><span class="rs-bar"></span>
+          <button id="btnQuickScanTop" class="btn btn-primary btn-rescan-2x btn-quick-scan-top" type="button" title="Yeni Ürün Okut">
+            <svg class="ic"><use href="#ic-camera"/></svg><span class="rs-txt" style="display:none;"></span>
           </button>
         </div>
         <div id="searchResults" class="search-results"></div>
@@ -2490,7 +2492,7 @@
         </div>
         <div id="camCollapsible" class="collapsible-body open">
           <div class="cam-box">
-            <video id="camVideo" playsinline muted></video>
+            <video id="camVideo" playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
             <div class="scan-frame" id="scanFrame" style="display:none;"></div>
             <div class="scan-line" id="scanLine" style="display:none;"></div>
 
@@ -2594,7 +2596,7 @@
         </div>
 
         <button id="btnProdQuickRescan" class="btn btn-primary btn-block btn-rescan-2x" type="button" style="margin-top:10px; min-height:46px; font-size:14.5px;">
-          <svg class="ic ic-sm"><use href="#ic-camera"/></svg><span class="rs-txt">Yeni Ürün Okut</span><span class="rs-pill">2x Bas</span><span class="rs-bar"></span>
+          <svg class="ic ic-sm"><use href="#ic-camera"/></svg><span class="rs-txt">Yeni Ürün Okut</span>
         </button>
       </div>
 
@@ -3079,7 +3081,7 @@
                 </div>
               </div>
               <div id="imhaCamWrap" style="display:none; margin-bottom:10px;">
-                <div class="cam-box" style="margin-top:0; aspect-ratio:16/10; max-height:220px;"><video id="imhaCamVideo" playsinline muted></video><div class="scan-frame" style="display:block;"></div><div class="scan-line scanning" style="display:block;"></div></div>
+                <div class="cam-box" style="margin-top:0; aspect-ratio:16/10; max-height:220px;"><video id="imhaCamVideo" playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><div class="scan-frame" style="display:block;"></div><div class="scan-line scanning" style="display:block;"></div></div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;"><span id="imhaCamStatus" style="font-size:12px; color:var(--accent); font-weight:800;">Barkodu kameraya tut...</span><button id="btnImhaStopCam" class="btn btn-sm btn-danger" type="button">Kapat</button></div>
               </div>
               <div class="sub-block" style="padding:10px; margin-bottom:10px;">
@@ -3501,7 +3503,7 @@
             </div>
             <div id="sbCamWrap" style="display:none; margin-bottom:8px;">
               <div class="cam-box" style="margin-top:0; aspect-ratio:16/9;">
-                <video id="sbVideo" playsinline muted></video>
+                <video id="sbVideo" playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
                 <div class="scan-frame" style="display:block;"></div>
                 <div class="scan-line scanning" style="display:block;"></div>
               </div>
@@ -4239,7 +4241,7 @@
         <button id="btnCloseAdminKeyScan" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
       </div>
       <div class="cam-box" style="margin-top:0; aspect-ratio:1/1; max-height:280px;">
-        <video id="adminKeyVideo" playsinline muted></video>
+        <video id="adminKeyVideo" playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
         <div class="scan-frame" style="display:block; width:74%; height:74%;"></div>
         <div class="scan-line scanning" style="display:block;"></div>
       </div>
@@ -4666,7 +4668,7 @@
 
       <div class="help-sec">
         <strong>1. Kamera, Barkod Arama ve Hızlı Kısayollar</strong>
-        <p>Üstteki arama kutusundan 19.129+ şifreli ürün kataloğunda isim, SKU veya barkodla (ilk 3 / son 4-6 hane dahil) anında arama yapabilir, kamerayla barkod okutup ürün kartını açabilirsin. Hemen altındaki kısayol çubuğuna en sık kullandığın 5 raf, başlık veya ürünü sabitleyebilirsin. Ürün kartı, tam ekran barkod veya üst arama yanındaki <strong>Yeni Ürün Okut</strong> butonuna <strong>2 defa basarak (1/2 &rarr; 2/2)</strong> yanlışlıkla kapanma riski olmadan anında yeni ürün okutmaya geçebilirsin.</p>
+        <p>Üstteki arama kutusundan 19.129+ şifreli ürün kataloğunda isim, SKU veya barkodla (ilk 3 / son 4-6 hane dahil) anında arama yapabilir, kamerayla barkod okutup ürün kartını açabilirsin. Hemen altındaki kısayol çubuğuna en sık kullandığın 5 raf, başlık veya ürünü sabitleyebilirsin. Ürün kartı, tam ekran barkod veya üst arama yanındaki <strong>Yeni Ürün Okut</strong> butonuna <strong>tek dokunuşla</strong> anında yeni ürün okutmaya geçebilirsin.</p>
       </div>
 
       <div class="help-sec">
@@ -4704,7 +4706,7 @@
   <div id="barcodeFs" class="barcode-fs">
     <div class="fs-top-bar">
       <button id="btnFsRotateToggle" class="btn btn-warn" type="button"><svg class="ic ic-sm"><use href="#ic-rotate"/></svg>Yan Çevir</button>
-      <button id="btnFsRescan" class="btn btn-primary btn-rescan-2x" type="button"><svg class="ic ic-sm"><use href="#ic-camera"/></svg><span class="rs-txt">Yeni Okut</span><span class="rs-pill">2x</span><span class="rs-bar"></span></button>
+      <button id="btnFsRescan" class="btn btn-primary btn-rescan-2x" type="button"><svg class="ic ic-sm"><use href="#ic-camera"/></svg><span class="rs-txt">Yeni Okut</span></button>
       <button id="btnCloseFsBarcode" class="btn btn-danger" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg>Kapat</button>
     </div>
     <div id="fsStage" class="fs-stage">
@@ -5981,7 +5983,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.25.65');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.67');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -6042,7 +6044,12 @@
               return;
             }
           }
-          if (manual) showUpdateBanner('Uygulama güncel — Sürüm ' + CUR_SHORT_VER, true, 3200);
+          if (manual) {
+            showUpdateBanner('Web sürümü güncel — ' + CUR_SHORT_VER, true, 3200);
+            if (window.AndroidBridge && typeof window.AndroidBridge.checkApkUpdate === 'function') {
+              try { window.AndroidBridge.checkApkUpdate(); } catch (_) {}
+            }
+          }
         } catch (_) {
           if (manual) showUpdateBanner('Güncelleme kontrol edilemedi', false, 3000);
         }
@@ -25870,34 +25877,10 @@
         startCamera({ silent: false });
       }
 
+      // v67: 1/2 - 2/2 kaldırıldı — Yeni Ürün Okut tek dokunuşta anında okutmaya geçer
       function handleDoubleTapQuickRescan(btn) {
         if (!btn) return;
-        const armed = rescanArmState.has(btn.id);
-        if (armed) {
-          launchQuickRescanNow();
-          return;
-        }
-        disarmAllQuickRescanBtns();
-        btn.classList.add('rescan-armed');
-        // Animasyon çubuğunu yeniden tetikle
-        const barEl = btn.querySelector('.rs-bar');
-        if (barEl) { barEl.style.animation = 'none'; void barEl.offsetWidth; barEl.style.animation = ''; }
-        const txtEl = btn.querySelector('.rs-txt');
-        const pillEl = btn.querySelector('.rs-pill');
-        if (btn.id === 'btnQuickScanTop') {
-          if (txtEl) { txtEl.textContent = 'Tekrar'; txtEl.style.display = 'inline'; }
-          if (pillEl) { pillEl.textContent = '1/2'; pillEl.style.display = 'inline-flex'; }
-        } else if (btn.id === 'btnFsRescan') {
-          if (txtEl) txtEl.textContent = 'Tekrar Bas';
-          if (pillEl) pillEl.textContent = '1/2';
-        } else {
-          if (txtEl) txtEl.textContent = 'Tekrar Bas — Kamera Aç';
-          if (pillEl) pillEl.textContent = '1/2';
-        }
-        haptic('tick');
-        showLiveStatus('Yeni ürün okutmak için tekrar bas (1/2)', 'loading', 1900);
-        const timer = setTimeout(() => disarmQuickRescanBtn(btn), RESCAN_ARM_MS);
-        rescanArmState.set(btn.id, { timer });
+        launchQuickRescanNow();
       }
 
       ['btnProdQuickRescan', 'btnFsRescan', 'btnQuickScanTop'].forEach(id => {

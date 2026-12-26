@@ -7,6 +7,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaPlayer
 import android.net.ConnectivityManager
@@ -161,6 +162,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            // v67: Kamera kutusunun arkasında çıkan gri varsayılan video oynatıcı simgesini tamamen gizle
+            override fun getDefaultVideoPoster(): Bitmap {
+                return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+            }
+
             override fun onPermissionRequest(request: PermissionRequest?) {
                 request ?: return
                 runOnUiThread {
@@ -337,7 +343,7 @@ class MainActivity : AppCompatActivity() {
                     isCheckingOrUpdating = false
                     if (!silent) {
                         runOnUiThread {
-                            Toast.makeText(this, "Uygulama zaten güncel (v${BuildConfig.VERSION_NAME})", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, "APK zaten güncel (v${BuildConfig.VERSION_NAME})", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
