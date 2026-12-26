@@ -3,6 +3,9 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 65
+val autoVersionName = project.findProperty("versionName")?.toString() ?: "2.65"
+
 android {
     namespace = "com.elterminali.v2"
     compileSdk = 34
@@ -11,11 +14,12 @@ android {
         applicationId = "com.elterminali.v2"
         minSdk = 26
         targetSdk = 34
-        versionCode = 65
-        versionName = "2.65"
+        versionCode = autoVersionCode
+        versionName = autoVersionName
 
         // İleride ana domain'e geçerken SADECE bu satırı değiştirip kaydetmen yeterli!
         buildConfigField("String", "APP_URL", "\"https://holy-forest-432e.canyarar58.workers.dev\"")
+        buildConfigField("String", "UPDATE_JSON_URL", "\"https://github.com/can942/term-pro-apk/releases/download/v2-latest/version.json\"")
     }
 
     signingConfigs {
