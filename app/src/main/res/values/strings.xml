@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">El Terminali v2</string>
+    <string name="widget_name">El Terminali RKS</string>
+    <string name="sc_cam_short">Okut</string>
+    <string name="sc_cam_long">Kameradan Barkod Okut</string>
+    <string name="sc_rks_short">Aktif RKS</string>
+    <string name="sc_rks_long">Aktif RKS Listesi</string>
+    <string name="sc_skt_short">SKT Listesi</string>
+    <string name="sc_skt_long">SKT Listesi</string>
+    <string name="sc_notes_short">Notlarım</string>
+    <string name="sc_notes_long">Kişisel Notlarım</string>
+</resources>

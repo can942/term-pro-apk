@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="sc_cam"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_cam_short"
+        android:shortcutLongLabel="@string/sc_cam_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.elterminali.v2"
+            android:targetClass="com.elterminali.v2.MainActivity">
+            <extra android:name="widget_action" android:value="cam" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="sc_rks"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_rks_short"
+        android:shortcutLongLabel="@string/sc_rks_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.elterminali.v2"
+            android:targetClass="com.elterminali.v2.MainActivity">
+            <extra android:name="widget_action" android:value="rks" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="sc_skt"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_skt_short"
+        android:shortcutLongLabel="@string/sc_skt_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.elterminali.v2"
+            android:targetClass="com.elterminali.v2.MainActivity">
+            <extra android:name="widget_action" android:value="sayim" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="sc_notes"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_notes_short"
+        android:shortcutLongLabel="@string/sc_notes_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.elterminali.v2"
+            android:targetClass="com.elterminali.v2.MainActivity">
+            <extra android:name="widget_action" android:value="notes" />
+        </intent>
+    </shortcut>
+</shortcuts>
