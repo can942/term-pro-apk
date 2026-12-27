@@ -10,9 +10,11 @@ import androidx.core.app.NotificationCompat
 
 object BadgeHelper {
     const val CHANNEL_BADGE = "et_v2_rks_badge_silent"
+    const val CHANNEL_LOCKBAR = "et_v2_lockscreen_ctrl"
     const val CHANNEL_ALARM = "et_v2_rks_alarm_loud"
     private const val NOTIF_ID_BADGE = 7101
     private const val NOTIF_ID_ALARM = 7102
+    private const val NOTIF_ID_LOCKBAR = 7103
 
     fun ensureChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -30,6 +32,19 @@ object BadgeHelper {
         }
         nm.createNotificationChannel(badgeCh)
 
+        val lockCh = NotificationChannel(
+            CHANNEL_LOCKBAR,
+            "Kilit Ekranı Hızlı Kontrol (Okut & RKS)",
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = "Kilit ekranında MP3 kontrolü gibi hızlı Okut ve RKS çubuğu"
+            setShowBadge(false)
+            setSound(null, null)
+            enableVibration(false)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        }
+        nm.createNotificationChannel(lockCh)
+
         val alarmCh = NotificationChannel(
             CHANNEL_ALARM,
             "RKS Kilit Ekranı Alarmları",
@@ -46,11 +61,17 @@ object BadgeHelper {
     fun updateIconRksBadge(ctx: Context, urgentCount: Int, topLine: String = "") {
         ensureChannels(ctx)
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (urgentCount <= 0) {
+
+        // 1) Kilit ekranı MP3 tarzı kontrol çubuğunu güncelle
+        updateLockScreenControlBar(ctx, urgentCount, topLine)
+
+        // 2) İkon rozeti kapalıysa veya acil ürün yoksa rozeti temizle
+        if (!RksDataStore.isBadgeEnabled(ctx) || urgentCount <= 0) {
             nm.cancel(NOTIF_ID_BADGE)
             sendLauncherBadgeBroadcasts(ctx, 0)
             return
         }
+
         val intent = Intent(ctx, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("widget_action", "rks")
@@ -59,7 +80,6 @@ object BadgeHelper {
             ctx, 201, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val lockBarOn = RksDataStore.isLockBarEnabled(ctx)
         val bodyTxt = if (topLine.isNotBlank()) topLine else "Listeyi görmek için dokun."
         val notif = NotificationCompat.Builder(ctx, CHANNEL_BADGE)
             .setSmallIcon(R.mipmap.ic_launcher)
@@ -68,7 +88,7 @@ object BadgeHelper {
             .setNumber(urgentCount)
             .setBadgeIconType(NotificationCompat.BADGE_ICON_SMALL)
             .setSilent(true)
-            .setOngoing(lockBarOn)
+            .setOngoing(false)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(pi)
             .build()
@@ -76,6 +96,63 @@ object BadgeHelper {
             nm.notify(NOTIF_ID_BADGE, notif)
         } catch (_: SecurityException) {}
         sendLauncherBadgeBroadcasts(ctx, urgentCount)
+    }
+
+    fun updateLockScreenControlBar(ctx: Context, urgentCount: Int, topLine: String = "") {
+        ensureChannels(ctx)
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!RksDataStore.isLockBarEnabled(ctx) || RksDataStore.isWiped(ctx)) {
+            nm.cancel(NOTIF_ID_LOCKBAR)
+            return
+        }
+
+        val scanIntent = Intent(ctx, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("widget_action", "cam")
+        }
+        val scanPi = PendingIntent.getActivity(
+            ctx, 211, scanIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val rksIntent = Intent(ctx, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("widget_action", "rks")
+        }
+        val rksPi = PendingIntent.getActivity(
+            ctx, 212, rksIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val refreshIntent = Intent(ctx, LockBarActionReceiver::class.java).apply {
+            action = LockBarActionReceiver.ACTION_REFRESH
+        }
+        val refreshPi = PendingIntent.getBroadcast(
+            ctx, 213, refreshIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val title = if (urgentCount > 0) "El Terminali • Bugün RKS: $urgentCount" else "El Terminali • Acil RKS Yok"
+        val sub = if (topLine.isNotBlank()) topLine else "Hızlı Okut veya RKS listesini aç (${RksDataStore.nowTrTimeStr(ctx)})"
+
+        val notif = NotificationCompat.Builder(ctx, CHANNEL_LOCKBAR)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(title)
+            .setContentText(sub)
+            .setSilent(true)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(rksPi)
+            .addAction(android.R.drawable.ic_menu_camera, "Okut", scanPi)
+            .addAction(android.R.drawable.ic_menu_agenda, "RKS ($urgentCount)", rksPi)
+            .addAction(android.R.drawable.ic_popup_sync, "Yenile", refreshPi)
+            .build()
+        try {
+            nm.notify(NOTIF_ID_LOCKBAR, notif)
+        } catch (_: SecurityException) {}
     }
 
     fun postLoudAlarmNotification(ctx: Context, title: String, body: String, badgeNum: Int) {
@@ -116,7 +193,6 @@ object BadgeHelper {
     private fun sendLauncherBadgeBroadcasts(ctx: Context, count: Int) {
         val pkg = ctx.packageName
         val cls = MainActivity::class.java.name
-        // Samsung / TouchWiz / OneUI legacy fallback
         try {
             ctx.sendBroadcast(Intent("android.intent.action.BADGE_COUNT_UPDATE").apply {
                 putExtra("badge_count", count)
@@ -124,7 +200,6 @@ object BadgeHelper {
                 putExtra("badge_count_class_name", cls)
             })
         } catch (_: Exception) {}
-        // Huawei / Honor fallback
         try {
             val bundle = android.os.Bundle().apply {
                 putString("package", pkg)

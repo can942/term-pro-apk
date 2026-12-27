@@ -20,6 +20,7 @@ import android.os.PowerManager
 import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
+import android.speech.RecognizerIntent
 import android.util.Base64
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -61,6 +62,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingWidgetAction: String? = null
     private var lastVolDownMs: Long = 0L
     private var pendingApkFile: File? = null
+    private var pendingVoiceTargetId: String = ""
 
     @Volatile
     private var isCheckingOrUpdating: Boolean = false
@@ -86,6 +88,19 @@ class MainActivity : AppCompatActivity() {
                 if (code.isNotEmpty()) {
                     val jsSafe = JSONObject.quote(code)
                     webView.evaluateJavascript("if(window.__onNativeBarcodeScanned) window.__onNativeBarcodeScanned($jsSafe);", null)
+                }
+            }
+        }
+
+    private val voiceLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+            if (res.resultCode == RESULT_OK) {
+                val list = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                val spoken = list?.firstOrNull()?.trim().orEmpty()
+                if (spoken.isNotEmpty() && this::webView.isInitialized) {
+                    val qId = JSONObject.quote(pendingVoiceTargetId)
+                    val qTxt = JSONObject.quote(spoken)
+                    webView.evaluateJavascript("if(window.__onNativeVoiceResult) window.__onNativeVoiceResult($qId, $qTxt);", null)
                 }
             }
         }
@@ -119,6 +134,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         BadgeHelper.ensureChannels(this)
+        ensureDownloadsFolderReady()
 
         webView = WebView(this)
         setContentView(webView)
@@ -158,11 +174,11 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 dispatchPendingWidgetAction()
+                notifyWebPermissionsChanged()
             }
         }
 
         webView.webChromeClient = object : WebChromeClient() {
-            // v67: Kamera kutusunun arkasında çıkan gri varsayılan video oynatıcı simgesini tamamen gizle
             override fun getDefaultVideoPoster(): Bitmap {
                 return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
             }
@@ -237,6 +253,55 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl(BuildConfig.APP_URL)
         AlarmScheduler.rescheduleAll(this)
         checkApkUpdateInternal(silent = true)
+
+        // İlk açılışta temel çalışma zamanı izinlerini (Kamera + Bildirim) sırayla sor
+        if (!RksDataStore.isPermsPrompted(this)) {
+            RksDataStore.setPermsPrompted(this, true)
+            requestStartupRuntimePermissions()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        notifyWebPermissionsChanged()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        notifyWebPermissionsChanged()
+    }
+
+    private fun notifyWebPermissionsChanged() {
+        if (!this::webView.isInitialized) return
+        runOnUiThread {
+            webView.evaluateJavascript("if(window.__onNativeResumePermissions) window.__onNativeResumePermissions();", null)
+        }
+    }
+
+    private fun requestStartupRuntimePermissions() {
+        val needed = mutableListOf<String>()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.CAMERA)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (needed.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, needed.toTypedArray(), 109)
+        }
+    }
+
+    private fun ensureDownloadsFolderReady() {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                val pub = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "ElTerminali")
+                if (!pub.exists()) pub.mkdirs()
+                val appDir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "ElTerminali")
+                if (!appDir.exists()) appDir.mkdirs()
+            }
+        } catch (_: Exception) {}
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -498,7 +563,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Ses Kısma tuşuna hızlı 2 kez basınca fiziksel el terminali gibi ML Kit barkod okuyucuyu aç!
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
             val now = System.currentTimeMillis()
@@ -533,6 +597,7 @@ class MainActivity : AppCompatActivity() {
                 put("hasUpdater", true)
                 put("mlKitOcr", true)
                 put("mlKitBarcode", true)
+                put("deviceModel", "${Build.MANUFACTURER} ${Build.MODEL}".trim())
             }.toString()
         }
 
@@ -544,6 +609,26 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun checkApkUpdate(silent: Boolean) {
             checkApkUpdateInternal(silent = silent)
+        }
+
+        @JavascriptInterface
+        fun setServerTimeOffset(offsetMs: Long) {
+            RksDataStore.saveServerTimeOffset(this@MainActivity, offsetMs)
+            AlarmScheduler.rescheduleAll(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun syncQuickShortcuts(jsonStr: String) {
+            RksDataStore.saveQuickShortcutsJson(this@MainActivity, jsonStr)
+            ShortcutsWidgetProvider.refreshAll(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun setBadgeEnabled(enabled: Boolean) {
+            RksDataStore.setBadgeEnabled(this@MainActivity, enabled)
+            val sum = RksDataStore.computeLiveSummary(this@MainActivity, daysBefore = 0, onlyReturnable = false)
+            val top = sum.urgentItems.take(2).joinToString(", ") { it.name }
+            BadgeHelper.updateIconRksBadge(this@MainActivity, sum.urgentCount, top)
         }
 
         @JavascriptInterface
@@ -625,7 +710,23 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // GOOGLE ML KIT TEXT RECOGNITION v2 (%100 ÇEVRİMDIŞI, YEREL, ~120ms!)
+        @JavascriptInterface
+        fun startVoiceInput(targetInputId: String) {
+            runOnUiThread {
+                pendingVoiceTargetId = targetInputId
+                try {
+                    val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
+                        putExtra(RecognizerIntent.EXTRA_PROMPT, "Konuşun...")
+                    }
+                    voiceLauncher.launch(i)
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "Sesle yazma servisi bu cihazda bulunamadı", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
         @JavascriptInterface
         fun ocrImageBase64(base64Str: String, callbackId: String) {
             Thread {
@@ -702,7 +803,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // GÜVENLİK: UZAKTAN KULLANICI ATMA / SİLME TAM VERİ İMHASI
         @JavascriptInterface
         fun wipeAllData() {
             RksDataStore.wipeAll(this@MainActivity)
@@ -723,25 +823,61 @@ class MainActivity : AppCompatActivity() {
             try {
                 val bytes = Base64.decode(base64Data, Base64.DEFAULT)
                 val safeName = filename.replace(Regex("[^A-Za-z0-9._\\-ğüşöçıİĞÜŞÖÇ ]"), "_")
+                val effMime = mimeType.ifBlank { "application/octet-stream" }
+                var savedUri: Uri? = null
+                val displayPath = "İndirilenler/ElTerminali/$safeName"
+
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     val cv = ContentValues().apply {
                         put(MediaStore.Downloads.DISPLAY_NAME, safeName)
-                        put(MediaStore.Downloads.MIME_TYPE, mimeType.ifBlank { "application/octet-stream" })
+                        put(MediaStore.Downloads.MIME_TYPE, effMime)
                         put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/ElTerminali")
                     }
                     val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
                     if (uri != null) {
                         contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                        if (shareAfter) shareUris(listOf(uri), mimeType, safeName, "")
+                        savedUri = uri
+                        if (shareAfter) shareUris(listOf(uri), effMime, safeName, "")
                     }
                 } else {
                     val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "ElTerminali").apply { mkdirs() }
                     val f = File(dir, safeName)
                     FileOutputStream(f).use { it.write(bytes) }
                     val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
-                    if (shareAfter) shareUris(listOf(uri), mimeType, safeName, "")
+                    savedUri = uri
+                    if (shareAfter) shareUris(listOf(uri), effMime, safeName, "")
+                }
+
+                if (savedUri != null) {
+                    val info = JSONObject().apply {
+                        put("ok", true)
+                        put("fileName", safeName)
+                        put("displayPath", displayPath)
+                        put("uriStr", savedUri.toString())
+                        put("mimeType", effMime)
+                    }.toString()
+                    runOnUiThread {
+                        val qInfo = JSONObject.quote(info)
+                        webView.evaluateJavascript("if(window.__onNativeFileSaved) window.__onNativeFileSaved($qInfo);", null)
+                    }
                 }
             } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun openSavedFile(uriStr: String, mimeType: String) {
+            runOnUiThread {
+                try {
+                    val uri = Uri.parse(uriStr)
+                    val i = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, mimeType.ifBlank { "*/*" })
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(i, "Dosyayı Aç"))
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "Dosyayı açacak uygulama bulunamadı (İndirilenler/ElTerminali içinde)", Toast.LENGTH_LONG).show()
+                }
+            }
         }
 
         @JavascriptInterface
@@ -812,11 +948,29 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun requestAllStartupPermissions() {
+            runOnUiThread { requestStartupRuntimePermissions() }
+        }
+
+        @JavascriptInterface
+        fun requestCameraPermission() {
+            runOnUiThread {
+                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.CAMERA), 101)
+                } else {
+                    notifyWebPermissionsChanged()
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun requestNotificationPermission() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 runOnUiThread {
                     ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 102)
                 }
+            } else {
+                notifyWebPermissionsChanged()
             }
         }
 
@@ -860,16 +1014,23 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getPermissionChecklistJson(): String {
+            val camOk = ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
             val notifOk = getNotificationPermissionStatus() == "granted"
             val exactOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 (getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
             } else true
             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
             val batOk = pm.isIgnoringBatteryOptimizations(packageName)
+            val instOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) packageManager.canRequestPackageInstalls() else true
             return JSONObject().apply {
+                put("camera", camOk)
                 put("notif", notifOk)
                 put("exactAlarm", exactOk)
                 put("batteryOpt", batOk)
+                put("installUnknown", instOk)
+                put("badgeEnabled", RksDataStore.isBadgeEnabled(this@MainActivity))
+                put("lockBarEnabled", RksDataStore.isLockBarEnabled(this@MainActivity))
+                put("serverOffsetMs", RksDataStore.getServerTimeOffset(this@MainActivity))
             }.toString()
         }
 

@@ -57,6 +57,7 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Widget 1: RKS Listesi -->
         <receiver
             android:name=".RksWidgetProvider"
             android:exported="true"
@@ -70,8 +71,54 @@
                 android:resource="@xml/widget_rks_info" />
         </receiver>
 
+        <!-- Widget 2: Büyük Saha RKS & Okut -->
+        <receiver
+            android:name=".BigFieldWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_big_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.elterminali.v2.ACTION_WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_big_field_info" />
+        </receiver>
+
+        <!-- Widget 3: Mini Sadece Okut -->
+        <receiver
+            android:name=".MiniScanWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_mini_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.elterminali.v2.ACTION_WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mini_scan_info" />
+        </receiver>
+
+        <!-- Widget 4: Okut + 5 Hızlı Aç Kısayolu -->
+        <receiver
+            android:name=".ShortcutsWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_shortcuts_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.elterminali.v2.ACTION_WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_shortcuts_info" />
+        </receiver>
+
         <receiver
             android:name=".RksAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".LockBarActionReceiver"
             android:exported="false" />
 
         <receiver

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="gece" data-gui="modern">
+<html lang="tr" data-theme="gece" data-gui="buyuk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -12,7 +12,7 @@
   <script>
     (function(){
       var t = localStorage.getItem('et_v2_theme') || 'gece';
-      var g = localStorage.getItem('et_v2_gui') || 'modern';
+      var g = localStorage.getItem('et_v2_gui') || 'buyuk';
       document.documentElement.setAttribute('data-theme', t);
       document.documentElement.setAttribute('data-gui', g);
       try {
@@ -24,7 +24,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-  <script src="./sync-config.js?v=2026122767"></script>
+  <script src="./sync-config.js?v=2026122768"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -2015,7 +2015,127 @@
     }
     .note-tag-btn.active { background: var(--accent); color: #082f49; border-color: transparent; }
 
+
+    /* v68 UPGRADES */
+    .quick-shortcuts-bar {
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
+      gap: 5px !important;
+    }
+    .qs-chip { max-width: 100%; flex: 0 1 auto; }
+    .scan-fix-bar {
+      background: rgba(220, 38, 38, .22) !important;
+      border: 2px solid #ef4444 !important;
+      padding: 9px 10px !important;
+      border-radius: 12px !important;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, .25);
+    }
+    .scan-fix-bar .scan-fix-lbl { color: #fecaca !important; font-size: 12.5px !important; }
+    .scan-fix-bar .scan-fix-inp {
+      min-height: 38px !important;
+      font-size: 16px !important;
+      color: #ffffff !important;
+      border-color: rgba(254, 202, 202, .55) !important;
+    }
+    .float-btn-bottom { background: #6366f1; color: #ffffff; }
+    .paket-arena { height: 372px !important; }
+    .paket-btn-1 { top: 56px !important; right: 12px !important; height: 78px !important; }
+    .paket-btn-2 { bottom: 14px !important; height: 78px !important; }
+    .rks-group-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 10px; margin: 10px 0 7px;
+      font-size: 13px; font-weight: 900; letter-spacing: .2px; cursor: pointer;
+    }
+    .rks-group-hdr.grp-urgent { background: rgba(239,68,68,.22); border: 1.5px solid #ef4444; color: #fecaca; }
+    .rks-group-hdr.grp-tomorrow { background: rgba(249,115,22,.22); border: 1.5px solid #f97316; color: #fed7aa; }
+    .rks-group-hdr.grp-soon { background: rgba(245,158,11,.18); border: 1.5px solid #f59e0b; color: #fde68a; }
+    .rks-group-hdr.grp-other { background: rgba(56,189,248,.14); border: 1.5px solid rgba(56,189,248,.5); color: var(--text); }
+    .rks-date-hero {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 900;
+    }
+    .rks-date-hero.dh-red { background: #dc2626; color: #ffffff; }
+    .rks-date-hero.dh-orange { background: #ea580c; color: #ffffff; }
+    .rks-date-hero.dh-amber { background: #d97706; color: #ffffff; }
+    .rks-date-hero.dh-green { background: rgba(34,197,94,.22); color: #4ade80; border: 1px solid #22c55e; }
+    .rks-meta-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px;
+      font-size: 12px; color: var(--muted); margin-top: 6px;
+      padding: 6px 8px; border-radius: 8px; background: rgba(15,23,42,.35);
+    }
+    .dl-path-banner {
+      display: none; position: sticky; top: 50px; z-index: 75;
+      background: linear-gradient(90deg, #065f46, #047857); color: #ecfdf5;
+      padding: 8px 10px; border-bottom: 2px solid #34d399;
+      align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    }
+    .dl-path-banner.show { display: flex; }
+    .btn-mic-inline {
+      min-width: 38px !important; min-height: 38px !important; padding: 0 8px !important;
+      border-radius: 10px !important; flex-shrink: 0; font-size: 16px !important;
+    }
+    .note-check-row {
+      display: flex; align-items: center; gap: 8px; padding: 5px 7px;
+      border-radius: 8px; background: rgba(15,23,42,.32); margin-bottom: 4px;
+      font-size: 13.5px; cursor: pointer;
+    }
+    .note-check-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--ok); flex-shrink: 0; }
+    .note-check-row.checked span { text-decoration: line-through; opacity: .6; }
+    .pc-temp-thumbs {
+      display: flex; gap: 7px; overflow-x: auto; padding: 4px 0 8px; margin-bottom: 6px;
+    }
+    .pc-temp-thumb {
+      position: relative; width: 74px; height: 74px; border-radius: 10px; overflow: hidden;
+      border: 2px solid var(--accent); flex-shrink: 0; cursor: pointer; background: #000;
+    }
+    .pc-temp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pc-temp-thumb span {
+      position: absolute; bottom: 0; left: 0; right: 0; background: rgba(2,6,23,.8);
+      color: #fff; font-size: 10px; font-weight: 800; text-align: center; padding: 1px 2px;
+    }
+    .menu-btn[data-sec="secKroki"] svg { color: #38bdf8; }
+    .menu-btn[data-sec="secKroki"].active { background: #0369a1; color: #fff; border-color: transparent; }
+    .menu-btn[data-sec="secKroki"].active svg { color: #fff; }
+    .kroki-stage-wrap {
+      width: 100%; overflow: auto; background: #060d19;
+      border: 2px solid var(--border); border-radius: 14px; padding: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .kroki-grid {
+      position: relative; width: 100%; min-width: 312px; aspect-ratio: 12 / 16;
+      background-color: #0b1628;
+      background-image:
+        linear-gradient(to right, rgba(56,189,248,.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56,189,248,.12) 1px, transparent 1px);
+      background-size: calc(100% / 12) calc(100% / 16);
+      border: 1.5px solid rgba(56,189,248,.35); border-radius: 8px;
+      touch-action: none;
+    }
+    .kroki-item {
+      position: absolute; border-radius: 8px; padding: 3px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; color: #fff; font-size: 10.5px; font-weight: 900;
+      line-height: 1.15; border: 2px solid rgba(255,255,255,.55);
+      box-shadow: 0 3px 10px rgba(0,0,0,.45); cursor: pointer;
+      user-select: none; overflow: hidden; word-break: break-word;
+    }
+    .kroki-item.selected { border-color: #facc15; box-shadow: 0 0 0 3px rgba(250,204,21,.45); z-index: 6; }
+    .kroki-item .kr-sub { font-size: 9px; opacity: .9; font-weight: 700; margin-top: 1px; }
+    .panel-color-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 0; border-bottom: 1px solid rgba(148,163,184,.15); font-size: 12.5px;
+    }
+    .panel-color-row:last-child { border-bottom: none; }
+    .pcol-dots { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pcol-dot {
+      width: 24px; height: 24px; border-radius: 999px; border: 2px solid rgba(255,255,255,.35);
+      cursor: pointer;
+    }
+    .pcol-dot.active { border-color: #facc15; transform: scale(1.14); }
+    .section.active > .card { scroll-margin-top: 124px; }
   </style>
+
 </head>
 <body>
   <div id="appBgLayer"></div>
@@ -2075,7 +2195,7 @@
       </label>
       <button id="btnLogin" class="btn btn-primary btn-block" type="submit">Giriş Yap</button>
       <button id="btnLoginAdminQrReset" class="btn btn-sm btn-block login-qr-btn" type="button"><svg class="ic ic-sm"><use href="#ic-lock"/></svg>Şifremi Unuttum — Admin'e İstek At</button>
-      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v67 (Şifreli Online)</div>
+      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v68 (Şifreli Online)</div>
     </form>
   </div>
 
@@ -2338,6 +2458,15 @@
         </div>
       </div>
 
+      <div class="rks-row" style="margin-bottom:10px; border-left:4px solid var(--purple);">
+        <div class="rks-row-top">
+          <strong>Panel Arka Plan Renkleri</strong>
+          <button id="btnResetPanelColors" class="btn btn-sm" type="button" style="min-height:28px; font-size:11px;">Sıfırla</button>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted);">Her panelin başı/sonu net ayrılsın diye arka plan tonunu seçebilirsin.</div>
+        <div id="panelColorPickerList"></div>
+      </div>
+
       <div class="rks-row" style="margin-bottom:10px;">
         <strong>2. Arayüz (GUI) Boyutu</strong>
         <div class="choice-grid" id="guiChoiceGrid">
@@ -2390,7 +2519,11 @@
             <button id="btnToggleMaxBright" class="btn btn-sm btn-ok" type="button">Açık</button>
           </div>
           <div class="toggle-row">
-            <span>Kilit Ekranı RKS Çubuğu (Android)</span>
+            <span>İkon Üzeri RKS Sayısı (Rozet Bildirimi)</span>
+            <button id="btnToggleBadgeIcon" class="btn btn-sm btn-ok" type="button">Açık</button>
+          </div>
+          <div class="toggle-row">
+            <span>Kilit Ekranı Kontrol Çubuğu (Okut + RKS)</span>
             <button id="btnToggleLockBar" class="btn btn-sm" type="button">Kapalı</button>
           </div>
           <div class="grid2" style="margin-top:6px;">
@@ -2427,6 +2560,15 @@
 
   <!-- UYGULAMA GÖVDESİ -->
   <div id="appShell" class="hidden-shell">
+    <div id="downloadPathBar" class="dl-path-banner" role="status" aria-live="polite">
+      <div style="min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+        📁 <span id="dlPathText">İndirilenler/ElTerminali</span>
+      </div>
+      <div class="row" style="gap:5px; flex-shrink:0;">
+        <button id="btnDlOpenFile" class="btn btn-sm btn-ok" type="button" style="min-height:30px; padding:2px 12px; font-size:12px;">Aç</button>
+        <button id="btnDlCloseBar" class="btn btn-sm" type="button" style="min-height:30px; min-width:30px; padding:0;">&times;</button>
+      </div>
+    </div>
     <div id="updateBanner" class="update-banner" role="status" aria-live="polite">
       <span id="updateBannerText">Yeni sürüm yükleniyor...</span>
       <button id="btnApplyUpdate" type="button" style="display:none;"></button>
@@ -2459,6 +2601,7 @@
             <input id="searchInput" class="input" placeholder="Ürün adı, barkod veya SKU ara..." autocomplete="off" style="padding-right:42px;" />
             <button id="btnClearSearch" class="search-clear" type="button" title="Temizle"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
           </div>
+          <button id="btnMicSearch" class="btn btn-mic-inline" type="button" title="Sesle Yaz (Mikrofon)" style="min-height:44px; min-width:42px;">🎤</button>
           <button id="btnQuickScanTop" class="btn btn-primary btn-rescan-2x btn-quick-scan-top" type="button" title="Yeni Ürün Okut">
             <svg class="ic"><use href="#ic-camera"/></svg><span class="rs-txt" style="display:none;"></span>
           </button>
@@ -2578,7 +2721,10 @@
           <span id="calcDaysLeft" class="badge">-</span>
         </div>
 
-        <input id="rksNoteInput" class="input" placeholder="Opsiyonel not (raf, adet, koridor vb.)" style="margin-top:8px;" />
+        <div class="row" style="gap:6px; margin-top:8px;">
+          <input id="rksNoteInput" class="input" placeholder="Opsiyonel not (raf, adet, koridor vb.)" style="flex:1;" />
+          <button id="btnMicRksNote" class="btn btn-mic-inline" type="button" title="Sesle Not Yaz">🎤</button>
+        </div>
 
         <div class="grid2" style="margin-top:10px;">
           <button id="btnSaveRks" class="btn btn-ok" type="button">RKS Kaydet</button>
@@ -2615,6 +2761,7 @@
         <button class="menu-btn" data-sec="secPhotoCount" id="menuPhotoCount" type="button"><svg class="ic ic-sm"><use href="#ic-photo-count"/></svg><span>Fotoğraftan Sayım</span><span class="beta-tag">BETA</span></button>
         <button class="menu-btn" data-sec="secFileConverter" id="menuFileConverter" type="button"><svg class="ic ic-sm"><use href="#ic-convert"/></svg><span>Dosya Dönüştür</span><span class="beta-tag">BETA</span></button>
         <button class="menu-btn" data-sec="secDocScanner" id="menuDocScanner" type="button"><svg class="ic ic-sm"><use href="#ic-doc-scan"/></svg><span>A4 Tarayıcı</span><span class="beta-tag">BETA</span></button>
+        <button class="menu-btn" data-sec="secKroki" id="menuKroki" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-layers"/></svg><span>Dükkan Krokisi</span><span class="beta-tag">BETA</span></button>
         <button class="menu-btn span2" data-sec="secAdmin" id="menuAdmin" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-shield"/></svg>Admin Paneli <span id="admPwdReqMenuBadge" class="badge badge-danger" style="display:none; margin-left:4px;">0</span></button>
       </nav>
 
@@ -3286,9 +3433,9 @@
               <strong>Şifre Sıfırlama İstekleri</strong>
               <span id="admPwdReqCountBadge" class="badge">0</span>
             </div>
-            <button class="btn btn-sm btn-primary adm-tbtn" type="button">Kapat</button>
+            <button class="btn btn-sm adm-tbtn" type="button">Aç</button>
           </div>
-          <div id="admPwdReqBody" class="collapsible-body open">
+          <div id="admPwdReqBody" class="collapsible-body">
             <div id="admPwdReqList" style="font-size:12.5px; color:var(--muted);">Bekleyen şifre sıfırlama isteği yok.</div>
           </div>
         </div>
@@ -3301,9 +3448,9 @@
               <strong>BETA Modül Kontrolü (Canlı)</strong>
               <span id="admFlagsSummaryBadge" class="badge badge-ok">3 Açık</span>
             </div>
-            <button class="btn btn-sm btn-primary adm-tbtn" type="button">Kapat</button>
+            <button class="btn btn-sm adm-tbtn" type="button">Aç</button>
           </div>
-          <div id="admFeatureFlagsBody" class="collapsible-body open">
+          <div id="admFeatureFlagsBody" class="collapsible-body">
             <div style="font-size:12px; color:var(--muted); margin-bottom:9px; line-height:1.45;">
               Yeni 3 çevrimdışı modülün kimlerde görüneceğini buradan anlık seç; kaydettiğinde tüm telefonlarda otomatik uygulanır.
             </div>
@@ -3328,6 +3475,14 @@
               <select id="admFlagDocScanner" class="input" style="min-height:38px;">
                 <option value="all">Herkese Açık (Yayında)</option>
                 <option value="admin">Sadece Admin (Test Modu)</option>
+                <option value="off">Kapalı (Kimse Görmez)</option>
+              </select>
+            </div>
+            <div class="sub-block" style="padding:9px; margin-bottom:9px;">
+              <label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">4. Dükkan Kuş Bakışı Kroki (BETA — Sadece Admin Düzenler)</label>
+              <select id="admFlagKroki" class="input" style="min-height:38px;">
+                <option value="admin" selected>Sadece Admin (Hazırlık)</option>
+                <option value="all">Herkese Açık (Personel Sadece Görür/Basar)</option>
                 <option value="off">Kapalı (Kimse Görmez)</option>
               </select>
             </div>
@@ -3364,9 +3519,9 @@
               <span class="p-icon"><svg class="ic"><use href="#ic-users"/></svg></span>
               <strong>Kullanıcılar ve Şifreler</strong>
             </div>
-            <button class="btn btn-sm btn-primary adm-tbtn" type="button">Kapat</button>
+            <button class="btn btn-sm adm-tbtn" type="button">Aç</button>
           </div>
-          <div id="admUsersBody" class="collapsible-body open">
+          <div id="admUsersBody" class="collapsible-body">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
               <span style="color:var(--muted); font-size:12px;">Çevrimdışı yönet veya internet varsa Sheets'ten çek.</span>
               <div class="row" style="gap:5px;">
@@ -3795,6 +3950,7 @@
                 <button id="btnPcManualAdd" class="btn btn-sm btn-ok" type="button" style="min-height:38px;">+ Ekle</button>
               </div>
               <div id="pcManualPickBox" class="search-results" style="max-height:180px; margin-bottom:8px;"></div>
+              <div id="pcTempPhotosBar" class="pc-temp-thumbs" style="display:none;"></div>
               <div id="pcItemsList"></div>
               <div class="grid2" style="margin-top:8px; gap:6px;">
                 <button id="btnPcSaveHist" class="btn btn-sm btn-ok" type="button">Geçmişe Kaydet</button>
@@ -3960,8 +4116,14 @@
 
           <div id="notesBody" class="collapsible-body open">
             <div class="sub-block" style="padding:10px; margin-bottom:10px;">
-              <input id="noteTitleInput" class="input" placeholder="Başlık (opsiyonel)..." maxlength="80" style="min-height:38px; margin-bottom:6px;" />
-              <textarea id="noteBodyInput" class="input" rows="3" placeholder="Kişisel notunu yaz..." style="min-height:76px; resize:vertical; margin-bottom:7px;"></textarea>
+              <div class="row" style="gap:6px; margin-bottom:6px;">
+                <input id="noteTitleInput" class="input" placeholder="Başlık (opsiyonel)..." maxlength="80" style="flex:1; min-height:40px;" />
+                <button id="btnMicNote" class="btn btn-mic-inline" type="button" title="Sesle Not Yazdır">🎤</button>
+              </div>
+              <textarea id="noteBodyInput" class="input" rows="6" placeholder="Kişisel notunu yaz... (İpucu: Her satırın başına [ ] koyarak veya aşağıdaki butonla tiklenebilir kutu ekleyebilirsin)" style="min-height:155px; resize:vertical; margin-bottom:7px; line-height:1.5;"></textarea>
+              <div class="row" style="gap:6px; margin-bottom:7px;">
+                <button id="btnInsertNoteCheckbox" class="btn btn-sm btn-primary" type="button" style="flex:1; min-height:36px;">☑ + Tiklenebilir Madde Ekle</button>
+              </div>
               <div class="note-tag-row" id="noteTagPicker">
                 <button type="button" class="note-tag-btn active" data-ntag="normal">Normal</button>
                 <button type="button" class="note-tag-btn" data-ntag="onemli">Önemli</button>
@@ -3982,6 +4144,57 @@
         </div>
       </section>
 
+
+      <!-- 14. SEKME: DÜKKAN KUŞ BAKIŞI KROKİSİ (BETA — SADECE ADMİN DÜZENLER, PERSONEL GÖRÜR/BASAR) -->
+      <section id="secKroki" class="section">
+        <div class="card panel-rks" id="krokiCardTop" style="border-top-color:#0284c7;">
+          <div class="sec-header-row" id="krokiPanelToggle">
+            <div class="sec-title-group">
+              <span class="p-icon" style="background:rgba(2,132,199,.18); color:#38bdf8;"><svg class="ic"><use href="#ic-layers"/></svg></span>
+              <strong style="display:inline-flex; align-items:center; gap:6px;">Dükkan Krokisi <span class="beta-tag">BETA</span></strong>
+              <span id="krokiCountBadge" class="badge">0 öğe</span>
+            </div>
+            <button id="btnToggleKrokiBody" class="btn btn-sm btn-primary" type="button">Kapat</button>
+          </div>
+          <div id="krokiBody" class="collapsible-body open">
+            <div id="krokiAdminToolbar" class="sub-block" style="display:none; border-color:var(--accent); padding:9px; margin-bottom:8px;">
+              <div style="font-size:12px; font-weight:800; color:var(--accent); margin-bottom:6px;">Admin Kroki Düzenleyici (Ekle &amp; Sürükle veya Oklarla Taşı)</div>
+              <div class="grid2" style="gap:6px; margin-bottom:6px;">
+                <button id="btnKrAddYatay" class="btn btn-sm btn-primary" type="button">+ Yatay Dolap</button>
+                <button id="btnKrAddDikey" class="btn btn-sm btn-purple" type="button">+ Dikey Dolap</button>
+                <button id="btnKrAddRaf" class="btn btn-sm btn-warn" type="button">+ Raf</button>
+                <button id="btnKrAddKasa" class="btn btn-sm btn-ok" type="button">+ Kasa / Fırın</button>
+              </div>
+              <div id="krokiSelTools" style="display:none; padding:8px; border-radius:10px; background:var(--card); border:1px solid var(--border); margin-top:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <strong id="krokiSelLbl" style="font-size:13px; color:#facc15;">Seçili Öğe</strong>
+                  <div class="row" style="gap:4px;">
+                    <button id="btnKrRotate" class="btn btn-sm" type="button" style="min-height:30px; font-size:11.5px;">↻ Döndür</button>
+                    <button id="btnKrEditDetails" class="btn btn-sm btn-primary" type="button" style="min-height:30px; font-size:11.5px;">Detay &amp; Ürün</button>
+                    <button id="btnKrDeleteItem" class="btn btn-sm btn-danger" type="button" style="min-height:30px; padding:0 9px;">Sil</button>
+                  </div>
+                </div>
+                <div class="grid3" style="gap:5px;">
+                  <button id="btnKrMoveLeft" class="btn btn-sm" type="button">← Sol</button>
+                  <button id="btnKrMoveUp" class="btn btn-sm" type="button">↑ Yukarı</button>
+                  <button id="btnKrMoveRight" class="btn btn-sm" type="button">Sağ →</button>
+                  <button id="btnKrShrink" class="btn btn-sm" type="button">− Küçült</button>
+                  <button id="btnKrMoveDown" class="btn btn-sm" type="button">↓ Aşağı</button>
+                  <button id="btnKrGrow" class="btn btn-sm" type="button">+ Büyüt</button>
+                </div>
+              </div>
+              <button id="btnKrSaveServer" class="btn btn-ok btn-block" type="button" style="margin-top:8px; min-height:42px;">Krokiyi Kaydet &amp; Ekibe Yay</button>
+            </div>
+            <div id="krokiStaffHint" style="font-size:12px; color:var(--muted); margin-bottom:7px;">
+              Dolap veya rafa dokunarak konum barkodunu ve içindeki ürünleri görebilirsin.
+            </div>
+            <div class="kroki-stage-wrap">
+              <div id="krokiGridCanvas" class="kroki-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <!-- SOLDA SABİT KALICI SAYIMA DEVAM ET HATIRLATICISI -->
@@ -3993,10 +4206,11 @@
       <button id="btnDismissResumeSayim" class="resume-sayim-x" type="button" title="Hatırlatıcıyı Kapat">&times;</button>
     </div>
 
-    <!-- SAĞDA SABİT YÜZEN HIZLI KAPAT & YUKARI ÇUBUĞU -->
+    <!-- SAĞDA SABİT YÜZEN GEZİNME (Üst: Yukarı | Orta: Paneli Kapat | Alt: Aşağı İn) -->
     <div id="floatDock" class="float-dock">
-      <button id="btnFloatCollapse" class="float-btn float-btn-close" type="button"><svg class="ic ic-sm"><use href="#ic-up"/></svg>Listeyi Kapat</button>
       <button id="btnFloatTop" class="float-btn float-btn-top" type="button"><svg class="ic ic-sm"><use href="#ic-up"/></svg>Yukarı</button>
+      <button id="btnFloatCollapse" class="float-btn float-btn-close" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg>Paneli Kapat</button>
+      <button id="btnFloatBottom" class="float-btn float-btn-bottom" type="button"><svg class="ic ic-sm"><use href="#ic-down"/></svg>Aşağı İn</button>
     </div>
   </div>
 
@@ -4518,6 +4732,9 @@
       </div>
 
       <!-- İZİN DURUMU & TEKRAR İZİN İSTEME KARTI -->
+      <div id="alarmClockDriftInfo" class="sub-block" style="border-color:var(--accent); font-size:12px; line-height:1.45; margin-bottom:8px;">
+        <strong>Saat Doğrulama:</strong> <span id="alarmClockDriftText">Türkiye sunucu saati kontrol ediliyor...</span>
+      </div>
       <div id="localNotifPermBox" class="sub-block" style="border-color:var(--warn);">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
           <strong style="font-size:13px;">Bildirim İzni Durumu</strong>
@@ -4650,54 +4867,21 @@
     </div>
   </div>
 
-  <!-- KAPSAMLI KULLANIM REHBERİ & BETA BİLGİLENDİRME MODALI -->
+  <!-- KISA KULLANIM REHBERİ (v68) -->
   <div id="helpModal" class="modal-bg">
-    <div class="modal" style="max-width:540px;">
+    <div class="modal" style="max-width:500px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0; font-size:16px;">Kullanım Rehberi ve Özellikler</h3>
+        <h3 style="margin:0; font-size:16px;">Neler Var? (Kısa Rehber)</h3>
         <button id="btnCloseHelpTop" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
       </div>
-
-      <div class="help-beta-box">
-        <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-          <span class="beta-tag">BETA</span>
-          <strong style="font-size:13px; color:var(--warn);">Test Aşamasındaki 3 Yeni Uygulama</strong>
-        </div>
-        <strong>Fotoğraftan Sayım</strong>, <strong>Dosya Dönüştür</strong> ve <strong>A4 Tarayıcı</strong> modülleri henüz test ve geliştirme aşamasındadır; zaman zaman okuma sapması veya hata verebilir. Bu 3 araç tamamen telefonun kendi içinde çevrimdışı çalışır ve Google Sheets'e ya da buluta hiçbir fotoğraf/belge göndermez.
-      </div>
-
-      <div class="help-sec">
-        <strong>1. Kamera, Barkod Arama ve Hızlı Kısayollar</strong>
-        <p>Üstteki arama kutusundan 19.129+ şifreli ürün kataloğunda isim, SKU veya barkodla (ilk 3 / son 4-6 hane dahil) anında arama yapabilir, kamerayla barkod okutup ürün kartını açabilirsin. Hemen altındaki kısayol çubuğuna en sık kullandığın 5 raf, başlık veya ürünü sabitleyebilirsin. Ürün kartı, tam ekran barkod veya üst arama yanındaki <strong>Yeni Ürün Okut</strong> butonuna <strong>tek dokunuşla</strong> anında yeni ürün okutmaya geçebilirsin.</p>
-      </div>
-
-      <div class="help-sec">
-        <strong>2. Aktif RKS Takibi ve Ortak Eşitleme</strong>
-        <p>Ürüne SKT girip RKS listesine eklediğinde kaldırma tarihi otomatik hesaplanır ve ekibin tüm cihazlarıyla anlık eşitlenir. Aynı ürüne yeni tarih geldiğinde <strong>Ekstra SKT</strong> olarak eklenir. Satırdaki <strong>Barkod</strong> butonu ürünü doğrudan tam ekran okutma modunda açar. Üstteki kullanıcı adının yanındaki nokta <strong>Yeşil</strong> ise bağlı, <strong>Turuncu</strong> ise bekleyen kayıt var/eşitleniyor, <strong>Kırmızı</strong> ise çevrimdışı demektir (kayıtlar cihazda güvende tutulur).</p>
-      </div>
-
-      <div class="help-sec">
-        <strong>3. SKT Listesi, İmha Tutanağı ve Görev Kontrolü</strong>
-        <p><strong>SKT Listesi:</strong> Günlük, Haftalık, Aylık, 3 Aylık, 6 Aylık ve 1 Yıllık sayımlar yönetilir. <strong>İmha Tutanağı:</strong> İadesiz ürünler ve sabit fırın listesi en az 1 fotoğrafla birlikte Excel (.xlsx) olarak mail atılır ve arşivlenir. <strong>Görev Kontrolü:</strong> Fırın/Lavabo ve özel temizlik görevleri takip edilip raporlanır.</p>
-      </div>
-
-      <div class="help-sec">
-        <strong>4. Barkod/QR, Raf/Dolap, Son Okutulanlar, Alarmlar &amp; Kura</strong>
-        <p><strong>Barkod / QR:</strong> İstediğin metin/kodu üretip büyük önizlemede okutabilir veya Raf/Dolap listesine kaydedebilirsin. <strong>Raf / Dolap:</strong> Sade liste açılır; düzenleme/silme için üstteki <strong>Düzenle</strong> anahtarı kullanılır. <strong>Alarmlar &amp; Zil:</strong> Kendi cihazında RKS hatırlatma saatleri kurabilirsin. <strong>Son Okutulanlar</strong> ve <strong>Kura/Zar</strong> tamamen cihaz içi çalışır.</p>
-      </div>
-
-      <div class="help-sec">
-        <strong>5. BETA Araçları (Fotoğraftan Sayım • Dönüştürücü • A4 Tarayıcı)</strong>
-        <p><strong>Fotoğraftan Sayım:</strong> Galeriden çoklu laptop ekran fotoğrafı seçip ürün + stok listesi çıkarır; <strong>Emin Ol</strong> ile tekrar doğrular, adet kutusuna dokununca Numpad ile düzenlenir. <strong>Dosya Dönüştür:</strong> PDF, Word, Excel, CSV, PNG/JPG ve TXT arasında çevrimdışı dönüşüm yapar. <strong>A4 Tarayıcı:</strong> Kağıdı otomatik kırpıp temizler, çok sayfalı PDF/JPG indirir veya yazdırır.</p>
-      </div>
-
-      <div class="help-sec">
-        <strong>6. Admin Kilidi, Şifre İsteği, Tema &amp; Ana Ekrana Ekleme</strong>
-        <p>Admin; RKS, Raf/Dolap ve kısayolları tüm cihazlara kilitleyebilir, 3 BETA modülünü canlı açıp kapatabilir. Şifresini unutan personel giriş ekranından <strong>Admin'e İstek At</strong> kullanır. Ayarlar'dan 9 tema ve WhatsApp tarzı özel arka plan seçebilirsin.<br/>
-        • <strong>iPhone (Safari):</strong> Paylaş &rarr; Ana Ekrana Ekle.<br/>
-        • <strong>Android (Chrome):</strong> Sağ üst 3 nokta &rarr; Ana ekrana ekle / Uygulamayı yükle.</p>
-      </div>
-
+      <div class="help-sec"><strong>📷 Hibrit ML Kit Okuyucu</strong><p>Barkod, QR ve el terminali ekranlarını anında okur. Ses kısma tuşuna 2 kez basarak da açılır.</p></div>
+      <div class="help-sec"><strong>📱 4 Farklı Ana Ekran Widget'ı</strong><p>RKS Listesi, Büyük Saha, Mini Okut ve Okut + 5 Kısayol widget'larını telefon ana ekranına ekleyebilirsin.</p></div>
+      <div class="help-sec"><strong>🔒 Kilit Ekranı Kontrolü &amp; İkon Rozeti</strong><p>Ayarlar'dan kilit ekranı Okut/RKS çubuğunu ve uygulama ikonu üzerindeki RKS sayısını açıp kapatabilirsin.</p></div>
+      <div class="help-sec"><strong>📦 Aktif RKS, SKT Listesi &amp; İmha</strong><p>Bugün/Yarın/3 Gün gruplu RKS takibi, periyodik SKT sayımı ve fotoğraflı Excel İmha Tutanağı.</p></div>
+      <div class="help-sec"><strong>⏰ Alarmlar &amp; Bildirimler</strong><p>Türkiye sunucu saatine göre otomatik telafili kişisel RKS hatırlatma alarmları.</p></div>
+      <div class="help-sec"><strong>📝 Notlarım &amp; 🎤 Sesle Yazma</strong><p>Sadece senin telefonunda kalan tiklenebilir kutulu notlar ve mikrofonla hızlı yazdırma.</p></div>
+      <div class="help-sec"><strong>📁 İndirilenler/ElTerminali</strong><p>İndirdiğin tüm Excel, PDF ve görseller tek klasöre kaydedilir; üstteki şeritten tek dokunuşla açılır.</p></div>
+      <div class="help-sec"><strong>🧪 BETA Araçları</strong><p>Dükkan Kuş Bakışı Krokisi, Fotoğraftan Sayım, Dosya Dönüştürücü ve A4 Belge Tarayıcı.</p></div>
       <button id="btnCloseHelp" class="btn btn-primary btn-block" type="button" style="margin-top:8px;">Anladım / Kapat</button>
     </div>
   </div>
@@ -4802,6 +4986,71 @@
     </div>
   </div>
 
+
+  <!-- KROKİ ÖĞE DETAY / BARKOD & ÜRÜN BAĞLAMA MODALI (v68) -->
+  <div id="krokiDetailModal" class="modal-bg" style="z-index:248;">
+    <div class="modal" style="max-width:500px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <strong id="krModalTitle" style="font-size:15.5px;">Dolap / Raf Detayı</strong>
+        <button id="btnCloseKrokiModal" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
+      </div>
+      <div id="krReadonlyBarcodeBox" class="barcode-wrap" style="display:none; margin-top:0; margin-bottom:10px; cursor:pointer;">
+        <div id="krBarcodeVisual"></div>
+        <div id="krBarcodeCodeTxt" style="font-size:14px; font-weight:800; color:#0f172a; margin-top:4px;"></div>
+        <button id="btnKrOpenFsBarcode" class="btn btn-sm btn-primary" type="button" style="margin-top:6px;">Tam Ekran Barkod</button>
+      </div>
+      <div id="krAdminEditFields" style="display:none;">
+        <div class="grid2" style="gap:6px; margin-bottom:6px;">
+          <input id="krEditName" class="input" placeholder="Dolap / Raf Adı *" style="min-height:40px;" />
+          <select id="krEditColor" class="input" style="min-height:40px;">
+            <option value="#0284c7">Mavi (Dolap)</option>
+            <option value="#0891b2">Turkuaz (Donuk)</option>
+            <option value="#d97706">Turuncu (Raf)</option>
+            <option value="#16a34a">Yeşil (Kasa/Fırın)</option>
+            <option value="#7c3aed">Mor (Özel)</option>
+            <option value="#dc2626">Kırmızı (Dikkat)</option>
+          </select>
+        </div>
+        <div class="grid2" style="gap:6px; margin-bottom:6px;">
+          <input id="krEditBarcode" class="input" placeholder="Dolap/Raf Barkod veya QR Kodu" style="min-height:40px;" />
+          <select id="krEditFormat" class="input" style="min-height:40px;">
+            <option value="CODE128">CODE128</option>
+            <option value="QR">QR Kod</option>
+            <option value="CODE39">CODE39</option>
+          </select>
+        </div>
+        <input id="krEditNote" class="input" placeholder="Kısa konum notu (opsiyonel)" style="min-height:38px; margin-bottom:8px;" />
+        <div class="sub-block" style="padding:8px; margin-bottom:8px;">
+          <strong style="font-size:12px; color:var(--accent); display:block; margin-bottom:5px;">Bu Dolaba / Rafa Katalogdan Ürün Ekle</strong>
+          <input id="krProdSearchInput" class="input" placeholder="Ürün adı, SKU veya barkod ara..." style="min-height:38px;" />
+          <div id="krProdSearchResults" class="search-results" style="max-height:150px;"></div>
+        </div>
+      </div>
+      <div id="krNoteDisplay" style="font-size:12.5px; color:var(--muted); margin-bottom:8px; display:none;"></div>
+      <div class="sub-block" style="padding:9px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:13px;">İçindeki Ürünler</strong>
+          <span id="krProdCountBadge" class="badge">0</span>
+        </div>
+        <div id="krProductsList" style="max-height:32dvh; overflow-y:auto;"></div>
+      </div>
+      <button id="btnKrModalSave" class="btn btn-ok btn-block" type="button" style="display:none; min-height:44px;">Değişiklikleri Uygula</button>
+    </div>
+  </div>
+
+  <!-- FOTOĞRAFTAN SAYIM GEÇİCİ FOTO GÖRÜNTÜLEYİCİ MODALI (v68) -->
+  <div id="pcTempPhotoModal" class="modal-bg" style="z-index:249;">
+    <div class="modal" style="max-width:680px; padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <strong id="pcTempPhotoTitle" style="font-size:14.5px;">Sayım Fotoğrafı</strong>
+        <button id="btnClosePcTempPhoto" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
+      </div>
+      <div style="max-height:70dvh; overflow:auto; background:#020617; border-radius:10px; text-align:center; padding:6px;">
+        <img id="pcTempPhotoImg" alt="Sayım Fotoğrafı" style="max-width:100%; height:auto; border-radius:6px;" />
+      </div>
+    </div>
+  </div>
+
   <!-- GENEL DÖNEN YÜKLENME PANELİ (v48) -->
   <div id="busyOverlay" class="busy-overlay" role="status" aria-live="polite">
     <div class="busy-card">
@@ -4830,6 +5079,41 @@
         .split("'").join('&#39;');
 
       const FIXED_CATEGORIES = ['Günlük', 'Haftalık', 'Aylık', '3 Aylık', '6 Aylık', '1 Yıllık'];
+
+      function getPersistentDeviceId() {
+        let id = localStorage.getItem('et_v2_device_id_v68') || '';
+        if (!id || id.length < 10) {
+          id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+          localStorage.setItem('et_v2_device_id_v68', id);
+        }
+        return id;
+      }
+      function getDeviceModelLabel() {
+        if (window.AndroidBridge && typeof window.AndroidBridge.getAppInfoJson === 'function') {
+          try {
+            const o = JSON.parse(window.AndroidBridge.getAppInfoJson());
+            if (o && o.deviceModel) return String(o.deviceModel);
+          } catch (_) {}
+        }
+        const ua = navigator.userAgent || '';
+        if (/iPhone/i.test(ua)) return 'iPhone';
+        if (/iPad/i.test(ua)) return 'iPad';
+        if (/Android/i.test(ua)) return 'Android';
+        return 'Tarayıcı';
+      }
+      function isHiddenTestUser(uname) {
+        if (session && session.role === 'admin') return false;
+        return /^test[123]$/i.test(normTr(uname).replace(/\s+/g, ''));
+      }
+      function displayActorName(rawName) {
+        const s = String(rawName || '').trim();
+        if (!s) return '-';
+        if (session && session.role === 'admin') return s;
+        const k = normTr(s).replace(/\s+/g, '');
+        if (k === 'admin' || k === 'yonetici' || k === 'kemal' || k === 'kemalcan' || k === 'kemalcanyarar') return 'Kemal Can';
+        return s;
+      }
+
 
       function normTr(s) {
         return String(s || '')
@@ -5983,7 +6267,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.67');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.68');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -6092,20 +6376,30 @@
         secPhotoCount: { label: 'Sayımı Kapat', isOpen: () => ($('photoCountBody') && $('photoCountBody').classList.contains('open')), close: () => { if ($('photoCountBody')) $('photoCountBody').classList.remove('open'); if ($('btnTogglePhotoCountBody')) $('btnTogglePhotoCountBody').textContent = 'Aç'; } },
         secFileConverter: { label: 'Dönüştürücüyü Kapat', isOpen: () => ($('fileConvBody') && $('fileConvBody').classList.contains('open')), close: () => { if ($('fileConvBody')) $('fileConvBody').classList.remove('open'); if ($('btnToggleFileConvBody')) $('btnToggleFileConvBody').textContent = 'Aç'; } },
         secDocScanner: { label: 'Tarayıcıyı Kapat', isOpen: () => ($('docScanBody') && $('docScanBody').classList.contains('open')), close: () => { if ($('docScanBody')) $('docScanBody').classList.remove('open'); if ($('btnToggleDocScanBody')) $('btnToggleDocScanBody').textContent = 'Aç'; } },
+        secNotes: { label: 'Notları Kapat', isOpen: () => ($('notesBody') && $('notesBody').classList.contains('open')), close: () => { if ($('notesBody')) $('notesBody').classList.remove('open'); if ($('btnToggleNotesBody')) $('btnToggleNotesBody').textContent = 'Aç'; } },
+        secKroki: { label: 'Krokiyi Kapat', isOpen: () => ($('krokiBody') && $('krokiBody').classList.contains('open')), close: () => { if ($('krokiBody')) $('krokiBody').classList.remove('open'); if ($('btnToggleKrokiBody')) $('btnToggleKrokiBody').textContent = 'Aç'; } },
         secAdmin: { label: 'Paneli Kapat', isOpen: () => true, close: () => { document.querySelectorAll('#secAdmin .collapsible-body.open').forEach(el => el.classList.remove('open')); document.querySelectorAll('#secAdmin .adm-tbtn').forEach(b => { b.textContent = 'Aç'; b.className = 'btn btn-sm adm-tbtn'; }); } }
       };
 
       function updateFloatDock() {
         const dock = $('floatDock');
+        if (!dock) return;
         if (!session) { dock.classList.remove('show'); return; }
-        const scrolled = window.scrollY > 150;
+        const docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+        const canScroll = docH > (window.innerHeight + 120);
+        const atTop = window.scrollY < 90;
+        const atBottom = (window.scrollY + window.innerHeight) >= (docH - 80);
         const act = document.querySelector('.section.active');
         const spec = act ? SECTION_FLOAT_MAP[act.id] : null;
-        if (scrolled) {
+        const lbl = (spec && spec.isOpen()) ? spec.label : '';
+        if (canScroll || window.scrollY > 80 || lbl) {
           dock.classList.add('show');
-          const lbl = (spec && spec.isOpen()) ? spec.label : '';
-          $('btnFloatCollapse').style.display = lbl ? 'inline-flex' : 'none';
-          if (lbl) $('btnFloatCollapse').innerHTML = '<svg class="ic ic-sm"><use href="#ic-up"/></svg>' + lbl;
+          if ($('btnFloatTop')) $('btnFloatTop').style.display = atTop ? 'none' : 'inline-flex';
+          if ($('btnFloatCollapse')) {
+            $('btnFloatCollapse').style.display = lbl ? 'inline-flex' : 'none';
+            if (lbl) $('btnFloatCollapse').innerHTML = '<svg class="ic ic-sm"><use href="#ic-x"/></svg>' + lbl;
+          }
+          if ($('btnFloatBottom')) $('btnFloatBottom').style.display = (canScroll && !atBottom) ? 'inline-flex' : 'none';
         } else {
           dock.classList.remove('show');
         }
@@ -6125,7 +6419,7 @@
       // --- Tema & GUI ---
       function applyThemeAndGui(theme, gui) {
         const t = theme || localStorage.getItem('et_v2_theme') || 'gece';
-        const g = gui || localStorage.getItem('et_v2_gui') || 'modern';
+        const g = gui || localStorage.getItem('et_v2_gui') || 'buyuk';
         document.documentElement.setAttribute('data-theme', t);
         document.documentElement.setAttribute('data-gui', g);
         localStorage.setItem('et_v2_theme', t);
@@ -6275,7 +6569,7 @@
         'ibne', 'ibnelik', 'puşt', 'pust', 'yavsak', 'yavşak', 'serefsiz', 'şerefsiz',
         'haysiyetsiz', 'gerizekali', 'salak', 'aptal', 'mal', 'dangalak', 'ahmak', 'itoglu', 'kopekoglu',
         'ananisikeyim', 'ananisikim', 'ebeni', 'ebenisikeyim', 'bok', 'boktan', 'sicarim', 'sicayim',
-        'fuck', 'shit', 'bitch', 'asshole'
+        'fuck', 'shit', 'bitch', 'asshole', 'porno', 'porn', 'sex', 'seks', 'erotik', 'escort', 'eskort', 'fahise', 'fahişe', 'penis', 'vajina', 'dildo', 'masturbasyon', 'mastürbasyon', 'nude', 'onlyfans', 'meme', 'memeler', 'sikis', 'sikiş', 'yarak'
       ]);
       const PROFANITY_STEM_RE = /\b(orospu|oruspu|pezevenk|yarrak|yarak|tassak|dassak|siktir|sikeyim|sikerim|sikim|amcik|amcuk|amina\s*koy|gotveren|yavsak|serefsiz|kahpe|kaltak|surtuk|ibne|gavat|pu[sş]t|anan[iı]\s*sik|am[iı]na)[a-z0-9]*/i;
 
@@ -6458,6 +6752,8 @@
           sessionStorage.setItem('et_v2_srv_time_ok', '1');
           localStorage.setItem('et_v2_srv_time_offset', String(driftMs));
           localStorage.setItem('et_v2_srv_time_ok', '1');
+          if (window.AndroidBridge && typeof window.AndroidBridge.setServerTimeOffset === 'function') { try { window.AndroidBridge.setServerTimeOffset(Math.round(driftMs)); } catch (_) {} }
+          if (typeof updateAlarmDriftInfoUI === 'function') updateAlarmDriftInfoUI();
           const absMin = Math.round(Math.abs(driftMs) / 60000);
           if (Math.abs(driftMs) > 120000) {
             const dirTxt = driftMs > 0 ? 'geri' : 'ileri';
@@ -6534,6 +6830,8 @@
               username: session ? session.username : '',
               sessionToken: session ? (session.sessionToken || '') : '',
               password: (session && !session.sessionToken) ? (session.password || '') : '',
+              deviceId: getPersistentDeviceId(),
+              deviceModel: getDeviceModelLabel(),
               ...payload
             }),
             signal: ctrl.signal
@@ -6802,6 +7100,17 @@
           switchMenu('secSayimlar');
         } else if (a === 'rks') {
           switchMenu('secRks');
+        } else if (a.startsWith('qs:')) {
+          const idx = Number(a.slice(3));
+          const sc = (typeof quickShortcuts !== 'undefined' && Array.isArray(quickShortcuts)) ? quickShortcuts[idx] : null;
+          if (sc) {
+            if (sc.type === 'group') {
+              openStoreBarcodesForGroup(sc.group || sc.name || 'Raf', true);
+            } else {
+              const isQr = String(sc.format || '').toUpperCase() === 'QR';
+              openFsBarcode(sc.code, sc.name || sc.code, !isQr, sc.format || 'CODE128');
+            }
+          }
         } else if (a.startsWith('barcode:')) {
           const code = a.slice(8);
           const p = findProductByBarcode(code);
@@ -7398,11 +7707,16 @@
       }
       function scrollPanelToTop(targetEl) {
         if (!targetEl) return;
-        requestAnimationFrame(() => {
+        setTimeout(() => {
+          const topBar = document.querySelector('.topbar');
+          const dock = document.querySelector('.quick-dock');
+          const dlBar = ($('downloadPathBar') && $('downloadPathBar').classList.contains('show')) ? $('downloadPathBar').offsetHeight : 0;
+          const off = (topBar ? topBar.offsetHeight : 50) + (dock ? dock.offsetHeight : 96) + dlBar + 10;
           const rect = targetEl.getBoundingClientRect();
-          const y = Math.max(0, window.scrollY + rect.top - getStickyTopOffset());
-          if (Math.abs(window.scrollY - y) > 24) window.scrollTo({ top: y, behavior: 'auto' });
-        });
+          const y = Math.max(0, window.scrollY + rect.top - off);
+          window.scrollTo({ top: y, behavior: 'smooth' });
+          updateFloatDock();
+        }, 40);
       }
       function scrollToCameraQuietly() {
         // Kapat deyince kameraya doğru kayar — ancak kamerayı ASLA otomatik açmaz!
@@ -7502,7 +7816,16 @@
       }
       $('mainMenu').addEventListener('click', (e) => {
         const btn = e.target.closest('.menu-btn');
-        if (btn) switchMenu(btn.dataset.sec);
+        if (!btn) return;
+        const secId = btn.dataset.sec;
+        const isAlreadyActive = btn.classList.contains('active');
+        const spec = SECTION_FLOAT_MAP[secId];
+        if (isAlreadyActive && spec && spec.isOpen()) {
+          spec.close();
+          updateFloatDock();
+          return;
+        }
+        switchMenu(secId);
       });
 
       // --- Admin Kartları Aç/Kapa ---
@@ -8953,9 +9276,15 @@
 
       $('btnStartCam').addEventListener('click', (e) => {
         e.stopPropagation();
+        if (window.AndroidBridge && typeof window.AndroidBridge.startNativeBarcodeScan === 'function') {
+          try { window.AndroidBridge.startNativeBarcodeScan(); return; } catch (_) {}
+        }
         startCamera({ silent: false });
       });
       $('camOverlay').addEventListener('click', () => {
+        if (window.AndroidBridge && typeof window.AndroidBridge.startNativeBarcodeScan === 'function') {
+          try { window.AndroidBridge.startNativeBarcodeScan(); return; } catch (_) {}
+        }
         if (!camStream) startCamera({ silent: false });
       });
       $('btnTorch').addEventListener('click', async () => {
@@ -21768,6 +22097,9 @@
       }
 
       function renderQuickShortcutsBar() {
+        if (window.AndroidBridge && typeof window.AndroidBridge.syncQuickShortcuts === 'function') {
+          try { window.AndroidBridge.syncQuickShortcuts(JSON.stringify((quickShortcuts || []).slice(0, 5))); } catch (_) {}
+        }
         const bar = $('quickShortcutsBar');
         if (!bar) return;
         bar.innerHTML = '';
@@ -22116,7 +22448,8 @@
         const map = [
           { key: 'photoCount', btnId: 'menuPhotoCount', secId: 'secPhotoCount', selId: 'admFlagPhotoCount' },
           { key: 'fileConverter', btnId: 'menuFileConverter', secId: 'secFileConverter', selId: 'admFlagFileConverter' },
-          { key: 'docScanner', btnId: 'menuDocScanner', secId: 'secDocScanner', selId: 'admFlagDocScanner' }
+          { key: 'docScanner', btnId: 'menuDocScanner', secId: 'secDocScanner', selId: 'admFlagDocScanner' },
+          { key: 'kroki', btnId: 'menuKroki', secId: 'secKroki', selId: 'admFlagKroki' }
         ];
         let openAll = 0, adminOnly = 0;
         map.forEach(item => {
@@ -22141,7 +22474,8 @@
         featureFlags = {
           photoCount: okV(srvFlags.photoCount),
           fileConverter: okV(srvFlags.fileConverter),
-          docScanner: okV(srvFlags.docScanner)
+          docScanner: okV(srvFlags.docScanner),
+          kroki: okV(srvFlags.kroki || 'admin')
         };
         safeStorageSet(FEATURE_FLAGS_KEY, JSON.stringify(featureFlags));
         applyFeatureFlagsUI();
@@ -22162,7 +22496,8 @@
           const next = {
             photoCount: ($('admFlagPhotoCount') && $('admFlagPhotoCount').value) || 'all',
             fileConverter: ($('admFlagFileConverter') && $('admFlagFileConverter').value) || 'all',
-            docScanner: ($('admFlagDocScanner') && $('admFlagDocScanner').value) || 'all'
+            docScanner: ($('admFlagDocScanner') && $('admFlagDocScanner').value) || 'all',
+            kroki: ($('admFlagKroki') && $('admFlagKroki').value) || 'admin'
           };
           featureFlags = next;
           safeStorageSet(FEATURE_FLAGS_KEY, JSON.stringify(featureFlags));
@@ -22205,6 +22540,24 @@
       wireSimpleCollapsible('fileConvPanelToggle', 'btnToggleFileConvBody', 'fileConvBody');
       wireSimpleCollapsible('docScanPanelToggle', 'btnToggleDocScanBody', 'docScanBody');
 
+      let lastSavedFileMeta = null;
+      function showDownloadPathBanner(displayPath, openFn) {
+        lastSavedFileMeta = { displayPath, openFn };
+        if ($('dlPathText')) $('dlPathText').textContent = displayPath;
+        if ($('downloadPathBar')) $('downloadPathBar').classList.add('show');
+      }
+      window.__onNativeFileSaved = function(jsonStr) {
+        try {
+          const info = JSON.parse(jsonStr);
+          if (info && info.ok) {
+            showDownloadPathBanner(info.displayPath || ('İndirilenler/ElTerminali/' + info.fileName), () => {
+              if (window.AndroidBridge && typeof window.AndroidBridge.openSavedFile === 'function') {
+                window.AndroidBridge.openSavedFile(info.uriStr || '', info.mimeType || '*/*');
+              }
+            });
+          }
+        } catch (_) {}
+      };
       function downloadPersonalToolBlob(filename, blob) {
         if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
           try {
@@ -22213,7 +22566,7 @@
               const b64 = String(fr.result || '').split(',')[1] || '';
               if (b64) {
                 window.AndroidBridge.saveBase64File(filename, blob.type || 'application/octet-stream', b64, false);
-                showToast('İndirilenler klasörüne kaydedildi: ' + filename);
+                showToast('Kaydedildi: İndirilenler/ElTerminali/' + filename);
               }
             };
             fr.readAsDataURL(blob);
@@ -22228,7 +22581,10 @@
           document.body.appendChild(a);
           a.click();
           a.remove();
-          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+          showDownloadPathBanner('İndirilenler/' + filename, () => {
+            try { window.open(url, '_blank'); } catch (_) {}
+          });
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
         } catch (err) {
           showToast('İndirme hatası: ' + (err && err.message || 'Desteklenmiyor'));
         }
@@ -24815,7 +25171,7 @@
                   const res = await runSafeOcrRecognize(cnv, 'tur', { tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' });
                   if (res && res.data) {
                     fullTxt += buildCleanTextFromOcrRes(res) + '\n';
-                    allTableRows = allTableRows.concat(ocrWordsToTableRows({ words: extractWordsFromOcrRes(res), text: buildCleanTextFromOcrRes(res) }));
+                    allTableRows = allTableRows.concat(extractTableGridFromOcrV68(res, cnv.width, cnv.height));
                   }
                 }
                 const cleanTxt = cleanReadableTextTr(fullTxt) || 'Metin okunamadı';
@@ -25021,72 +25377,93 @@
 
       // OTOMATİK A4 KAĞIT KÖŞE TESPİTİ (MASA/ARKA PLAN İLE AÇIK KAĞIDI AYIRIR!)
       function autoDetectDocumentCorners(srcCnv) {
-        const sw = 200;
+        const sw = 240;
         const sc = sw / srcCnv.width;
-        const sh = Math.max(100, Math.round(srcCnv.height * sc));
+        const sh = Math.max(120, Math.round(srcCnv.height * sc));
         const tmp = document.createElement('canvas');
         tmp.width = sw; tmp.height = sh;
         tmp.getContext('2d').drawImage(srcCnv, 0, 0, sw, sh);
         const d = tmp.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
         const lum = new Float32Array(sw * sh);
-        let centerSum = 0, centerCnt = 0;
-        const cx0 = Math.floor(sw * 0.30), cx1 = Math.floor(sw * 0.70);
-        const cy0 = Math.floor(sh * 0.30), cy1 = Math.floor(sh * 0.70);
+        const sat = new Float32Array(sw * sh);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          lum[p] = 0.299 * r + 0.587 * g + 0.114 * b;
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          sat[p] = mx > 0 ? ((mx - mn) / mx) : 0;
+        }
+        let cSum = 0, cCnt = 0, eSum = 0, eCnt = 0;
         for (let y = 0; y < sh; y++) {
           for (let x = 0; x < sw; x++) {
-            const i = (y * sw + x) * 4;
-            const v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            lum[y * sw + x] = v;
-            if (x >= cx0 && x <= cx1 && y >= cy0 && y <= cy1) { centerSum += v; centerCnt++; }
+            const p = y * sw + x;
+            if (x >= sw * 0.28 && x <= sw * 0.72 && y >= sh * 0.28 && y <= sh * 0.72) { cSum += lum[p]; cCnt++; }
+            if (x < 10 || x >= sw - 10 || y < 10 || y >= sh - 10) { eSum += lum[p]; eCnt++; }
           }
         }
-        const paperLum = centerCnt ? (centerSum / centerCnt) : 180;
-        // Kenar şeritlerinin ortalama parlaklığını ölç -> koyu masa varsa kağıdı net ayır
-        let edgeSum = 0, edgeCnt = 0;
-        for (let y = 0; y < sh; y++) {
-          for (let x = 0; x < sw; x++) {
-            if (x < 8 || x >= sw - 8 || y < 8 || y >= sh - 8) { edgeSum += lum[y * sw + x]; edgeCnt++; }
+        const paperLum = cCnt ? (cSum / cCnt) : 190;
+        const edgeLum = eCnt ? (eSum / eCnt) : 110;
+        const contrast = paperLum - edgeLum;
+        const mask = new Uint8Array(sw * sh);
+        const thresh = edgeLum + Math.max(16, contrast * 0.42);
+        let paperCount = 0;
+        if (contrast >= 18) {
+          for (let y = 3; y < sh - 3; y++) {
+            for (let x = 3; x < sw - 3; x++) {
+              const p = y * sw + x;
+              if (lum[p] >= thresh && sat[p] < 0.38) { mask[p] = 1; paperCount++; }
+            }
           }
         }
-        const edgeLum = edgeCnt ? (edgeSum / edgeCnt) : 120;
-        // Eğer kağıt zaten tüm kareyi dolduruyorsa kesme yapma (güvenli %2 kenar)
-        if ((paperLum - edgeLum) < 24) {
-          return [{ x: 0.02, y: 0.02 }, { x: 0.98, y: 0.02 }, { x: 0.98, y: 0.98 }, { x: 0.02, y: 0.98 }];
+        if (paperCount < sw * sh * 0.10 || paperCount > sw * sh * 0.94) {
+          const grad = new Float32Array(sw * sh);
+          let gMax = 0;
+          for (let y = 2; y < sh - 2; y++) {
+            for (let x = 2; x < sw - 2; x++) {
+              const gx = -lum[(y-1)*sw+(x-1)] + lum[(y-1)*sw+(x+1)] - 2*lum[y*sw+(x-1)] + 2*lum[y*sw+(x+1)] - lum[(y+1)*sw+(x-1)] + lum[(y+1)*sw+(x+1)];
+              const gy = -lum[(y-1)*sw+(x-1)] - 2*lum[(y-1)*sw+x] - lum[(y-1)*sw+(x+1)] + lum[(y+1)*sw+(x-1)] + 2*lum[(y+1)*sw+x] + lum[(y+1)*sw+(x+1)];
+              const mag = Math.hypot(gx, gy);
+              grad[y * sw + x] = mag;
+              if (mag > gMax) gMax = mag;
+            }
+          }
+          const gThr = Math.max(38, gMax * 0.24);
+          paperCount = 0;
+          for (let y = 4; y < sh - 4; y++) {
+            for (let x = 4; x < sw - 4; x++) {
+              const p = y * sw + x;
+              if (grad[p] >= gThr) { mask[p] = 1; paperCount++; }
+            }
+          }
         }
-        const thresh = edgeLum + (paperLum - edgeLum) * 0.45;
+        if (paperCount < 40) {
+          return [{ x: 0.03, y: 0.03 }, { x: 0.97, y: 0.03 }, { x: 0.97, y: 0.97 }, { x: 0.03, y: 0.97 }];
+        }
         let tl = { x: sw, y: sh, s: 1e9 }, tr = { x: 0, y: sh, s: -1e9 };
         let br = { x: 0, y: 0, s: -1e9 }, bl = { x: sw, y: 0, s: 1e9 };
-        let paperPts = 0;
         for (let y = 3; y < sh - 3; y++) {
           for (let x = 3; x < sw - 3; x++) {
-            if (lum[y * sw + x] < thresh) continue;
-            // İzole parlak gürültüyü atla: 3x3 komşuluk da açık olmalı
-            if (lum[(y - 1) * sw + x] < thresh || lum[(y + 1) * sw + x] < thresh) continue;
-            paperPts++;
-            const sPlus = x + y, sMinus = x - y;
-            if (sPlus < tl.s) tl = { x, y, s: sPlus };
-            if (sMinus > tr.s) tr = { x, y, s: sMinus };
-            if (sPlus > br.s) br = { x, y, s: sPlus };
-            if (sMinus < bl.s) bl = { x, y, s: sMinus };
+            if (!mask[y * sw + x]) continue;
+            const nb = mask[y*sw+x-1] + mask[y*sw+x+1] + mask[(y-1)*sw+x] + mask[(y+1)*sw+x];
+            if (nb < 2) continue;
+            const s1 = x + y, s2 = x - y;
+            if (s1 < tl.s) tl = { x, y, s: s1 };
+            if (s1 > br.s) br = { x, y, s: s1 };
+            if (s2 > tr.s) tr = { x, y, s: s2 };
+            if (s2 < bl.s) bl = { x, y, s: s2 };
           }
         }
-        if (paperPts < sw * sh * 0.14) {
-          return [{ x: 0.03, y: 0.03 }, { x: 0.97, y: 0.03 }, { x: 0.97, y: 0.97 }, { x: 0.03, y: 0.97 }];
-        }
-        const clamp01 = (v) => Math.max(0.01, Math.min(0.99, v));
-        const cand = [
-          { x: clamp01(tl.x / sw), y: clamp01(tl.y / sh) },
-          { x: clamp01(tr.x / sw), y: clamp01(tr.y / sh) },
-          { x: clamp01(br.x / sw), y: clamp01(br.y / sh) },
-          { x: clamp01(bl.x / sw), y: clamp01(bl.y / sh) }
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const pts = [
+          { x: clamp(tl.x / sw, 0.01, 0.48), y: clamp(tl.y / sh, 0.01, 0.48) },
+          { x: clamp(tr.x / sw, 0.52, 0.99), y: clamp(tr.y / sh, 0.01, 0.48) },
+          { x: clamp(br.x / sw, 0.52, 0.99), y: clamp(br.y / sh, 0.52, 0.99) },
+          { x: clamp(bl.x / sw, 0.01, 0.48), y: clamp(bl.y / sh, 0.52, 0.99) }
         ];
-        // Alan çok küçük veya bozuksa tam sayfaya düş (asla yazıyı kesme!)
-        const minW = Math.min(cand[1].x - cand[0].x, cand[2].x - cand[3].x);
-        const minH = Math.min(cand[3].y - cand[0].y, cand[2].y - cand[1].y);
-        if (minW < 0.35 || minH < 0.35) {
+        const area = Math.abs((pts[1].x - pts[0].x) * (pts[2].y - pts[0].y));
+        if (area < 0.14) {
           return [{ x: 0.03, y: 0.03 }, { x: 0.97, y: 0.03 }, { x: 0.97, y: 0.97 }, { x: 0.03, y: 0.97 }];
         }
-        return cand;
+        return pts;
       }
 
       function drawDocCropCanvas() {
@@ -25604,7 +25981,7 @@
         const layer = $('appBgLayer');
         const dim = $('appBgDim');
         if (!layer || !dim) return;
-        const style = localStorage.getItem(BG_STYLE_KEY) || 'none';
+        const style = localStorage.getItem(BG_STYLE_KEY) || 'depo';
         const photo = localStorage.getItem(BG_PHOTO_KEY) || '';
         const dimPct = Number(localStorage.getItem(BG_DIM_KEY) || '55');
 
@@ -26125,6 +26502,869 @@
       }
 
       bootApplication();
+
+      // =========================================================================
+      // v68 KAPSAMLI YÜKSELTME MODÜLÜ
+      // =========================================================================
+
+      // 1) 2D Koordinat Tabanlı Fotoğraftan Excel Tablo Çıkarıcı (Yan Yana Sütun Düzeltmesi)
+      function extractTableGridFromOcrV68(ocrRes, imgW, imgH) {
+        const words = (typeof extractWordsFromOcrRes === 'function' ? extractWordsFromOcrRes(ocrRes) : []) || [];
+        if (!words.length) {
+          const txt = (typeof buildCleanTextFromOcrRes === 'function' ? buildCleanTextFromOcrRes(ocrRes) : '') || '';
+          return txt.split(/\r?\n/).filter(Boolean).map(ln => ln.split(/\t|\s{2,}|\s*\|\s*/).map(s => s.trim()));
+        }
+        const items = words.map(w => {
+          const b = w.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
+          const h = Math.max(8, (b.y1 || 0) - (b.y0 || 0));
+          return {
+            text: String(w.text || '').trim(),
+            x0: Number(b.x0 || 0),
+            x1: Number(b.x1 || 0),
+            cx: ((Number(b.x0 || 0) + Number(b.x1 || 0)) / 2),
+            cy: ((Number(b.y0 || 0) + Number(b.y1 || 0)) / 2),
+            h
+          };
+        }).filter(it => it.text);
+        if (!items.length) return [];
+        const heights = items.map(i => i.h).sort((a, b) => a - b);
+        const medH = heights[Math.floor(heights.length / 2)] || 18;
+        const rowTol = Math.max(10, medH * 0.62);
+        items.sort((a, b) => a.cy - b.cy || a.x0 - b.x0);
+        const rowsRaw = [];
+        for (const it of items) {
+          let hit = null;
+          for (const r of rowsRaw) {
+            if (Math.abs(it.cy - r.cy) <= rowTol) { hit = r; break; }
+          }
+          if (!hit) rowsRaw.push({ cy: it.cy, cells: [it] });
+          else {
+            hit.cells.push(it);
+            hit.cy = (hit.cy * (hit.cells.length - 1) + it.cy) / hit.cells.length;
+          }
+        }
+        rowsRaw.sort((a, b) => a.cy - b.cy);
+        const colGapThr = Math.max(20, medH * 1.65);
+        const mergedRows = rowsRaw.map(r => {
+          r.cells.sort((a, b) => a.x0 - b.x0);
+          const segs = [];
+          for (const w of r.cells) {
+            const last = segs[segs.length - 1];
+            if (last && (w.x0 - last.x1) <= colGapThr) {
+              last.text += ' ' + w.text;
+              last.x1 = Math.max(last.x1, w.x1);
+            } else {
+              segs.push({ text: w.text, x0: w.x0, x1: w.x1 });
+            }
+          }
+          return segs;
+        });
+        const allX0 = [];
+        mergedRows.forEach(segs => segs.forEach(s => allX0.push(s.x0)));
+        allX0.sort((a, b) => a - b);
+        const colAnchors = [];
+        const colClusterTol = Math.max(26, (imgW || 1000) * 0.045);
+        for (const x of allX0) {
+          const last = colAnchors[colAnchors.length - 1];
+          if (last && Math.abs(x - last.x) <= colClusterTol) {
+            last.x = (last.x * last.cnt + x) / (last.cnt + 1);
+            last.cnt++;
+          } else {
+            colAnchors.push({ x, cnt: 1 });
+          }
+        }
+        const anchors = colAnchors.filter(c => c.cnt >= 2 || colAnchors.length <= 6).map(c => c.x);
+        if (!anchors.length) return mergedRows.map(segs => segs.map(s => s.text));
+        return mergedRows.map(segs => {
+          const out = new Array(anchors.length).fill('');
+          for (const s of segs) {
+            let bestCi = 0, bestD = 1e9;
+            for (let ci = 0; ci < anchors.length; ci++) {
+              const df = Math.abs(s.x0 - anchors[ci]);
+              if (df < bestD) { bestD = df; bestCi = ci; }
+            }
+            out[bestCi] = out[bestCi] ? (out[bestCi] + ' ' + s.text) : s.text;
+          }
+          return out;
+        });
+      }
+
+      // 2) Aşağı İn & İndirme Çubuğu Dinleyicileri
+      if ($('btnFloatBottom')) {
+        $('btnFloatBottom').addEventListener('click', () => {
+          const docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+          window.scrollTo({ top: docH, behavior: 'smooth' });
+        });
+      }
+      if ($('btnDlOpenFile')) {
+        $('btnDlOpenFile').addEventListener('click', () => {
+          if (lastSavedFileMeta && typeof lastSavedFileMeta.openFn === 'function') lastSavedFileMeta.openFn();
+        });
+      }
+      if ($('btnDlCloseBar')) {
+        $('btnDlCloseBar').addEventListener('click', () => {
+          if ($('downloadPathBar')) $('downloadPathBar').classList.remove('show');
+        });
+      }
+
+      // 3) Mikrofonla Yazma Kısayolu
+      window.__onNativeVoiceResult = function(targetId, spokenText) {
+        const el = $(targetId);
+        if (!el || !spokenText) return;
+        const cur = String(el.value || '');
+        el.value = cur ? (cur.trimEnd() + ' ' + spokenText) : spokenText;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.focus();
+        haptic('ok');
+      };
+      function startMicDictationFor(targetId) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.startVoiceInput === 'function') {
+          try { window.AndroidBridge.startVoiceInput(targetId); return; } catch (_) {}
+        }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast('Mikrofonla yazma için telefon klavyesindeki mikrofon simgesini kullanabilirsin.');
+          const el = $(targetId); if (el) el.focus();
+          return;
+        }
+        try {
+          const rec = new SR();
+          rec.lang = 'tr-TR';
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          showLiveStatus('Dinleniyor... Konuşun', 'loading', 5000);
+          rec.onresult = (ev) => {
+            const txt = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+            hideLiveStatus();
+            if (txt) window.__onNativeVoiceResult(targetId, txt);
+          };
+          rec.onerror = () => { hideLiveStatus(); showToast('Ses algılanamadı.'); };
+          rec.start();
+        } catch (_) {
+          showToast('Mikrofon başlatılamadı.');
+        }
+      }
+      if ($('btnMicSearch')) $('btnMicSearch').addEventListener('click', () => startMicDictationFor('searchInput'));
+      if ($('btnMicNote')) $('btnMicNote').addEventListener('click', () => startMicDictationFor('noteBodyInput'));
+      if ($('btnMicRksNote')) $('btnMicRksNote').addEventListener('click', () => startMicDictationFor('rksNoteInput'));
+
+      // 4) Canlı İzin Kontrolü + İkon Rozeti Toggle + Alarm Sapma Bilgisi
+      let badgeIconOn = localStorage.getItem('et_v2_badge_icon_on') !== '0';
+      function syncNativePermissionsLiveV68() {
+        let info = null;
+        if (window.AndroidBridge && typeof window.AndroidBridge.getPermissionChecklistJson === 'function') {
+          try { info = safeJsonParse(window.AndroidBridge.getPermissionChecklistJson(), null); } catch (_) {}
+        }
+        if (info) {
+          if (info.camera) {
+            mediaGranted = true;
+            localStorage.setItem('et_v2_media_ok', '1');
+          }
+          if ($('setupMediaStatus')) {
+            $('setupMediaStatus').textContent = info.camera ? 'Verildi' : 'İzin Gerekli';
+            $('setupMediaStatus').className = 'badge ' + (info.camera ? 'badge-ok' : 'badge-warn');
+          }
+          if ($('btnSetupAskMedia')) {
+            $('btnSetupAskMedia').textContent = info.camera ? 'Kamera İzni Verildi ✓' : 'Kamera İzni Ver';
+            $('btnSetupAskMedia').className = 'btn btn-sm ' + (info.camera ? 'btn-ok' : 'btn-primary');
+          }
+          if (typeof info.badgeEnabled === 'boolean') {
+            badgeIconOn = info.badgeEnabled;
+            localStorage.setItem('et_v2_badge_icon_on', badgeIconOn ? '1' : '0');
+          }
+          if ($('btnToggleBadgeIcon')) {
+            $('btnToggleBadgeIcon').textContent = badgeIconOn ? 'Açık' : 'Kapalı';
+            $('btnToggleBadgeIcon').className = 'btn btn-sm ' + (badgeIconOn ? 'btn-ok' : '');
+          }
+          if ($('btnSnapZebraOcr')) $('btnSnapZebraOcr').style.display = 'none';
+          if ($('camStatusText')) $('camStatusText').textContent = 'ML Kit Hibrit Okuyucuyu başlatmak için dokun';
+        }
+        if (typeof renderLocalRksNotifUI === 'function') renderLocalRksNotifUI();
+        updateAlarmDriftInfoUI();
+      }
+      window.__onNativeResumePermissions = syncNativePermissionsLiveV68;
+
+      if ($('btnToggleBadgeIcon')) {
+        $('btnToggleBadgeIcon').addEventListener('click', () => {
+          badgeIconOn = !badgeIconOn;
+          localStorage.setItem('et_v2_badge_icon_on', badgeIconOn ? '1' : '0');
+          if (window.AndroidBridge && typeof window.AndroidBridge.setBadgeEnabled === 'function') {
+            try { window.AndroidBridge.setBadgeEnabled(badgeIconOn); } catch (_) {}
+          }
+          syncNativePermissionsLiveV68();
+          showToast(badgeIconOn ? 'Uygulama ikonu RKS sayısı açıldı.' : 'Uygulama ikonu RKS sayısı kapatıldı.');
+        });
+      }
+
+      function updateAlarmDriftInfoUI() {
+        const el = $('alarmClockDriftText');
+        if (!el) return;
+        const tp = getTrDateParts(getTrustedNowMs());
+        const trNow = tp ? (tp.hh + ':' + tp.min) : '-';
+        const driftMin = Math.round((serverTimeOffsetMs || 0) / 60000);
+        if (Math.abs(driftMin) >= 1) {
+          const yon = driftMin > 0 ? 'geri' : 'ileri';
+          el.innerHTML = 'Türkiye Saati: <strong>' + trNow + '</strong> • Telefon saatin sunucudan <strong>' + Math.abs(driftMin) + ' dk ' + yon + '</strong>. Alarmlar bu farkı otomatik telafi ederek tam Türkiye saatinde çalacaktır.';
+        } else {
+          el.innerHTML = 'Türkiye Saati: <strong>' + trNow + '</strong> • Cihaz saati senkron — alarmlar kurduğun tam dakikada çalar (erken çalma koruması aktif).';
+        }
+      }
+
+      // 5) Panel Arka Plan Renkleri
+      const PANEL_COLOR_TARGETS = [
+        { key: 'cameraCard', label: 'Kamera Paneli' },
+        { key: 'productCard', label: 'Ürün / SKT Kartı' },
+        { key: 'rksCardTop', label: 'Aktif RKS' },
+        { key: 'sayimCardTop', label: 'SKT Listesi' },
+        { key: 'imhaCardTop', label: 'İmha Tutanağı' },
+        { key: 'secNotes', label: 'Notlarım' },
+        { key: 'krokiCardTop', label: 'Dükkan Krokisi' }
+      ];
+      const PANEL_COLOR_SWATCHES = [
+        { name: 'Varsayılan', val: '' },
+        { name: 'Zümrüt Yeşil', val: '#0b2a20' },
+        { name: 'Lacivert', val: '#0e2240' },
+        { name: 'Mor', val: '#23153c' },
+        { name: 'Bordo', val: '#33121c' },
+        { name: 'Kehribar', val: '#2f200b' },
+        { name: 'Saf Kömür', val: '#0f1218' }
+      ];
+      let panelColorsMap = safeJsonParse(localStorage.getItem('et_v2_panel_colors_v68'), {});
+      function applyPanelCustomColors() {
+        PANEL_COLOR_TARGETS.forEach(t => {
+          const el = $(t.key);
+          const card = el ? (el.classList.contains('card') ? el : el.querySelector('.card')) : null;
+          if (!card) return;
+          card.style.backgroundColor = panelColorsMap[t.key] || '';
+        });
+      }
+      function renderPanelColorPickerUI() {
+        const box = $('panelColorPickerList');
+        if (!box) return;
+        box.innerHTML = '';
+        PANEL_COLOR_TARGETS.forEach(t => {
+          const cur = panelColorsMap[t.key] || '';
+          const row = document.createElement('div');
+          row.className = 'panel-color-row';
+          row.innerHTML = '<span>' + escHtml(t.label) + '</span><div class="pcol-dots"></div>';
+          const dots = row.querySelector('.pcol-dots');
+          PANEL_COLOR_SWATCHES.forEach(sw => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pcol-dot' + (cur === sw.val ? ' active' : '');
+            b.title = sw.name;
+            b.style.background = sw.val || 'var(--card)';
+            b.addEventListener('click', () => {
+              if (sw.val) panelColorsMap[t.key] = sw.val;
+              else delete panelColorsMap[t.key];
+              safeStorageSet('et_v2_panel_colors_v68', JSON.stringify(panelColorsMap));
+              applyPanelCustomColors();
+              renderPanelColorPickerUI();
+              haptic('tick');
+            });
+            dots.appendChild(b);
+          });
+          box.appendChild(row);
+        });
+      }
+      if ($('btnResetPanelColors')) {
+        $('btnResetPanelColors').addEventListener('click', () => {
+          panelColorsMap = {};
+          localStorage.removeItem('et_v2_panel_colors_v68');
+          applyPanelCustomColors();
+          renderPanelColorPickerUI();
+          showToast('Panel renkleri varsayılana döndü.');
+        });
+      }
+
+      // 6) Aktif RKS Gruplu & Net Renkli Görünüm
+      const _origRenderRksList = renderRksList;
+      renderRksList = function() {
+        _origRenderRksList();
+        const box = $('rksListContainer');
+        if (!box) return;
+        const list = getFilteredRks().slice(0, rksRenderLimit);
+        if (!list.length) return;
+        const rows = Array.from(box.children);
+        if (rows.length !== list.length) return;
+
+        rows.forEach((row, i) => {
+          const item = list[i];
+          if (!item) return;
+          const rem = item.removeDate || (item.skt && item.skt !== 'TARİHSİZ' ? calcRemoveDate(item.skt, item.rksDays) : '');
+          const left = daysFromToday(rem || item.skt);
+          let dhCls = 'dh-green', dhTxt = rem ? ('Kalkış: ' + rem) : 'Tarihsiz';
+          if (left !== null) {
+            if (left < 0) { dhCls = 'dh-red'; dhTxt = 'GEÇTİ (' + Math.abs(left) + 'g) • ' + (rem || item.skt); }
+            else if (left === 0) { dhCls = 'dh-red'; dhTxt = 'BUGÜN KALDIR • ' + (rem || item.skt); }
+            else if (left === 1) { dhCls = 'dh-orange'; dhTxt = 'YARIN KALDIR • ' + (rem || item.skt); }
+            else if (left <= 3) { dhCls = 'dh-amber'; dhTxt = left + ' GÜN KALA • ' + (rem || item.skt); }
+            else { dhCls = 'dh-green'; dhTxt = left + ' gün • Kalkış: ' + (rem || item.skt); }
+          }
+          const topDiv = row.querySelector('.rks-row-top');
+          if (topDiv) {
+            const infoCol = topDiv.firstElementChild;
+            if (infoCol) {
+              const actorDisp = displayActorName(item.user || '-');
+              const extraHtml = (Array.isArray(item.extraSkts) && item.extraSkts.length)
+                ? ('<div style="grid-column:span 2; color:var(--accent); font-weight:700;">Ek SKT: ' + escHtml(item.extraSkts.join(', ')) + '</div>') : '';
+              const noteHtml = item.note
+                ? ('<div style="grid-column:span 2; color:var(--text);">Not: ' + escHtml(item.note) + '</div>') : '';
+              const metaGrid =
+                '<div style="margin-top:6px;"><span class="rks-date-hero ' + dhCls + '">' + escHtml(dhTxt) + '</span></div>' +
+                '<div class="rks-meta-grid">' +
+                  '<div>SKT: <strong style="color:var(--text);">' + escHtml(item.skt || '-') + '</strong></div>' +
+                  '<div>Depo: <strong style="color:var(--text);">' + escHtml(item.storage || 'Raf') + '</strong></div>' +
+                  '<div>İade: <strong style="color:' + (item.returnable ? 'var(--ok)' : 'var(--warn)') + ';">' + escHtml(item.returnable ? (item.returnDetail || 'İadeli') : 'İadesiz') + '</strong></div>' +
+                  '<div>Ekleyen: <strong style="color:var(--text);">' + escHtml(actorDisp) + '</strong></div>' +
+                  extraHtml + noteHtml +
+                '</div>';
+              while (infoCol.children.length > 1) infoCol.lastElementChild.remove();
+              infoCol.insertAdjacentHTML('beforeend', metaGrid);
+            }
+            if (topDiv.children.length > 1) topDiv.lastElementChild.style.display = 'none';
+          }
+        });
+
+        if (rksFilter === 'active' || rksFilter === 'mine' || rksFilter === 'returnable' || rksFilter === 'nonreturnable') {
+          const buckets = [
+            { title: 'BUGÜN / GEÇMİŞ KALDIRILACAKLAR', cls: 'grp-urgent', nodes: [] },
+            { title: 'YARIN KALDIRILACAKLAR', cls: 'grp-tomorrow', nodes: [] },
+            { title: '3 GÜN İÇİNDE (2-3 GÜN)', cls: 'grp-soon', nodes: [] },
+            { title: 'DİĞERLERİ (4+ GÜN)', cls: 'grp-other', nodes: [] }
+          ];
+          rows.forEach((row, i) => {
+            const item = list[i];
+            const rem = item.removeDate || (item.skt && item.skt !== 'TARİHSİZ' ? calcRemoveDate(item.skt, item.rksDays) : '');
+            const left = daysFromToday(rem || item.skt);
+            if (left !== null && left <= 0) buckets[0].nodes.push(row);
+            else if (left === 1) buckets[1].nodes.push(row);
+            else if (left !== null && left <= 3) buckets[2].nodes.push(row);
+            else buckets[3].nodes.push(row);
+          });
+          box.innerHTML = '';
+          buckets.forEach(bk => {
+            if (!bk.nodes.length) return;
+            const hdr = document.createElement('div');
+            hdr.className = 'rks-group-hdr ' + bk.cls;
+            hdr.innerHTML = '<span>' + bk.title + '</span><span class="badge" style="background:rgba(0,0,0,.35);color:#fff;">' + bk.nodes.length + ' ürün</span>';
+            const wrap = document.createElement('div');
+            bk.nodes.forEach(n => wrap.appendChild(n));
+            hdr.addEventListener('click', () => { wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none'; });
+            box.appendChild(hdr);
+            box.appendChild(wrap);
+          });
+        }
+      };
+
+      // 7) Notlarım: Tiklenebilir Kutu Desteği ([ ] / [x])
+      if ($('btnInsertNoteCheckbox')) {
+        $('btnInsertNoteCheckbox').addEventListener('click', () => {
+          const ta = $('noteBodyInput');
+          if (!ta) return;
+          const prefix = (ta.value && !ta.value.endsWith('\n')) ? '\n[ ] ' : '[ ] ';
+          ta.value += prefix;
+          ta.focus();
+          haptic('tick');
+        });
+      }
+      const _origRenderNotes = renderPersonalNotesList;
+      renderPersonalNotesList = function() {
+        _origRenderNotes();
+        const box = $('personalNotesList');
+        if (!box) return;
+        const cards = box.querySelectorAll('.note-card');
+        const q = normTr(($('noteSearchInput') && $('noteSearchInput').value) || '').trim();
+        const sorted = personalNotes
+          .filter(n => !q || normTr((n.title || '') + ' ' + (n.body || '')).includes(q))
+          .slice()
+          .sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || (Number(b.updatedMs || 0) - Number(a.updatedMs || 0)));
+
+        cards.forEach((card, idx) => {
+          const note = sorted[idx];
+          if (!note) return;
+          const bodyEl = card.querySelector('.note-body-txt');
+          if (!bodyEl) return;
+          const lines = String(note.body || '').split('\n');
+          if (!lines.some(ln => /^\s*\[[ xX]\]\s*/.test(ln))) return;
+          bodyEl.innerHTML = '';
+          lines.forEach((ln, li) => {
+            const m = ln.match(/^\s*\[([ xX])\]\s*(.*)$/);
+            if (m) {
+              const isChk = m[1].toLowerCase() === 'x';
+              const row = document.createElement('label');
+              row.className = 'note-check-row' + (isChk ? ' checked' : '');
+              const cb = document.createElement('input');
+              cb.type = 'checkbox';
+              cb.checked = isChk;
+              cb.addEventListener('change', () => {
+                const curLines = String(note.body || '').split('\n');
+                curLines[li] = (cb.checked ? '[x] ' : '[ ] ') + m[2];
+                note.body = curLines.join('\n');
+                note.updatedMs = Date.now();
+                savePersonalNotes();
+                renderPersonalNotesList();
+                haptic('tick');
+              });
+              const sp = document.createElement('span');
+              sp.textContent = m[2] || '(Boş madde)';
+              row.appendChild(cb);
+              row.appendChild(sp);
+              bodyEl.appendChild(row);
+            } else if (ln.trim()) {
+              const p = document.createElement('div');
+              p.textContent = ln;
+              p.style.marginBottom = '4px';
+              bodyEl.appendChild(p);
+            }
+          });
+        });
+      };
+
+      // 8) Fotoğraftan Sayım Geçici Foto Önizleme
+      const pcTempPhotos = [];
+      const _origProcessPcFiles = processPhotoCountFiles;
+      processPhotoCountFiles = async function(fileList, sourceLbl = 'Galeri') {
+        const files = Array.from(fileList || []).filter(f => f && ((f.type && f.type.startsWith('image/')) || /\.(png|jpe?g|webp|bmp)$/i.test(f.name || '')));
+        files.forEach((f) => {
+          try {
+            pcTempPhotos.push({ name: f.name || ('Foto ' + (pcTempPhotos.length + 1)), url: URL.createObjectURL(f) });
+          } catch (_) {}
+        });
+        renderPcTempPhotosStrip();
+        return await _origProcessPcFiles(fileList, sourceLbl);
+      };
+      function renderPcTempPhotosStrip() {
+        const bar = $('pcTempPhotosBar');
+        if (!bar) return;
+        if (!pcTempPhotos.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+        bar.style.display = 'flex';
+        bar.innerHTML = '';
+        pcTempPhotos.forEach((ph, idx) => {
+          const item = document.createElement('div');
+          item.className = 'pc-temp-thumb';
+          item.innerHTML = '<img src="' + ph.url + '" alt="Foto ' + (idx + 1) + '" /><span>Foto ' + (idx + 1) + '</span>';
+          item.addEventListener('click', () => {
+            if ($('pcTempPhotoTitle')) $('pcTempPhotoTitle').textContent = 'Foto ' + (idx + 1) + ' — ' + ph.name;
+            if ($('pcTempPhotoImg')) $('pcTempPhotoImg').src = ph.url;
+            if ($('pcTempPhotoModal')) $('pcTempPhotoModal').classList.add('show');
+          });
+          bar.appendChild(item);
+        });
+      }
+      if ($('btnClosePcTempPhoto')) $('btnClosePcTempPhoto').addEventListener('click', () => $('pcTempPhotoModal').classList.remove('show'));
+      if ($('pcTempPhotoModal')) $('pcTempPhotoModal').addEventListener('click', (e) => { if (e.target === $('pcTempPhotoModal')) $('pcTempPhotoModal').classList.remove('show'); });
+      if ($('btnPcClearActive')) {
+        $('btnPcClearActive').addEventListener('click', () => {
+          pcTempPhotos.forEach(p => { try { URL.revokeObjectURL(p.url); } catch (_) {} });
+          pcTempPhotos.length = 0;
+          renderPcTempPhotosStrip();
+        });
+      }
+
+      // 9) Admin Kullanıcı Kartlarına "Cihaz Kilidini Sıfırla" + Düzenli Son Girenler Tablosu
+      const _origRenderAdminUsers = renderAdminUsersList;
+      renderAdminUsersList = function(errText) {
+        _origRenderAdminUsers(errText);
+        if (errText || !Array.isArray(cachedAdminUsers)) return;
+        const box = $('userListContainer');
+        if (!box) return;
+        const rows = Array.from(box.querySelectorAll('.rks-row'));
+        rows.forEach((row, idx) => {
+          const u = cachedAdminUsers[idx];
+          if (!u) return;
+          const acts = row.querySelector('.rks-row-actions');
+          if (!acts || u.role === 'admin') return;
+          const devBadge = document.createElement('span');
+          devBadge.className = 'badge ' + (u.deviceLocked ? 'badge-warn' : 'badge-ok');
+          devBadge.textContent = u.deviceLocked ? ('📱 Kilitli: ' + (u.deviceModel || 'Telefon')) : '📱 Cihaz Serbest';
+          const topInfo = row.querySelector('.rks-row-top > div');
+          if (topInfo) {
+            const dLine = document.createElement('div');
+            dLine.style.marginTop = '4px';
+            dLine.appendChild(devBadge);
+            topInfo.appendChild(dLine);
+          }
+          if (u.deviceLocked) {
+            const btnResetDev = document.createElement('button');
+            btnResetDev.type = 'button';
+            btnResetDev.className = 'btn btn-sm btn-warn';
+            btnResetDev.textContent = 'Cihaz Kilidini Sıfırla';
+            btnResetDev.addEventListener('click', async () => {
+              const ok = await askConfirmModal({
+                title: 'Cihaz Kilidini Sıfırla',
+                message: u.username + ' hesabının telefon kilidi kaldırılsın mı? Sonraki ilk girdiği telefona yeniden kilitlenecektir.',
+                okText: 'Sıfırla', okClass: 'btn-warn'
+              });
+              if (!ok) return;
+              showBusyOverlay('Cihaz kilidi sıfırlanıyor...');
+              try {
+                const res = await apiPost('resetDeviceLock', { targetUsername: u.username });
+                if (res && res.ok) {
+                  u.deviceLocked = false; u.deviceModel = '';
+                  renderAdminUsersList();
+                  playSound('kaydet');
+                  showToast(res.message || 'Cihaz kilidi sıfırlandı.');
+                } else showToast((res && res.error) || 'Sıfırlanamadı.');
+              } catch (e) { showToast(e.message || 'Bağlantı hatası'); }
+              finally { hideBusyOverlay(); }
+            });
+            acts.appendChild(btnResetDev);
+          }
+        });
+      };
+
+      renderAdminLastLoginsList = function() {
+        const box = $('admLastLoginsList');
+        if (!box || !session || session.role !== 'admin') return;
+        const srvLogs = safeJsonParse(localStorage.getItem('et_v2_server_login_logs'), []);
+        const localLogs = safeJsonParse(localStorage.getItem('et_v2_login_logs_v28'), []);
+        const combined = (Array.isArray(srvLogs) && srvLogs.length ? srvLogs : localLogs).slice(0, 30);
+        if ($('admLoginLogCount')) $('admLoginLogCount').textContent = String(combined.length);
+        if (!combined.length) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px;text-align:center;">Henüz giriş kaydı yok.</div>';
+          return;
+        }
+        box.innerHTML = '<table class="pv-table"><thead><tr><th>Kişi</th><th>Cihaz</th><th>Tarih / Saat</th></tr></thead><tbody>' +
+          combined.map(l =>
+            '<tr><td><strong>' + escHtml(l.username || '-') + '</strong>' +
+            (l.role === 'admin' ? ' <span class="badge badge-ok" style="font-size:9px;padding:1px 5px;">Admin</span>' : '') +
+            '</td><td style="color:var(--muted);">' + escHtml(l.device || '-') + '</td><td style="color:var(--accent);font-weight:700;white-space:nowrap;">' + escHtml(l.at || '-') + '</td></tr>'
+          ).join('') + '</tbody></table>';
+      };
+
+      // 10) Kullanıcı Eklediği Raf/Dolap QR Senkronizasyonu + Profanity
+      let sharedStoreBarcodesSrv = safeJsonParse(localStorage.getItem('et_v2_shared_sb_v68'), []);
+      if ($('btnBcGenSave')) {
+        $('btnBcGenSave').addEventListener('click', () => {
+          const val = ($('bcGenValue') && $('bcGenValue').value || '').trim();
+          const lbl = ($('bcGenLabel') && $('bcGenLabel').value || '').trim() || val;
+          const desc = ($('bcGenDesc') && $('bcGenDesc').value || '').trim();
+          const grp = ($('bcGenGroup') && $('bcGenGroup').value) || 'Raf';
+          const fmt = String(($('bcGenFormat') && $('bcGenFormat').value) || 'QR').toUpperCase();
+          if (!val || blockProfanityIfFound(lbl, desc, grp)) return;
+          if (!IS_OFFLINE_ONLY && session) {
+            const hit = storeBarcodes.find(x => x && String(x.code || '').trim().toLowerCase() === val.toLowerCase());
+            apiPost('saveSharedStoreBarcode', {
+              item: {
+                id: (hit && hit.id) ? hit.id : ('sb_u_' + Date.now()),
+                name: lbl, code: val, format: fmt, group: grp, desc: desc,
+                adminLocked: !!(hit && hit.adminLocked)
+              }
+            }).catch(() => {});
+          }
+        });
+      }
+
+      // 11) KUŞ BAKIŞI DÜKKAN KROKİSİ (BETA)
+      let krokiData = safeJsonParse(localStorage.getItem('et_v2_kroki_v68'), { cols: 12, rows: 16, items: [] });
+      if (!krokiData || !Array.isArray(krokiData.items)) krokiData = { cols: 12, rows: 16, items: [] };
+      let selectedKrokiId = null;
+
+      function saveKrokiLocal() { safeStorageSet('et_v2_kroki_v68', JSON.stringify(krokiData)); }
+
+      function renderKrokiGrid() {
+        const grid = $('krokiGridCanvas');
+        if (!grid) return;
+        const isAdm = session && session.role === 'admin';
+        if ($('krokiAdminToolbar')) $('krokiAdminToolbar').style.display = isAdm ? 'block' : 'none';
+        if ($('krokiCountBadge')) $('krokiCountBadge').textContent = krokiData.items.length + ' öğe';
+
+        const selObj = krokiData.items.find(x => x.id === selectedKrokiId) || null;
+        if ($('krokiSelTools')) {
+          $('krokiSelTools').style.display = (isAdm && selObj) ? 'block' : 'none';
+          if (selObj && $('krokiSelLbl')) $('krokiSelLbl').textContent = selObj.label + (selObj.barcode ? (' [' + selObj.barcode + ']') : '');
+        }
+        grid.innerHTML = '';
+        krokiData.items.forEach(it => {
+          const div = document.createElement('div');
+          div.className = 'kroki-item' + (it.id === selectedKrokiId ? ' selected' : '');
+          div.style.left = ((it.x / 12) * 100) + '%';
+          div.style.top = ((it.y / 16) * 100) + '%';
+          div.style.width = ((it.w / 12) * 100) + '%';
+          div.style.height = ((it.h / 16) * 100) + '%';
+          div.style.backgroundColor = it.color || '#0284c7';
+          const pCnt = Array.isArray(it.products) ? it.products.length : 0;
+          div.innerHTML = '<div>' + escHtml(it.label) + '</div>' +
+            (it.barcode ? '<div class="kr-sub">' + escHtml(it.barcode) + '</div>' : '') +
+            (pCnt > 0 ? '<div class="kr-sub">' + pCnt + ' ürün</div>' : '');
+
+          if (isAdm) {
+            let dragStartX = 0, dragStartY = 0, origX = it.x, origY = it.y, moved = false;
+            div.addEventListener('pointerdown', (ev) => {
+              selectedKrokiId = it.id;
+              dragStartX = ev.clientX; dragStartY = ev.clientY;
+              origX = it.x; origY = it.y; moved = false;
+              try { div.setPointerCapture(ev.pointerId); } catch (_) {}
+            });
+            div.addEventListener('pointermove', (ev) => {
+              if (!div.hasPointerCapture || !div.hasPointerCapture(ev.pointerId)) return;
+              const rect = grid.getBoundingClientRect();
+              const dxCells = Math.round(((ev.clientX - dragStartX) / rect.width) * 12);
+              const dyCells = Math.round(((ev.clientY - dragStartY) / rect.height) * 16);
+              if (dxCells !== 0 || dyCells !== 0) {
+                moved = true;
+                it.x = Math.max(0, Math.min(12 - it.w, origX + dxCells));
+                it.y = Math.max(0, Math.min(16 - it.h, origY + dyCells));
+                div.style.left = ((it.x / 12) * 100) + '%';
+                div.style.top = ((it.y / 16) * 100) + '%';
+              }
+            });
+            div.addEventListener('pointerup', () => {
+              if (moved) { saveKrokiLocal(); renderKrokiGrid(); haptic('tick'); }
+              else { renderKrokiGrid(); }
+            });
+            div.addEventListener('dblclick', () => openKrokiDetailModal(it));
+          } else {
+            div.addEventListener('click', () => { haptic('tick'); openKrokiDetailModal(it); });
+          }
+          grid.appendChild(div);
+        });
+      }
+
+      function addKrokiElement(type, label, w, h, color) {
+        if (!(session && session.role === 'admin')) return;
+        const item = {
+          id: 'kr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          type, label, x: 1, y: 1, w, h, rot: 0, barcode: '', format: 'CODE128', color, note: '', products: []
+        };
+        krokiData.items.push(item);
+        selectedKrokiId = item.id;
+        saveKrokiLocal(); renderKrokiGrid(); haptic('ok');
+      }
+      if ($('btnKrAddYatay')) $('btnKrAddYatay').addEventListener('click', () => addKrokiElement('yatay_dolap', 'Yatay Dolap', 4, 2, '#0284c7'));
+      if ($('btnKrAddDikey')) $('btnKrAddDikey').addEventListener('click', () => addKrokiElement('dikey_dolap', 'Dikey Dolap', 2, 4, '#0891b2'));
+      if ($('btnKrAddRaf')) $('btnKrAddRaf').addEventListener('click', () => addKrokiElement('raf', 'Raf', 3, 2, '#d97706'));
+      if ($('btnKrAddKasa')) $('btnKrAddKasa').addEventListener('click', () => addKrokiElement('kasa', 'Kasa / Fırın', 3, 2, '#16a34a'));
+
+      function nudgeSelectedKroki(dx, dy, dw, dh, rot) {
+        const it = krokiData.items.find(x => x.id === selectedKrokiId);
+        if (!it) return;
+        if (rot) { const tmp = it.w; it.w = Math.min(12, it.h); it.h = Math.min(16, tmp); it.rot = it.rot ? 0 : 90; }
+        it.w = Math.max(1, Math.min(10, it.w + dw));
+        it.h = Math.max(1, Math.min(10, it.h + dh));
+        it.x = Math.max(0, Math.min(12 - it.w, it.x + dx));
+        it.y = Math.max(0, Math.min(16 - it.h, it.y + dy));
+        saveKrokiLocal(); renderKrokiGrid(); haptic('tick');
+      }
+      if ($('btnKrMoveLeft')) $('btnKrMoveLeft').addEventListener('click', () => nudgeSelectedKroki(-1, 0, 0, 0, false));
+      if ($('btnKrMoveRight')) $('btnKrMoveRight').addEventListener('click', () => nudgeSelectedKroki(1, 0, 0, 0, false));
+      if ($('btnKrMoveUp')) $('btnKrMoveUp').addEventListener('click', () => nudgeSelectedKroki(0, -1, 0, 0, false));
+      if ($('btnKrMoveDown')) $('btnKrMoveDown').addEventListener('click', () => nudgeSelectedKroki(0, 1, 0, 0, false));
+      if ($('btnKrGrow')) $('btnKrGrow').addEventListener('click', () => nudgeSelectedKroki(0, 0, 1, 0, false));
+      if ($('btnKrShrink')) $('btnKrShrink').addEventListener('click', () => nudgeSelectedKroki(0, 0, -1, 0, false));
+      if ($('btnKrRotate')) $('btnKrRotate').addEventListener('click', () => nudgeSelectedKroki(0, 0, 0, 0, true));
+      if ($('btnKrDeleteItem')) {
+        $('btnKrDeleteItem').addEventListener('click', () => {
+          krokiData.items = krokiData.items.filter(x => x.id !== selectedKrokiId);
+          selectedKrokiId = null;
+          saveKrokiLocal(); renderKrokiGrid(); haptic('warn');
+        });
+      }
+      if ($('btnKrEditDetails')) {
+        $('btnKrEditDetails').addEventListener('click', () => {
+          const it = krokiData.items.find(x => x.id === selectedKrokiId);
+          if (it) openKrokiDetailModal(it);
+        });
+      }
+      if ($('btnKrSaveServer')) {
+        $('btnKrSaveServer').addEventListener('click', async () => {
+          saveKrokiLocal();
+          if (IS_OFFLINE_ONLY) { showToast('Kroki cihaza kaydedildi.'); return; }
+          showBusyOverlay('Kroki kaydediliyor...');
+          try {
+            const r = await apiPost('saveKrokiLayout', { kroki: krokiData });
+            if (r && r.ok) { playSound('kaydet'); showToast('Kroki kaydedildi ve ekibe yayınlandı.'); }
+            else showToast((r && r.error) || 'Kaydedilemedi.');
+          } catch (e) { showToast(e.message || 'Bağlantı hatası'); }
+          finally { hideBusyOverlay(); }
+        });
+      }
+
+      let activeKrokiModalItem = null;
+      function openKrokiDetailModal(it) {
+        activeKrokiModalItem = it;
+        const isAdm = session && session.role === 'admin';
+        $('krModalTitle').textContent = it.label || 'Dolap / Raf';
+        $('krAdminEditFields').style.display = isAdm ? 'block' : 'none';
+        $('btnKrModalSave').style.display = isAdm ? 'block' : 'none';
+        if (isAdm) {
+          $('krEditName').value = it.label || '';
+          $('krEditBarcode').value = it.barcode || '';
+          $('krEditFormat').value = it.format || 'CODE128';
+          $('krEditColor').value = it.color || '#0284c7';
+          $('krEditNote').value = it.note || '';
+          if ($('krProdSearchInput')) $('krProdSearchInput').value = '';
+          if ($('krProdSearchResults')) { $('krProdSearchResults').innerHTML = ''; $('krProdSearchResults').classList.remove('show'); }
+        }
+        if ($('krNoteDisplay')) {
+          $('krNoteDisplay').textContent = it.note || '';
+          $('krNoteDisplay').style.display = (!isAdm && it.note) ? 'block' : 'none';
+        }
+        const bcBox = $('krReadonlyBarcodeBox');
+        if (it.barcode && bcBox) {
+          bcBox.style.display = 'block';
+          $('krBarcodeCodeTxt').textContent = it.barcode + ' (' + (it.format || 'CODE128') + ')';
+          const vis = $('krBarcodeVisual');
+          vis.innerHTML = '';
+          if (String(it.format || '').toUpperCase() === 'QR' && typeof qrcode === 'function') {
+            try {
+              const qr = qrcode(0, 'M'); qr.addData(it.barcode); qr.make();
+              const cnv = document.createElement('canvas');
+              const sz = 160, mc = qr.getModuleCount(), cell = Math.floor(sz / mc);
+              cnv.width = mc * cell; cnv.height = mc * cell;
+              const ctx = cnv.getContext('2d');
+              ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cnv.width, cnv.height);
+              ctx.fillStyle = '#000';
+              for (let r = 0; r < mc; r++) for (let c = 0; c < mc; c++) if (qr.isDark(r, c)) ctx.fillRect(c * cell, r * cell, cell, cell);
+              vis.appendChild(cnv);
+            } catch (_) {}
+          } else if (typeof JsBarcode === 'function') {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            vis.appendChild(svg);
+            try { JsBarcode(svg, it.barcode, { format: 'CODE128', width: 2, height: 64, displayValue: false, margin: 4 }); } catch (_) {}
+          }
+        } else if (bcBox) {
+          bcBox.style.display = 'none';
+        }
+        renderKrokiModalProducts();
+        $('krokiDetailModal').classList.add('show');
+      }
+
+      function renderKrokiModalProducts() {
+        const it = activeKrokiModalItem;
+        const box = $('krProductsList');
+        if (!it || !box) return;
+        const isAdm = session && session.role === 'admin';
+        const prods = Array.isArray(it.products) ? it.products : [];
+        if ($('krProdCountBadge')) $('krProdCountBadge').textContent = String(prods.length);
+        box.innerHTML = '';
+        if (!prods.length) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px;">Bu konuma henüz ürün eklenmedi.</div>';
+          return;
+        }
+        prods.forEach((p, pi) => {
+          const row = document.createElement('div');
+          row.className = 'hist-row';
+          row.innerHTML = '<div style="min-width:0;flex:1;cursor:pointer;" data-kropen="1"><strong style="font-size:13px;">' + escHtml(p.name) + '</strong><div style="font-size:11px;color:var(--muted);">' + escHtml(p.sku || '') + (p.barcode ? (' • ' + escHtml(p.barcode)) : '') + '</div></div>' +
+            (isAdm ? '<button type="button" class="btn btn-sm btn-danger" data-krdelp="1" style="min-height:28px;padding:0 9px;">&times;</button>' : '<span class="badge">Aç</span>');
+          row.querySelector('[data-kropen="1"]').addEventListener('click', () => {
+            $('krokiDetailModal').classList.remove('show');
+            const found = catalog.find(c => c.sku === p.sku) || (p.barcode ? findProductByBarcode(p.barcode) : null);
+            if (found) selectProduct(found, p.barcode || (found.barcodes && found.barcodes[0]) || '');
+            else if (p.barcode) openFsBarcode(p.barcode, p.name, true, 'CODE128');
+          });
+          const delB = row.querySelector('[data-krdelp="1"]');
+          if (delB) delB.addEventListener('click', () => { it.products.splice(pi, 1); saveKrokiLocal(); renderKrokiModalProducts(); renderKrokiGrid(); });
+          box.appendChild(row);
+        });
+      }
+
+      if ($('krProdSearchInput')) {
+        $('krProdSearchInput').addEventListener('input', () => {
+          const q = $('krProdSearchInput').value.trim();
+          const resBox = $('krProdSearchResults');
+          if (!resBox) return;
+          if (q.length < 2) { resBox.classList.remove('show'); resBox.innerHTML = ''; return; }
+          const hits = searchCatalog(q, 8);
+          if (!hits.length) { resBox.classList.remove('show'); resBox.innerHTML = ''; return; }
+          resBox.innerHTML = hits.map((p, i) => '<div class="sr-item" data-krpick="' + i + '"><div style="min-width:0;flex:1;"><strong style="font-size:12.5px;">' + escHtml(p.name) + '</strong><div style="font-size:11px;color:var(--muted);">' + escHtml(p.sku) + '</div></div><span class="badge badge-ok">+ Ekle</span></div>').join('');
+          resBox.classList.add('show');
+          resBox.querySelectorAll('[data-krpick]').forEach(el => {
+            el.addEventListener('click', () => {
+              const p = hits[Number(el.dataset.krpick)];
+              if (!p || !activeKrokiModalItem) return;
+              if (!Array.isArray(activeKrokiModalItem.products)) activeKrokiModalItem.products = [];
+              if (!activeKrokiModalItem.products.some(x => x.sku === p.sku)) {
+                activeKrokiModalItem.products.push({ sku: p.sku, name: p.name, barcode: (p.barcodes && p.barcodes[0]) || '' });
+              }
+              $('krProdSearchInput').value = ''; resBox.classList.remove('show'); resBox.innerHTML = '';
+              saveKrokiLocal(); renderKrokiModalProducts(); renderKrokiGrid(); haptic('ok');
+            });
+          });
+        });
+      }
+      if ($('btnKrOpenFsBarcode')) {
+        $('btnKrOpenFsBarcode').addEventListener('click', () => {
+          if (!activeKrokiModalItem || !activeKrokiModalItem.barcode) return;
+          const isQr = String(activeKrokiModalItem.format || '').toUpperCase() === 'QR';
+          openFsBarcode(activeKrokiModalItem.barcode, activeKrokiModalItem.label, !isQr, activeKrokiModalItem.format || 'CODE128');
+        });
+      }
+      if ($('btnKrModalSave')) {
+        $('btnKrModalSave').addEventListener('click', () => {
+          if (!activeKrokiModalItem) return;
+          const nm = $('krEditName').value.trim() || 'Raf';
+          const nt = $('krEditNote').value.trim();
+          if (blockProfanityIfFound(nm, nt)) return;
+          activeKrokiModalItem.label = nm;
+          activeKrokiModalItem.barcode = $('krEditBarcode').value.trim();
+          activeKrokiModalItem.format = $('krEditFormat').value || 'CODE128';
+          activeKrokiModalItem.color = $('krEditColor').value || '#0284c7';
+          activeKrokiModalItem.note = nt;
+          saveKrokiLocal(); renderKrokiGrid();
+          $('krokiDetailModal').classList.remove('show');
+          playSound('kaydet');
+          showToast('Güncellendi — "Krokiyi Kaydet & Ekibe Yay" ile sunucuya kaydedebilirsin.');
+        });
+      }
+      if ($('btnCloseKrokiModal')) $('btnCloseKrokiModal').addEventListener('click', () => $('krokiDetailModal').classList.remove('show'));
+      if ($('krokiPanelToggle')) {
+        $('krokiPanelToggle').addEventListener('click', () => {
+          const b = $('krokiBody'); if (!b) return;
+          const open = !b.classList.contains('open');
+          b.classList.toggle('open', open);
+          if ($('btnToggleKrokiBody')) $('btnToggleKrokiBody').textContent = open ? 'Kapat' : 'Aç';
+          updateFloatDock();
+        });
+      }
+
+      // 12) Sync hook: krokiLayout + sharedStoreBarcodes + test1/2/3 gizleme
+      const _origApiPost = apiPost;
+      apiPost = async function(action, payload = {}) {
+        const data = await _origApiPost(action, payload);
+        if (action === 'sync' && data && data.ok) {
+          if (data.krokiLayout && Array.isArray(data.krokiLayout.items)) {
+            krokiData = data.krokiLayout;
+            saveKrokiLocal();
+            renderKrokiGrid();
+          }
+          if (Array.isArray(data.sharedStoreBarcodes) && data.sharedStoreBarcodes.length) {
+            sharedStoreBarcodesSrv = data.sharedStoreBarcodes;
+            safeStorageSet('et_v2_shared_sb_v68', JSON.stringify(sharedStoreBarcodesSrv));
+            let changed = false;
+            sharedStoreBarcodesSrv.forEach(sv => {
+              if (!sv || !sv.code) return;
+              const ex = storeBarcodes.find(x => x && (String(x.id) === String(sv.id) || (String(x.code || '').toLowerCase() === String(sv.code || '').toLowerCase() && String(x.format || '').toUpperCase() === String(sv.format || '').toUpperCase())));
+              if (ex) {
+                ex.name = sv.name; ex.group = sv.group; ex.desc = sv.desc;
+                ex.adminLocked = !!sv.adminLocked; ex.addedBy = sv.addedBy || ex.addedBy;
+                changed = true;
+              } else {
+                storeBarcodes.unshift({ ...sv, customCreated: true });
+                changed = true;
+              }
+            });
+            if (changed) {
+              safeStorageSet('et_v2_store_barcodes', JSON.stringify(storeBarcodes));
+              if (typeof renderStoreBarcodes === 'function') renderStoreBarcodes();
+              if (typeof renderBcGenSavedList === 'function') renderBcGenSavedList();
+            }
+          }
+          if (!(session && session.role === 'admin') && Array.isArray(knownUsers)) {
+            knownUsers = knownUsers.filter(u => !isHiddenTestUser(u));
+          }
+        }
+        return data;
+      };
+
+      // 13) Açılışta v68 UI başlatma
+      applyPanelCustomColors();
+      renderPanelColorPickerUI();
+      renderKrokiGrid();
+      syncNativePermissionsLiveV68();
+      updateFloatDock();
+
     })();
   </script>
 </body>

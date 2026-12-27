@@ -10,8 +10,8 @@
         android:layout_height="match_parent" />
 
     <View
-        android:layout_width="290dp"
-        android:layout_height="170dp"
+        android:layout_width="300dp"
+        android:layout_height="185dp"
         android:layout_gravity="center"
         android:background="@drawable/scan_box_bg" />
 
@@ -19,8 +19,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:background="#AA08111F"
-        android:padding="14dp"
+        android:background="#CC08111F"
+        android:padding="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -28,7 +28,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="El Terminali Okuyucu (ML Kit)"
+            android:text="ML Kit Hibrit Okuyucu"
             android:textColor="#F8FAFC"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -37,7 +37,7 @@
             android:id="@+id/btnScanTorch"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="6dp"
             android:text="Fener"
             android:textSize="12sp"
             android:backgroundTint="#F59E0B"
@@ -53,16 +53,57 @@
             android:textColor="#FFFFFF" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/tvScanHint"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="#AA08111F"
-        android:padding="14dp"
-        android:gravity="center"
-        android:text="Barkod veya QR kodu çerçeveye tut — anında okur"
-        android:textColor="#E2E8F0"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        android:background="#CC08111F"
+        android:padding="12dp"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Yakınlaştır:"
+                android:textColor="#CBD5E1"
+                android:textSize="12sp"
+                android:layout_marginEnd="8dp" />
+
+            <SeekBar
+                android:id="@+id/seekScanZoom"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="0" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnScanOcrNow"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:text="El Terminali Ekranını Hemen Oku (OCR)"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            android:backgroundTint="#2563EB"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="6dp" />
+
+        <TextView
+            android:id="@+id/tvScanHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Barkod, QR veya el terminali ekranındaki rakamları çerçeveye tut — otomatik okur"
+            android:textColor="#E2E8F0"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 </FrameLayout>

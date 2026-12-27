@@ -3,8 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 65
-val autoVersionName = project.findProperty("versionName")?.toString() ?: "2.65"
+val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 68
+val autoVersionName = project.findProperty("versionName")?.toString() ?: "2.68"
 
 android {
     namespace = "com.elterminali.v2"
@@ -65,7 +65,7 @@ dependencies {
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
 
-    // CameraX (Hızlı El Terminali Barkod Okuyucu)
+    // CameraX (Hızlı El Terminali Barkod + Ekran OCR Okuyucu)
     val cameraxVersion = "1.3.4"
     implementation("androidx.camera:camera-core:$cameraxVersion")
     implementation("androidx.camera:camera-camera2:$cameraxVersion")

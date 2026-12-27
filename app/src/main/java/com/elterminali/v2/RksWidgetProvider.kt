@@ -30,10 +30,12 @@ class RksWidgetProvider : AppWidgetProvider() {
         fun refreshAllWidgets(context: Context) {
             val mgr = AppWidgetManager.getInstance(context)
             val ids = mgr.getAppWidgetIds(ComponentName(context, RksWidgetProvider::class.java))
-            if (ids.isEmpty()) return
             for (id in ids) {
                 updateSingleWidget(context, mgr, id)
             }
+            BigFieldWidgetProvider.refreshAll(context)
+            MiniScanWidgetProvider.refreshAll(context)
+            ShortcutsWidgetProvider.refreshAll(context)
         }
 
         private fun updateSingleWidget(context: Context, mgr: AppWidgetManager, widgetId: Int) {
@@ -96,6 +98,7 @@ class RksWidgetProvider : AppWidgetProvider() {
                             it.daysLeft == null -> it.removeDate.ifBlank { it.skt }
                             it.daysLeft < 0 -> "${kotlin.math.abs(it.daysLeft)}g GEÇTİ"
                             it.daysLeft == 0 -> "BUGÜN"
+                            it.daysLeft == 1 -> "YARIN"
                             else -> "${it.daysLeft}g kaldı"
                         }
                         views.setViewVisibility(lineIds[i], View.VISIBLE)
@@ -109,7 +112,7 @@ class RksWidgetProvider : AppWidgetProvider() {
             val extraTxt = if (urgCnt > 4) " (+${urgCnt - 4} ürün daha)" else ""
             views.setTextViewText(
                 R.id.tvWidgetFooter,
-                "Güncel ${RksDataStore.nowTrTimeStr()} • 3g yakında: ${summary.soonCount}$extraTxt"
+                "Güncel ${RksDataStore.nowTrTimeStr(context)} • 3g yakında: ${summary.soonCount}$extraTxt"
             )
             mgr.updateAppWidget(widgetId, views)
         }

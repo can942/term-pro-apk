@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.27.67",
-  "shortVer": "v67",
-  "notes": "v67: Daha büyük ve okunaklı RKS Widget + büyük yuvarlatılmış Okut butonu, kamera arkasındaki gri video oynatıcı simgesi tamamen kaldırıldı, Yeni Ürün Okut tek dokunuşta anında açılıyor (1/2-2/2 kaldırıldı) ve uygulama içi APK güncelleme kontrolü."
+  "build": "2026.12.27.68",
+  "shortVer": "v68",
+  "notes": "v68: 4 Widget, Kilit Ekranı MP3 Tarzı Kontrol, Hibrit ML Kit Ekran+Barkod Okuyucu, Kuş Bakışı Dükkan Krokisi (BETA), Cihaz Kilidi, Kemal Can maskesi, Gruplu Aktif RKS, Tikli Notlarım, Panel Renkleri, Aşağı İn butonu, İndirilenler/ElTerminali hızlı aç çubuğu ve geliştirilmiş A4/Excel motoru."
 }
