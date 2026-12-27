@@ -703,7 +703,7 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 71)
+                put("bridgeVer", 72)
                 put("hasUpdater", true)
                 put("hasVoice", true)
                 put("hasHybridOcr", true)

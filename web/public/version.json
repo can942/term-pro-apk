@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.27.71",
-  "shortVer": "v71",
-  "notes": "v71: Çekirdek sürüm (bridgeVer 71 / APK v3.0.x) kesin kontrolü, eski APK'da HTML5 El Terminali kamerasına otomatik yedekleme, 1920x1080 çift geçişli (normal + ters kontrast Y-düzlemi) koyu Zebra ekran ML Kit okuyucu, yedek Android içi SpeechRecognizer sesli yazma ve v3.0.x (code 301+) sürüm yükseltmesi."
+  "build": "2026.12.27.72",
+  "shortVer": "v72",
+  "notes": "v72: 7 özel yeni ses dosyası (web + APK raw), tam depo paketi, sürümlü APK release (El_Terminali_v3.0.x.apk + El_Terminali_v2.apk), v72 çekirdek doğrulama, önbelleksiz APK indirme."
 }

@@ -1,2 +1,2 @@
 # term-pro-apk
-term-pro-apk v65-c
+term-pro-apk v72 (APK v3.0.x)

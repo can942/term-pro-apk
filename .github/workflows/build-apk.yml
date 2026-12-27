@@ -8,7 +8,7 @@ on:
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
       - 'gradle.properties'
-      - '.github/workflows/build-apk.yml'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
@@ -35,11 +35,11 @@ jobs:
       - name: Otomatik Sürüm Numarası Hesapla
         id: ver
         run: |
-          NEW_CODE=$((70 + ${{ github.run_number }}))
-          NEW_NAME="2.${NEW_CODE}"
+          NEW_CODE=$((310 + ${{ github.run_number }}))
+          NEW_NAME="3.0.${{ github.run_number }}"
           echo "code=${NEW_CODE}" >> "$GITHUB_OUTPUT"
           echo "name=${NEW_NAME}" >> "$GITHUB_OUTPUT"
-          echo "Yeni Sürüm: ${NEW_NAME} (code: ${NEW_CODE})"
+          echo "Yeni Sürüm: v${NEW_NAME} (versionCode: ${NEW_CODE})"
 
       - name: Release APK Derle
         run: gradle assembleRelease -PversionCode=${{ steps.ver.outputs.code }} -PversionName=${{ steps.ver.outputs.name }} --no-daemon --stacktrace
@@ -48,10 +48,12 @@ jobs:
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/El_Terminali_v2.apk
+          cp app/build/outputs/apk/release/app-release.apk "dist/El_Terminali_v${{ steps.ver.outputs.name }}.apk"
           cat <<EOF > dist/version.json
           {
             "versionCode": ${{ steps.ver.outputs.code }},
             "versionName": "${{ steps.ver.outputs.name }}",
+            "bridgeVer": 72,
             "apkUrl": "https://github.com/${{ github.repository }}/releases/download/v2-latest/El_Terminali_v2.apk"
           }
           EOF
@@ -61,30 +63,24 @@ jobs:
       - name: Actions Artifact Olarak Yükle
         uses: actions/upload-artifact@v4
         with:
-          name: El_Terminali_v2_APK
+          name: El_Terminali_v${{ steps.ver.outputs.name }}_APK
           path: |
             dist/El_Terminali_v2.apk
+            dist/El_Terminali_v${{ steps.ver.outputs.name }}.apk
             dist/version.json
           retention-days: 90
 
-      - name: GitHub Release (Sabit İndirme Linki) Yayınla
+      - name: GitHub Release (Sabit + Sürümlü İndirme Linki) Yayınla
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2-latest
-          name: El Terminali v2 (Android APK)
+          name: El Terminali v2 (Android APK v${{ steps.ver.outputs.name }})
           body: |
-            Otomatik derlenen güncel Android APK (v${{ steps.ver.outputs.name }} - Kod: ${{ steps.ver.outputs.code }}).
-            4 Widget + Kilit Ekranı Kontrolü + Hibrit ML Kit Okuyucu + İkon RKS Rozeti + İndirilenler/ElTerminali.
+            Otomatik derlenen güncel Android APK (v${{ steps.ver.outputs.name }} - Kod: ${{ steps.ver.outputs.code }} / Çekirdek v72).
+            Özel Sesler + 4 Widget + Kilit Ekranı Kontrolü + Hibrit ML Kit Zebra/Barkod Okuyucu + Mikrofon + İkon RKS Rozeti + İndirilenler/ElTerminali.
           files: |
             dist/El_Terminali_v2.apk
+            dist/El_Terminali_v${{ steps.ver.outputs.name }}.apk
             dist/version.json
+          overwrite_files: true
           make_latest: true
-```[cite: 85]
-
-Actions tarafında kırmızı hata (✕) görürsen o adımın ekran görüntüsünü veya son birkaç hata satırını paylaşırsan anında düzeltirim.
-
-<ElicitationsGroup message="Actions ekranında karşılaştığın duruma göre seç:">
-  <Elicitation label="Actions kırmızı hata verdi" query="Actions derlemesinde kırmızı hata çıktı, hata çıktısını paylaşıyorum."/>
-  <Elicitation label="Run workflow butonu yok" query="Actions sekmesinde Build El Terminali v2 veya Run workflow butonu görünmüyor."/>
-  <Elicitation label="Derleme bitti, APK indi" query="Yeni v2.7x APK başarıyla derlenip indi, kurulum sonrası test sonuçlarını paylaşıyorum."/>
-</ElicitationsGroup>

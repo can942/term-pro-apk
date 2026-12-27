@@ -1,10 +1,10 @@
 window.APP_CONFIG = {
   APP_VERSION: 'v2',
-  APP_BUILD: '2026.12.27.71',
+  APP_BUILD: '2026.12.27.72',
   OFFLINE_ONLY: false,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbxR-zgLWX77_g3v2UDn1J_fxj0uVA4fU24Mu8UX5YM4AR0VlwDIFWON9E1_wF4Mnti-/exec',
   PKT_API_URL: '',
-  APK_DOWNLOAD_URL: 'https://github.com/can942/term-pro-apk/releases/latest/download/El_Terminali_v2.apk',
+  APK_DOWNLOAD_URL: 'https://github.com/can942/term-pro-apk/releases/download/v2-latest/El_Terminali_v2.apk',
   FETCH_TIMEOUT_MS: 25000,
   CAMERA_IDLE_TIMEOUT_MS: 45000,
   SEEDED_USERS: [],

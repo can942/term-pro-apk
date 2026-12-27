@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 301
+val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 311
 val autoVersionName = project.findProperty("versionName")?.toString() ?: "3.0.1"
 
 android {

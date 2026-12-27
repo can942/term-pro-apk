@@ -7,7 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="theme-color" content="#0f243d" />
-  <script src="./sync-config.js?v=2026122771"></script>
+  <script src="./sync-config.js?v=2026122772"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -94,7 +94,7 @@
         return;
       }
       const cfg = window.APP_CONFIG || {};
-      const apkUrl = cfg.APK_DOWNLOAD_URL || 'https://github.com/can942/term-pro-apk/releases/latest/download/El_Terminali_v2.apk';
+      const apkUrl = cfg.APK_DOWNLOAD_URL || 'https://github.com/can942/term-pro-apk/releases/download/v2-latest/El_Terminali_v2.apk';
       const ua = navigator.userAgent || '';
       const isAndroid = /android/i.test(ua);
       const isIos = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

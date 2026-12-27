@@ -24,7 +24,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-  <script src="./sync-config.js?v=2026122771"></script>
+  <script src="./sync-config.js?v=2026122772"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -2234,7 +2234,7 @@
       </label>
       <button id="btnLogin" class="btn btn-primary btn-block" type="submit">Giriş Yap</button>
       <button id="btnLoginAdminQrReset" class="btn btn-sm btn-block login-qr-btn" type="button"><svg class="ic ic-sm"><use href="#ic-lock"/></svg>Şifremi Unuttum — Admin'e İstek At</button>
-      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v71 (Şifreli Online)</div>
+      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v72 (Şifreli Online)</div>
     </form>
   </div>
 
@@ -2654,7 +2654,7 @@
       <div id="startupAlertBar" class="startup-alert-bar"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div id="startupAlertText" style="min-width:0; flex:1; font-weight:700;"></div><button id="btnDismissStartupAlert" class="btn btn-sm" type="button" style="min-height:28px; padding:2px 8px; flex-shrink:0;">Kapat</button></div></div>
       <div id="apkOutdatedBar" class="offline-bar" style="border-color:#ef4444; background:rgba(239,68,68,.20); align-items:center; gap:8px;">
         <span id="apkOutdatedText" style="line-height:1.4; font-size:12.5px;">Telefonda eski çekirdekli APK kurulu — yeni v3.0.x APK'yı indirip kur!</span>
-        <a id="btnApkOutdatedDl" href="https://github.com/can942/term-pro-apk/releases/latest/download/El_Terminali_v2.apk" class="btn btn-sm btn-ok" style="flex-shrink:0; white-space:nowrap;">APK İndir</a>
+        <a id="btnApkOutdatedDl" href="https://github.com/can942/term-pro-apk/releases/download/v2-latest/El_Terminali_v2.apk" class="btn btn-sm btn-ok" style="flex-shrink:0; white-space:nowrap;">APK İndir</a>
       </div>
       <div id="clockWarnBar" class="offline-bar" style="border-color:var(--danger); background:rgba(239,68,68,.16); align-items:flex-start;">
         <span id="clockWarnText" style="line-height:1.45;"></span>
@@ -6346,7 +6346,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.71');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.72');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -6569,13 +6569,13 @@
         if (key === 'barkod') haptic('scan');
         else if (key === 'kaydet') haptic('ok');
         else if (key === 'hata') haptic('warn');
-        // Android APK yerel telefon sesi köprüsü varsa kullan
-        if (window.AndroidBridge && typeof window.AndroidBridge.playSystemSound === 'function') {
+        // Yeni v72+ APK'da yerel raw sesleri kullan; eski APK'da yeni v72 web seslerini çal!
+        if (window.AndroidBridge && typeof window.AndroidBridge.playSystemSound === 'function' && typeof getNativeBridgeInfoV71 === 'function' && getNativeBridgeInfoV71().bridgeVer >= 72) {
           try { window.AndroidBridge.playSystemSound(key); return; } catch (_) {}
         }
         try {
           if (!_audioCache[key]) {
-            _audioCache[key] = new Audio('./sounds/' + key + '.wav?v=49');
+            _audioCache[key] = new Audio('./sounds/' + key + '.wav?v=72');
             _audioCache[key].preload = 'none';
           }
           const a = _audioCache[key];
@@ -29001,7 +29001,7 @@
         const txt = $('apkOutdatedText');
         const badge = $('setupBuildBadge');
         const info = getNativeBridgeInfoV71();
-        const isUpToDateCore = !!(info.bridgeVer >= 71 && info.hasVoice && info.hasFolder);
+        const isUpToDateCore = !!(info.bridgeVer >= 72 && info.hasVoice && info.hasFolder);
 
         if (badge) {
           badge.textContent = info.isApk
@@ -29071,6 +29071,20 @@
         }
         return _origOnNativeScanV70(code, candidatesJson, rawOcrText);
       };
+
+
+      // v72: "APK İndir" butonuna basınca önce uygulama içi güncelleyiciyi dene + önbelleksiz direkt indirme linki ver
+      if ($('btnApkOutdatedDl')) {
+        $('btnApkOutdatedDl').addEventListener('click', (ev) => {
+          const freshUrl = 'https://github.com/can942/term-pro-apk/releases/download/v2-latest/El_Terminali_v2.apk?t=' + Date.now();
+          $('btnApkOutdatedDl').href = freshUrl;
+          if (window.AndroidBridge && typeof window.AndroidBridge.checkApkUpdate === 'function') {
+            ev.preventDefault();
+            showToast('Yeni v3.0.x APK kontrol ediliyor...');
+            try { window.AndroidBridge.checkApkUpdate(); } catch (_) { window.location.href = freshUrl; }
+          }
+        });
+      }
 
     })();
   </script>
