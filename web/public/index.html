@@ -24,7 +24,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-  <script src="./sync-config.js?v=2026122770"></script>
+  <script src="./sync-config.js?v=2026122771"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -2234,7 +2234,7 @@
       </label>
       <button id="btnLogin" class="btn btn-primary btn-block" type="submit">Giriş Yap</button>
       <button id="btnLoginAdminQrReset" class="btn btn-sm btn-block login-qr-btn" type="button"><svg class="ic ic-sm"><use href="#ic-lock"/></svg>Şifremi Unuttum — Admin'e İstek At</button>
-      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v70 (Şifreli Online)</div>
+      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v71 (Şifreli Online)</div>
     </form>
   </div>
 
@@ -2653,7 +2653,7 @@
       <div id="syncErrBar" class="sync-err-bar"></div>
       <div id="startupAlertBar" class="startup-alert-bar"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div id="startupAlertText" style="min-width:0; flex:1; font-weight:700;"></div><button id="btnDismissStartupAlert" class="btn btn-sm" type="button" style="min-height:28px; padding:2px 8px; flex-shrink:0;">Kapat</button></div></div>
       <div id="apkOutdatedBar" class="offline-bar" style="border-color:#ef4444; background:rgba(239,68,68,.20); align-items:center; gap:8px;">
-        <span id="apkOutdatedText" style="line-height:1.4; font-size:12.5px;">Eski APK kurulu — 4 Widget, Kilit Ekranı, Mikrofon ve İkon Rozeti için yeni v2.70 APK'yı yükle!</span>
+        <span id="apkOutdatedText" style="line-height:1.4; font-size:12.5px;">Telefonda eski çekirdekli APK kurulu — yeni v3.0.x APK'yı indirip kur!</span>
         <a id="btnApkOutdatedDl" href="https://github.com/can942/term-pro-apk/releases/latest/download/El_Terminali_v2.apk" class="btn btn-sm btn-ok" style="flex-shrink:0; white-space:nowrap;">APK İndir</a>
       </div>
       <div id="clockWarnBar" class="offline-bar" style="border-color:var(--danger); background:rgba(239,68,68,.16); align-items:flex-start;">
@@ -6346,7 +6346,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.70');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.71');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -9355,13 +9355,13 @@
 
       $('btnStartCam').addEventListener('click', (e) => {
         e.stopPropagation();
-        if (window.AndroidBridge && typeof window.AndroidBridge.startNativeBarcodeScan === 'function') {
+        if (typeof hasHybridNativeScannerV71 === 'function' && hasHybridNativeScannerV71()) {
           try { window.AndroidBridge.startNativeBarcodeScan(); return; } catch (_) {}
         }
         startCamera({ silent: false });
       });
       $('camOverlay').addEventListener('click', () => {
-        if (window.AndroidBridge && typeof window.AndroidBridge.startNativeBarcodeScan === 'function') {
+        if (typeof hasHybridNativeScannerV71 === 'function' && hasHybridNativeScannerV71()) {
           try { window.AndroidBridge.startNativeBarcodeScan(); return; } catch (_) {}
         }
         if (!camStream) startCamera({ silent: false });
@@ -26304,7 +26304,7 @@
           window.scrollTo({ top: y, behavior: 'smooth' });
         }
         haptic('ok');
-        if (window.AndroidBridge && typeof window.AndroidBridge.startNativeBarcodeScan === 'function') {
+        if (typeof hasHybridNativeScannerV71 === 'function' && hasHybridNativeScannerV71()) {
           showLiveStatus('El Terminali Okuyucu açılıyor...', 'ok', 1200);
           try { window.AndroidBridge.startNativeBarcodeScan(); return; } catch (_) {}
         }
@@ -28962,6 +28962,115 @@
         // 3) ÇİZGİSİZ TABLO YEDEĞİ: v69 X-aralık çakışması motoru
         return await extractTableGridFromOcrV69(ocrRes, activeCnv);
       }
+
+
+      // =========================================================================
+      // v71 ÇEKİRDEK & HİBRİT EL TERMİNALİ GÜVENCE MODÜLÜ
+      // =========================================================================
+
+      function getNativeBridgeInfoV71() {
+        if (!window.AndroidBridge) return { isApk: false, versionName: '', versionCode: 0, bridgeVer: 0, hasVoice: false, hasHybridOcr: false };
+        let o = {};
+        try {
+          if (typeof window.AndroidBridge.getAppInfoJson === 'function') {
+            o = JSON.parse(window.AndroidBridge.getAppInfoJson()) || {};
+          }
+        } catch (_) {}
+        const hasVoiceFn = typeof window.AndroidBridge.startVoiceInput === 'function';
+        const hasFolderFn = typeof window.AndroidBridge.openDownloadsFolder === 'function';
+        const bVer = Number(o.bridgeVer || 0);
+        return {
+          isApk: true,
+          versionName: String(o.versionName || ''),
+          versionCode: Number(o.versionCode || 0),
+          bridgeVer: bVer,
+          hasVoice: hasVoiceFn,
+          hasFolder: hasFolderFn,
+          hasHybridOcr: !!(bVer >= 71 || o.hasHybridOcr)
+        };
+      }
+
+      function hasHybridNativeScannerV71() {
+        const info = getNativeBridgeInfoV71();
+        return !!(info.isApk && info.hasHybridOcr && typeof window.AndroidBridge.startNativeBarcodeScan === 'function');
+      }
+
+      // Gerçek yetenek kontrolü: eski v2.72 (v67 çekirdekli) APK'da hemen doğru uyarıyı göster!
+      function checkInstalledApkBridgeV71() {
+        const bar = $('apkOutdatedBar');
+        const txt = $('apkOutdatedText');
+        const badge = $('setupBuildBadge');
+        const info = getNativeBridgeInfoV71();
+        const isUpToDateCore = !!(info.bridgeVer >= 71 && info.hasVoice && info.hasFolder);
+
+        if (badge) {
+          badge.textContent = info.isApk
+            ? ('Web ' + CUR_SHORT_VER + ' • APK v' + (info.versionName || info.versionCode) + (isUpToDateCore ? ' ✓' : ' (Eski Çekirdek)'))
+            : ('Web ' + CUR_SHORT_VER + ' (Tarayıcı)');
+        }
+        if (bar && txt) {
+          if (info.isApk && !isUpToDateCore) {
+            txt.textContent = 'Telefonda eski çekirdekli APK (v' + (info.versionName || info.versionCode) + ') kurulu! Yeni v3.0.x APK\'yı indirip kur (bu arada El Terminali web kamerası otomatik aktif).';
+            bar.classList.add('show');
+          } else {
+            bar.classList.remove('show');
+          }
+        }
+        if ($('camStatusText')) {
+          $('camStatusText').textContent = hasHybridNativeScannerV71()
+            ? 'Hibrit ML Kit El Terminali Okuyucuyu başlatmak için dokun'
+            : 'El Terminali & Barkod Kamerasını başlatmak için dokun';
+        }
+      }
+      checkInstalledApkBridgeV71();
+
+      // Mikrofon: Yeni v3.0.x APK'da native mikrofon + izin; eski APK'da tarayıcı ses tanıma yedeği veya net uyarı
+      function startMicDictationV71(targetId) {
+        const info = getNativeBridgeInfoV71();
+        if (info.isApk) {
+          if (info.hasVoice) {
+            try { window.AndroidBridge.startVoiceInput(targetId); return; } catch (_) {}
+          } else {
+            // Eski çekirdekli APK (ör. v2.72): önce Web Speech dene, olmazsa net v3.0.x APK uyarısı ver
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SR) {
+              startMicDictationFor(targetId);
+              return;
+            }
+            showToast('Telefondaki v' + (info.versionName || info.versionCode) + ' APK eski çekirdekli — mikrofon için yeni v3.0.x APK\'yı kur.');
+            const el = $(targetId); if (el) el.focus();
+            return;
+          }
+        }
+        startMicDictationFor(targetId);
+      }
+      rebindBtn('btnMicSearch', () => startMicDictationV71('searchInput'));
+      rebindBtn('btnMicNote', () => startMicDictationV71('noteBodyInput'));
+      rebindBtn('btnMicRksNote', () => startMicDictationV71('rksNoteInput'));
+
+      // Native ML Kit tarayıcıdan gelen __OCR_NAME__ (rakam bulanıksa ürün adından açma) desteğini işle
+      const _origOnNativeScanV70 = window.__onNativeBarcodeScanned;
+      window.__onNativeBarcodeScanned = function(code, candidatesJson, rawOcrText) {
+        const primary = String(code || '').trim();
+        if (primary === '__OCR_NAME__' && rawOcrText) {
+          const byName = matchProductByOcrNameV70(rawOcrText);
+          if (byName) {
+            playSound('barkod');
+            haptic('scan');
+            selectProduct(byName, (byName.barcodes && byName.barcodes[0]) || byName.sku);
+            showToast('Zebra ekranı ürün adından eşleşti: ' + byName.name);
+            return;
+          }
+          const extraCands = extractBarcodeCandidatesFromRawTextV70(rawOcrText);
+          if (extraCands.length) {
+            _origOnNativeScanV70(extraCands[0], JSON.stringify(extraCands), rawOcrText);
+            return;
+          }
+          showToast('Ekran okunamadı — barkodu biraz yaklaştırıp tekrar dene.');
+          return;
+        }
+        return _origOnNativeScanV70(code, candidatesJson, rawOcrText);
+      };
 
     })();
   </script>

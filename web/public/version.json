@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.27.70",
-  "shortVer": "v70",
-  "notes": "v70: Adaptive Android/PWA ikon düzeltmesi, 4 Widget, varsayılan açık MP3 tarzı kilit ekranı kontrolü + Xiaomi/Android ikon RKS sayısı, izin reddedilince doğrudan Android izin ayarlarına yönlendirme, 4 katmanlı İndirilenler/ElTerminali klasör açıcı, Zebra/eğik bardak (0868.../8 692095...) + ürün adı OCR okuyucu ve otomatik düzeltmeli çizgi tabanlı Excel dönüştürücü."
+  "build": "2026.12.27.71",
+  "shortVer": "v71",
+  "notes": "v71: Çekirdek sürüm (bridgeVer 71 / APK v3.0.x) kesin kontrolü, eski APK'da HTML5 El Terminali kamerasına otomatik yedekleme, 1920x1080 çift geçişli (normal + ters kontrast Y-düzlemi) koyu Zebra ekran ML Kit okuyucu, yedek Android içi SpeechRecognizer sesli yazma ve v3.0.x (code 301+) sürüm yükseltmesi."
 }

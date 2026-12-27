@@ -21,7 +21,9 @@ import android.os.PowerManager
 import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
+import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.util.Base64
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -326,16 +328,52 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun launchSpeechRecognizerNow() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "tr-TR")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Konuşun...")
+        }
         try {
-            val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "tr-TR")
-                putExtra(RecognizerIntent.EXTRA_PROMPT, "Konuşun...")
+            voiceLauncher.launch(intent)
+            return
+        } catch (_: Exception) {}
+
+        // Yedek: Google ses penceresi yoksa doğrudan Android içi SpeechRecognizer motorunu başlat!
+        try {
+            if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                Toast.makeText(this, "Cihazda ses tanıma motoru kapalı — klavye mikrofonunu kullanabilirsin.", Toast.LENGTH_LONG).show()
+                return
             }
-            voiceLauncher.launch(i)
+            val sr = SpeechRecognizer.createSpeechRecognizer(this)
+            sr.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {
+                    Toast.makeText(this@MainActivity, "Dinleniyor... Konuşun", Toast.LENGTH_SHORT).show()
+                }
+                override fun onBeginningOfSpeech() {}
+                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onError(error: Int) {
+                    try { sr.destroy() } catch (_: Exception) {}
+                    Toast.makeText(this@MainActivity, "Ses algılanamadı, tekrar deneyin.", Toast.LENGTH_SHORT).show()
+                }
+                override fun onResults(results: Bundle?) {
+                    val list = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    val spoken = list?.firstOrNull()?.trim().orEmpty()
+                    try { sr.destroy() } catch (_: Exception) {}
+                    if (spoken.isNotEmpty() && this@MainActivity::webView.isInitialized) {
+                        val qId = JSONObject.quote(pendingVoiceTargetId)
+                        val qTxt = JSONObject.quote(spoken)
+                        webView.evaluateJavascript("if(window.__onNativeVoiceResult) window.__onNativeVoiceResult($qId, $qTxt);", null)
+                    }
+                }
+                override fun onPartialResults(partialResults: Bundle?) {}
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+            })
+            sr.startListening(intent)
         } catch (_: Exception) {
-            Toast.makeText(this, "Bu cihazda Google Sesle Yazma servisi bulunamadı", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Sesle yazma başlatılamadı.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -665,7 +703,12 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
+                put("bridgeVer", 71)
                 put("hasUpdater", true)
+                put("hasVoice", true)
+                put("hasHybridOcr", true)
+                put("has4Widgets", true)
+                put("hasDownloadsFolder", true)
                 put("mlKitOcr", true)
                 put("mlKitBarcode", true)
                 put("deviceModel", "${Build.MANUFACTURER} ${Build.MODEL}".trim())

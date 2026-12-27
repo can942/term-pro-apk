@@ -4,6 +4,9 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.media.Image
 import android.os.Bundle
 import android.util.Size
 import android.view.MotionEvent
@@ -46,8 +49,10 @@ class NativeScannerActivity : AppCompatActivity() {
     private val ocrBusy = AtomicBoolean(false)
 
     @Volatile private var lastOcrMs: Long = 0L
+    @Volatile private var ocrFrameTick: Int = 0
     @Volatile private var lastOcrPrimary: String = ""
     @Volatile private var ocrStableHits: Int = 0
+    @Volatile private var zebraNameFrames: Int = 0
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -143,12 +148,10 @@ class NativeScannerActivity : AppCompatActivity() {
         val d = rawDigits.trim()
         if (d.length < 6 || isPhoneLike(d)) return
         found.add(d)
-        // Zebra ekranındaki 08683508112387 gibi 14 haneli 0-önekli barkoddan 13 haneli EAN-13 çıkar
         if (d.length == 14 && d.startsWith("0")) {
             val e13 = d.substring(1)
             if (!isPhoneLike(e13)) found.add(e13)
         }
-        // Uzun birleşik dizilerde içindeki geçerli 13/14 haneli EAN'ı yakala
         if (d.length > 13) {
             for (win in intArrayOf(14, 13)) {
                 if (d.length < win) continue
@@ -167,32 +170,27 @@ class NativeScannerActivity : AppCompatActivity() {
         if (rawText.isBlank()) return emptyList()
         val found = LinkedHashSet<String>()
 
-        // 1) SKU kodları (MRK.04785, YS3525 vb.)
         Regex("\\b(MRK\\.?\\d{4,6}|YS\\d{3,6})\\b", RegexOption.IGNORE_CASE).findAll(rawText).forEach {
             found.add(it.value.uppercase())
         }
 
-        // 2) Satır bazlı + bitişik satır çifti (eğik bardak '8' + '692095 344798' bölünmesi için!)
         val rawLines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
         val normLines = rawLines.map { normalizeNumericLine(it) }
 
         for (i in normLines.indices) {
             val line = normLines[i]
             val orig = rawLines[i]
-            // Doğrudan 6-22 haneli sayı blokları
             Regex("\\d{6,22}").findAll(line).forEach { m ->
                 val v = m.value
                 if (!(v.length <= 8 && orig.contains(".") && orig.contains(":"))) {
                     addDigitCandidates(v, found)
                 }
             }
-            // Boşluk/tire ile ayrılmış barkod (ör: "8 692095 344798")
             val onlyDigits = line.replace(Regex("[^0-9]"), "")
             val nonDigitRatio = if (line.isNotEmpty()) (line.length - onlyDigits.length).toFloat() / line.length else 1f
-            if (onlyDigits.length in 7..22 && nonDigitRatio < 0.50f) {
+            if (onlyDigits.length in 7..22 && nonDigitRatio < 0.52f) {
                 addDigitCandidates(onlyDigits, found)
             }
-            // Bitişik 2 satırı birleştir (ör: ML Kit '8'i üst satırda, '692095 344798'i alt satırda okursa)
             if (i + 1 < normLines.size) {
                 val d1 = onlyDigits
                 val d2 = normLines[i + 1].replace(Regex("[^0-9]"), "")
@@ -218,6 +216,70 @@ class NativeScannerActivity : AppCompatActivity() {
         }.take(12)
     }
 
+    // Koyu Zebra ekranındaki düşük kontrastlı gri rakamları (#888 üstü #2b3033) net siyah-beyaz metne çevirir!
+    private fun buildEnhancedCenterGrayBitmap(mediaImg: Image): Bitmap? {
+        return try {
+            val w = mediaImg.width
+            val h = mediaImg.height
+            val yPlane = mediaImg.planes[0]
+            val buf = yPlane.buffer
+            val rowStride = yPlane.rowStride
+            val pixelStride = yPlane.pixelStride
+
+            val x0 = (w * 0.10f).toInt()
+            val y0 = (h * 0.10f).toInt()
+            val cw = ((w * 0.80f).toInt()).coerceAtLeast(64)
+            val ch = ((h * 0.80f).toInt()).coerceAtLeast(64)
+            val step = if (cw > 1100 || ch > 1100) 2 else 1
+            val outW = (cw / step).coerceAtLeast(32)
+            val outH = (ch / step).coerceAtLeast(32)
+
+            val lum = IntArray(outW * outH)
+            var sum = 0L
+            var minV = 255
+            var maxV = 0
+            var idx = 0
+            for (ry in 0 until outH) {
+                val sy = (y0 + ry * step).coerceAtMost(h - 1)
+                val rowOff = sy * rowStride
+                for (rx in 0 until outW) {
+                    val sx = (x0 + rx * step).coerceAtMost(w - 1)
+                    val pos = rowOff + sx * pixelStride
+                    val v = if (pos >= 0 && pos < buf.limit()) (buf.get(pos).toInt() and 0xFF) else 128
+                    lum[idx++] = v
+                    sum += v
+                    if (v < minV) minV = v
+                    if (v > maxV) maxV = v
+                }
+            }
+            val mean = (sum / lum.size.coerceAtLeast(1)).toInt()
+            val span = (maxV - minV).coerceAtLeast(24)
+            val invertForDarkScreen = mean < 142
+
+            val pixels = IntArray(lum.size)
+            for (i in lum.indices) {
+                var norm = ((lum[i] - minV) * 255) / span
+                if (invertForDarkScreen) norm = 255 - norm
+                // Güçlü kontrast genişletme (Zebra gri rakamlarını simsiyah yapar)
+                var enhanced = ((norm - 128) * 18) / 10 + 128
+                if (enhanced < 0) enhanced = 0 else if (enhanced > 255) enhanced = 255
+                pixels[i] = Color.rgb(enhanced, enhanced, enhanced)
+            }
+            Bitmap.createBitmap(pixels, outW, outH, Bitmap.Config.ARGB_8888)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun looksLikeZebraProductScreen(rawText: String): Boolean {
+        val low = rawText.lowercase()
+        val hasUiCue = low.contains("ürün sayısı") || low.contains("urun sayisi") ||
+            low.contains("parça ekle") || low.contains("parca ekle") ||
+            Regex("\\b[a-z]\\d{2}-\\d{2}-[a-z]\\d{2}\\b", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
+        val hasWeight = Regex("\\b\\d+\\s*(g|gr|ml|kg|l|lt|adet)\\b", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
+        return hasUiCue && hasWeight && rawText.length >= 28
+    }
+
     private fun deliverResult(primaryCode: String, allCandidates: List<String>, rawOcrText: String) {
         if (delivered.compareAndSet(false, true)) {
             runOnUiThread {
@@ -226,7 +288,7 @@ class NativeScannerActivity : AppCompatActivity() {
                 val resIntent = Intent().apply {
                     putExtra("scanned_code", primaryCode)
                     putExtra("scanned_candidates_json", arr.toString())
-                    putExtra("scanned_ocr_text", rawOcrText.take(600))
+                    putExtra("scanned_ocr_text", rawOcrText.take(700))
                 }
                 setResult(RESULT_OK, resIntent)
                 finish()
@@ -250,7 +312,7 @@ class NativeScannerActivity : AppCompatActivity() {
             val textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
 
             val analysis = ImageAnalysis.Builder()
-                .setTargetResolution(Size(1280, 720))
+                .setTargetResolution(Size(1920, 1080))
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build()
 
@@ -260,7 +322,8 @@ class NativeScannerActivity : AppCompatActivity() {
                     imageProxy.close()
                     return@setAnalyzer
                 }
-                val img = InputImage.fromMediaImage(mediaImg, imageProxy.imageInfo.rotationDegrees)
+                val rot = imageProxy.imageInfo.rotationDegrees
+                val img = InputImage.fromMediaImage(mediaImg, rot)
                 barcodeScanner.process(img)
                     .addOnSuccessListener { barcodes ->
                         val allBc = barcodes.mapNotNull { it.rawValue?.trim()?.takeIf { s -> s.isNotEmpty() } }.distinct()
@@ -270,15 +333,19 @@ class NativeScannerActivity : AppCompatActivity() {
                             return@addOnSuccessListener
                         }
                         val now = System.currentTimeMillis()
-                        if (now - lastOcrMs >= 220L && ocrBusy.compareAndSet(false, true)) {
+                        if (now - lastOcrMs >= 200L && ocrBusy.compareAndSet(false, true)) {
                             lastOcrMs = now
-                            textRecognizer.process(img)
+                            val tick = ocrFrameTick++
+                            // Çift karelerde normal, tek karelerde koyu Zebra ekranı için kontrast+ters çevrilmiş merkez kare!
+                            val enhancedBmp = if (tick % 2 == 1) buildEnhancedCenterGrayBitmap(mediaImg) else null
+                            val ocrInput = if (enhancedBmp != null) InputImage.fromBitmap(enhancedBmp, rot) else img
+                            textRecognizer.process(ocrInput)
                                 .addOnSuccessListener { vt ->
                                     val fullTxt = vt.text ?: ""
                                     val cands = extractScreenCandidates(fullTxt)
                                     if (cands.isNotEmpty()) {
+                                        zebraNameFrames = 0
                                         val primary = cands.first()
-                                        // Geçerli EAN-13 / GTIN-14 / EAN-8 checksum ise 1 karede ANINDA KİLİTLE!
                                         if (isValidEanChecksum(primary) || (primary.length == 14 && primary.startsWith("0") && isValidEanChecksum(primary.substring(1)))) {
                                             deliverResult(primary, cands, fullTxt)
                                         } else if (primary == lastOcrPrimary || cands.contains(lastOcrPrimary)) {
@@ -289,13 +356,18 @@ class NativeScannerActivity : AppCompatActivity() {
                                         } else {
                                             lastOcrPrimary = primary
                                             ocrStableHits = 1
-                                            runOnUiThread {
-                                                tvHint.text = "Okundu: $primary (doğrulanıyor...)"
-                                            }
+                                            runOnUiThread { tvHint.text = "Okundu: $primary (doğrulanıyor...)" }
+                                        }
+                                    } else if (looksLikeZebraProductScreen(fullTxt)) {
+                                        zebraNameFrames++
+                                        runOnUiThread { tvHint.text = "Zebra ekranı algılandı, ürün okunuyor..." }
+                                        if (zebraNameFrames >= 3) {
+                                            deliverResult("__OCR_NAME__", emptyList(), fullTxt)
                                         }
                                     }
                                 }
                                 .addOnCompleteListener {
+                                    try { enhancedBmp?.recycle() } catch (_: Exception) {}
                                     ocrBusy.set(false)
                                     imageProxy.close()
                                 }
