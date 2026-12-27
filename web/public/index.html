@@ -6386,7 +6386,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.74');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.75');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -7198,8 +7198,79 @@
           }
         } catch (_) {}
       }
+      // --- v75: Merkezi, iptal edilebilir ekran kaydırma koordinatörü ---
+      let __autoScrollTimers = [];
+      let __autoScrollSeq = 0;
+      function cancelPendingAutoScrolls() {
+        __autoScrollSeq++;
+        while (__autoScrollTimers.length) {
+          clearTimeout(__autoScrollTimers.pop());
+        }
+      }
+      function scheduleAutoScroll(fn, delayMs, seq) {
+        const mySeq = (seq !== undefined) ? seq : __autoScrollSeq;
+        const tid = setTimeout(() => {
+          if (mySeq !== __autoScrollSeq) return;
+          try { fn(); } catch (_) {}
+        }, delayMs);
+        __autoScrollTimers.push(tid);
+        return tid;
+      }
+      // Kullanıcı parmağıyla kaydırmaya başlarsa bekleyen otomatik kaydırmaları anında durdur
+      window.addEventListener('touchmove', () => {
+        if (__autoScrollTimers.length) cancelPendingAutoScrolls();
+      }, { passive: true });
+
+      function getStickyTopOffsetUnified() {
+        const tb = document.querySelector('.topbar');
+        const qd = document.querySelector('.quick-dock');
+        const dl = ($('downloadPathBar') && $('downloadPathBar').classList.contains('show')) ? $('downloadPathBar').offsetHeight : 0;
+        const tbH = tb ? tb.offsetHeight : 50;
+        const qdH = qd ? qd.offsetHeight : 64;
+        return tbH + qdH + dl + 8;
+      }
+
+      function scrollElementBelowSticky(targetEl, opts) {
+        if (!targetEl) return;
+        const cfg = opts || {};
+        cancelPendingAutoScrolls();
+        const mySeq = __autoScrollSeq;
+        const computeY = () => {
+          const stickyH = getStickyTopOffsetUnified();
+          const rect = targetEl.getBoundingClientRect();
+          let targetY = Math.max(0, Math.round(window.scrollY + rect.top - stickyH));
+          if (cfg.ensureChildSelector) {
+            const child = targetEl.querySelector(cfg.ensureChildSelector);
+            if (child) {
+              const childRect = child.getBoundingClientRect();
+              const childBottomRel = childRect.bottom - rect.top;
+              const vpH = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+              const availH = vpH - stickyH - 12;
+              if (availH > 120 && childBottomRel > availH) {
+                const maxShift = Math.max(0, childRect.top - rect.top - 12);
+                const shift = Math.min(childBottomRel - availH, maxShift);
+                targetY = Math.max(targetY, Math.round(targetY + shift));
+              }
+            }
+          }
+          return targetY;
+        };
+        const applyScroll = (behavior, onlyIfOff) => {
+          if (mySeq !== __autoScrollSeq) return;
+          const y = computeY();
+          if (onlyIfOff && Math.abs((window.scrollY || 0) - y) <= 14) return;
+          try { window.scrollTo({ top: y, left: 0, behavior }); } catch (_) { window.scrollTo(0, y); }
+          if (typeof updateFloatDock === 'function') updateFloatDock();
+        };
+        requestAnimationFrame(() => applyScroll(cfg.instant ? 'auto' : 'smooth', false));
+        scheduleAutoScroll(() => applyScroll('smooth', true), 160, mySeq);
+        scheduleAutoScroll(() => applyScroll('auto', true), 360, mySeq);
+      }
+
       function bringTopSearchPanelIntoView(opts) {
         const cfg = opts || {};
+        cancelPendingAutoScrolls();
+        const mySeq = __autoScrollSeq;
         // Üst arama çubuğunu kapatabilecek açık modal / tam ekran barkod / alt sayfaları kapat
         try {
           document.querySelectorAll('.modal-bg.show, .sheet-bg.show, .imha-search-overlay.show').forEach(el => {
@@ -7215,6 +7286,7 @@
         if (typeof switchMenu === 'function') switchMenu('secRks', true);
 
         const forceTop = () => {
+          if (mySeq !== __autoScrollSeq) return;
           try { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); } catch (_) { window.scrollTo(0, 0); }
           if (document.documentElement) document.documentElement.scrollTop = 0;
           if (document.body) document.body.scrollTop = 0;
@@ -7224,8 +7296,7 @@
 
         forceTop();
         requestAnimationFrame(forceTop);
-        setTimeout(forceTop, 70);
-        setTimeout(forceTop, 240);
+        scheduleAutoScroll(forceTop, 90, mySeq);
 
         if (cfg.focus && $('searchInput')) {
           try { $('searchInput').focus({ preventScroll: true }); } catch (_) { try { $('searchInput').focus(); } catch (__) {} }
@@ -7241,16 +7312,16 @@
           camCardOpen = true; camUserClosed = false; applyCamCardState();
           startCamera({ silent: false });
         } else if (a === 'mic') {
-          bringTopSearchPanelIntoView({ focus: true });
+          bringTopSearchPanelIntoView({ focus: false });
           if ($('searchInput')) {
             $('searchInput').value = '';
             $('searchInput').dispatchEvent(new Event('input', { bubbles: true }));
+            try { $('searchInput').blur(); } catch (_) {}
           }
           setTimeout(() => {
-            bringTopSearchPanelIntoView({ focus: false });
             if (typeof startMicDictationV71 === 'function') startMicDictationV71('searchInput');
             else if (typeof startMicDictationFor === 'function') startMicDictationFor('searchInput');
-          }, 180);
+          }, 160);
         } else if (a === 'search') {
           bringTopSearchPanelIntoView({ focus: true });
         } else if (a === 'store') {
@@ -7864,28 +7935,17 @@
 
       // --- Menü ---
       function getStickyTopOffset() {
-        const tb = document.querySelector('.topbar');
-        const qd = document.querySelector('.quick-dock');
-        return (tb ? tb.offsetHeight : 54) + (qd ? qd.offsetHeight : 64) + 8;
+        return getStickyTopOffsetUnified();
       }
       function scrollPanelToTop(targetEl) {
         if (!targetEl) return;
-        setTimeout(() => {
-          const topBar = document.querySelector('.topbar');
-          const dock = document.querySelector('.quick-dock');
-          const dlBar = ($('downloadPathBar') && $('downloadPathBar').classList.contains('show')) ? $('downloadPathBar').offsetHeight : 0;
-          const off = (topBar ? topBar.offsetHeight : 50) + (dock ? dock.offsetHeight : 96) + dlBar + 10;
-          const rect = targetEl.getBoundingClientRect();
-          const y = Math.max(0, window.scrollY + rect.top - off);
-          window.scrollTo({ top: y, behavior: 'smooth' });
-          updateFloatDock();
-        }, 40);
+        scrollElementBelowSticky(targetEl);
       }
       function scrollToCameraQuietly() {
         // Kapat deyince kameraya doğru kayar — ancak kamerayı ASLA otomatik açmaz!
         const camEl = $('cameraCard');
-        if (camEl) scrollPanelToTop(camEl);
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (camEl) scrollElementBelowSticky(camEl);
+        else { cancelPendingAutoScrolls(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
       }
 
       function switchMenu(secId, skipScroll = false) {
@@ -10126,28 +10186,11 @@
         updateActiveRksWarningBanner(prod.sku, currentBarcode, prod.name);
         $('productCard').classList.add('show');
 
-        // Yapışkan üst arama çubuğu + klavye kapanma gecikmesini hesaplayarak ürün & barkod alanına net kaydır
-        const scrollToProductAndBarcode = () => {
-          const card = $('productCard');
-          if (!card || !card.classList.contains('show')) return;
-          const dock = document.querySelector('.quick-dock');
-          const topOffset = (dock ? dock.getBoundingClientRect().height : 76) + 10;
-          const bcWrap = card.querySelector('.barcode-wrap');
-          const cardRect = card.getBoundingClientRect();
-          const cardTopY = Math.max(0, window.scrollY + cardRect.top - topOffset);
-          // Eğer ürün kartı ekrana sığmıyorsa barkodun da görünmesi için biraz daha aşağı kaydır
-          let targetY = cardTopY;
-          if (bcWrap) {
-            const bcBottomRel = bcWrap.getBoundingClientRect().bottom - cardRect.top;
-            const availH = window.innerHeight - topOffset - 12;
-            if (bcBottomRel > availH) {
-              targetY = Math.max(cardTopY, cardTopY + (bcBottomRel - availH));
-            }
-          }
-          window.scrollTo({ top: targetY, behavior: 'smooth' });
-        };
-        requestAnimationFrame(scrollToProductAndBarcode);
-        setTimeout(scrollToProductAndBarcode, 180);
+        // Bekleyen tüm yukarı/panel kaydırmalarını iptal et, yapışkan bar (topbar + quick-dock) altından ürün & barkod alanına net kaydır
+        const cardEl = $('productCard');
+        if (cardEl && cardEl.classList.contains('show')) {
+          scrollElementBelowSticky(cardEl, { ensureChildSelector: '.barcode-wrap' });
+        }
       }
 
       function clearProductCard() {
@@ -14964,7 +15007,7 @@
         sayimListOpen = true; applySayimListState();
         switchSayimSubtab('spaneList');
         renderPeriodic();
-        $('sayimCardTop').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        scrollElementBelowSticky($('sayimCardTop'));
         updateResumeSayimBar();
       });
 
@@ -14981,7 +15024,7 @@
         switchMenu('secRks');
         camCardOpen = true; camUserClosed = false; applyCamCardState();
         updateResumeSayimBar();
-        $('cameraCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        scrollElementBelowSticky($('cameraCard'));
         startCamera({ silent: false });
       }
 
@@ -21032,7 +21075,7 @@
             '</div>';
           row.querySelector('[data-hopen="1"]').addEventListener('click', () => {
             const p = findProductByBarcode(item.barcode) || catalog.find(x => x.sku === item.sku);
-            if (p) { selectProduct(p, item.barcode || (p.barcodes && p.barcodes[0]) || p.sku); scrollToCameraQuietly(); }
+            if (p) { selectProduct(p, item.barcode || (p.barcodes && p.barcodes[0]) || p.sku); }
             else openFsBarcode(item.barcode || item.sku, item.name, true, 'CODE128');
           });
           row.querySelector('[data-hbc="1"]').addEventListener('click', () => openFsBarcode(item.barcode || item.sku, item.name, true, 'CODE128'));
@@ -21878,9 +21921,12 @@
           if (curH > maxVpH) maxVpH = curH;
           const kbOpen = curH < maxVpH * 0.80;
           document.body.classList.toggle('kb-open', kbOpen);
-          if (kbOpen && document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+          const ae = document.activeElement;
+          if (kbOpen && ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) {
+            if (ae.closest('.quick-dock') || ae.closest('#imhaSearchOverlay') || ae.closest('#sayimItemSheet')) return;
             setTimeout(() => {
-              try { document.activeElement.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+              if (document.activeElement !== ae) return;
+              try { ae.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
             }, 90);
           }
         });
@@ -21888,8 +21934,9 @@
       document.addEventListener('focusin', (e) => {
         const el = e.target;
         if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-        if (el.closest('#imhaSearchOverlay') || el.closest('#sayimItemSheet')) return;
+        if (el.closest('.quick-dock') || el.closest('#imhaSearchOverlay') || el.closest('#sayimItemSheet')) return;
         setTimeout(() => {
+          if (document.activeElement !== el) return;
           try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
         }, 220);
       });
@@ -26384,12 +26431,7 @@
         applyCamCardState();
 
         const camCard = $('cameraCard');
-        if (camCard) {
-          const dock = document.querySelector('.quick-dock');
-          const topOff = (dock ? dock.getBoundingClientRect().height : 76) + 8;
-          const y = Math.max(0, window.scrollY + camCard.getBoundingClientRect().top - topOff);
-          window.scrollTo({ top: y, behavior: 'smooth' });
-        }
+        if (camCard) scrollElementBelowSticky(camCard);
         haptic('ok');
         if (typeof hasHybridNativeScannerV71 === 'function' && hasHybridNativeScannerV71()) {
           showLiveStatus('El Terminali Okuyucu açılıyor...', 'ok', 1200);
@@ -26757,12 +26799,11 @@
         const el = $(targetId);
         if (!el || !spokenText) return;
         if (targetId === 'searchInput') {
-          bringTopSearchPanelIntoView({ focus: false });
           el.value = String(spokenText).trim();
+          try { el.blur(); } catch (_) {}
+          bringTopSearchPanelIntoView({ focus: false });
           el.dispatchEvent(new Event('input', { bubbles: true }));
-          try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
-          setTimeout(() => bringTopSearchPanelIntoView({ focus: false }), 120);
-          setTimeout(() => bringTopSearchPanelIntoView({ focus: false }), 320);
+          if ($('searchResults')) $('searchResults').scrollTop = 0;
           haptic('ok');
           return;
         }
@@ -27562,18 +27603,8 @@
 
       function scrollPanelFlushTopV69(secEl) {
         if (!secEl) return;
-        const doAlign = () => {
-          const card = secEl.querySelector('.card') || secEl;
-          const tb = document.querySelector('.topbar');
-          const qd = document.querySelector('.quick-dock');
-          const dl = ($('downloadPathBar') && $('downloadPathBar').classList.contains('show')) ? $('downloadPathBar').offsetHeight : 0;
-          const stickyH = (tb ? tb.offsetHeight : 50) + (qd ? qd.offsetHeight : 92) + dl + 6;
-          const rect = card.getBoundingClientRect();
-          const targetY = Math.max(0, Math.round(window.scrollY + rect.top - stickyH));
-          window.scrollTo({ top: targetY, behavior: 'smooth' });
-        };
-        requestAnimationFrame(doAlign);
-        setTimeout(doAlign, 140);
+        const card = secEl.querySelector('.card') || secEl;
+        scrollElementBelowSticky(card);
       }
 
       function closeCurrentPanelToTopV69(secId) {
@@ -27593,6 +27624,7 @@
           if (activeSec) activeSec.classList.remove('active');
         }
         if ($('mainMenu')) $('mainMenu').querySelectorAll('.menu-btn.active').forEach(b => b.classList.remove('active'));
+        cancelPendingAutoScrolls();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         setTimeout(updateFloatDockV69, 60);
         setTimeout(updateFloatDockV69, 320);

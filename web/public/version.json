@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.27.74",
-  "shortVer": "v74",
-  "notes": "v74: Widget veya uygulama içi mikrofonla ürün arandığında ekran otomatik en üste (arama çubuğu ve sonuç paneline) çekilir, açık pencereler kapatılır. APK yeniden kurmaya gerek yoktur."
+  "build": "2026.12.27.75",
+  "shortVer": "v75",
+  "notes": "v75: Merkezi iptal edilebilir ekran kaydırma düzeltmesi — mikrofon sonrası ürün seçince doğrudan ürün ve barkod alanına net kayar, üst bar (topbar + arama) yüksekliği tüm panellerde doğru hesaplanır, klavye/focus kaydırma çakışmaları giderildi."
 }
