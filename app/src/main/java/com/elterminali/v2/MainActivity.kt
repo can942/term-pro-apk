@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity() {
     private var lastVolDownMs: Long = 0L
     private var pendingApkFile: File? = null
     private var pendingVoiceTargetId: String = ""
+    private var permReqStartedMs: Long = 0L
 
     @Volatile
     private var isCheckingOrUpdating: Boolean = false
@@ -87,10 +88,12 @@ class MainActivity : AppCompatActivity() {
             if (res.resultCode == RESULT_OK) {
                 val code = res.data?.getStringExtra("scanned_code")?.trim().orEmpty()
                 val candsJson = res.data?.getStringExtra("scanned_candidates_json")?.trim().orEmpty()
+                val ocrTxt = res.data?.getStringExtra("scanned_ocr_text")?.trim().orEmpty()
                 if (code.isNotEmpty()) {
                     val jsSafe = JSONObject.quote(code)
                     val jsCands = JSONObject.quote(candsJson)
-                    webView.evaluateJavascript("if(window.__onNativeBarcodeScanned) window.__onNativeBarcodeScanned($jsSafe, $jsCands);", null)
+                    val jsOcr = JSONObject.quote(ocrTxt)
+                    webView.evaluateJavascript("if(window.__onNativeBarcodeScanned) window.__onNativeBarcodeScanned($jsSafe, $jsCands, $jsOcr);", null)
                 }
             }
         }
@@ -276,18 +279,50 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         notifyWebPermissionsChanged()
+        refreshNativeBadgeAndWidgets()
+    }
+
+    private fun refreshNativeBadgeAndWidgets() {
+        if (RksDataStore.isWiped(this)) return
+        val sum = RksDataStore.computeLiveSummary(this, daysBefore = 0, onlyReturnable = false)
+        val top = sum.urgentItems.take(2).joinToString(", ") { it.name }
+        BadgeHelper.updateIconRksBadge(this, sum.urgentCount, top)
+        RksWidgetProvider.refreshAllWidgets(this)
+    }
+
+    private fun openAppDetailsSettings(hintMsg: String) {
+        Toast.makeText(this, hintMsg, Toast.LENGTH_LONG).show()
+        try {
+            val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(i)
+        } catch (_: Exception) {}
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         notifyWebPermissionsChanged()
+        val elapsed = System.currentTimeMillis() - permReqStartedMs
+        val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
         if (requestCode == 103) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            if (granted) {
                 launchSpeechRecognizerNow()
+            } else if (elapsed < 450L) {
+                openAppDetailsSettings("İzinler → Mikrofon iznini açıp geri dönün")
             } else {
                 Toast.makeText(this, "Sesle yazma için mikrofon izni gerekli", Toast.LENGTH_SHORT).show()
             }
+            return
         }
+        if ((requestCode == 101 || requestCode == 102 || requestCode == 104) && !granted && elapsed < 450L) {
+            val lbl = when (requestCode) {
+                101 -> "Kamera"
+                102 -> "Bildirim"
+                else -> "Mikrofon"
+            }
+            openAppDetailsSettings("Android tekrar sormadı — İzinler → $lbl iznini açıp geri dönün")
+        }
+        if (granted) refreshNativeBadgeAndWidgets()
     }
 
     private fun launchSpeechRecognizerNow() {
@@ -751,6 +786,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 pendingVoiceTargetId = targetInputId
                 if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    permReqStartedMs = System.currentTimeMillis()
                     ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), 103)
                 } else {
                     launchSpeechRecognizerNow()
@@ -762,20 +798,70 @@ class MainActivity : AppCompatActivity() {
         fun requestMicPermission() {
             runOnUiThread {
                 if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    permReqStartedMs = System.currentTimeMillis()
                     ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), 104)
                 } else {
+                    Toast.makeText(this@MainActivity, "Mikrofon izni zaten açık ✓", Toast.LENGTH_SHORT).show()
                     notifyWebPermissionsChanged()
                 }
             }
         }
 
         @JavascriptInterface
+        fun openAppSettings() {
+            runOnUiThread {
+                openAppDetailsSettings("Uygulama İzinleri açıldı")
+            }
+        }
+
+        @JavascriptInterface
         fun openDownloadsFolder() {
             runOnUiThread {
+                // 1) Android Dosyalar uygulamasında doğrudan Download/ElTerminali klasörünü açmayı dene
+                try {
+                    val docUri = Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2FElTerminali")
+                    val i1 = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(docUri, "vnd.android.document/directory")
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(i1)
+                    return@runOnUiThread
+                } catch (_: Exception) {}
+
+                // 2) Sistem İndirilenler ekranı
                 try {
                     startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    return@runOnUiThread
+                } catch (_: Exception) {}
+
+                // 3) Harici depolama kök klasörü
+                try {
+                    val rootUri = Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload")
+                    val i3 = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(rootUri, "vnd.android.document/directory")
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(i3)
+                    return@runOnUiThread
+                } catch (_: Exception) {}
+
+                Toast.makeText(this@MainActivity, "Dosyalarım → İndirilenler → ElTerminali klasöründen açabilirsiniz.", Toast.LENGTH_LONG).show()
+            }
+        }
+
+        @JavascriptInterface
+        fun shareSavedFile(uriStr: String, mimeType: String) {
+            runOnUiThread {
+                try {
+                    val uri = Uri.parse(uriStr)
+                    val i = Intent(Intent.ACTION_SEND).apply {
+                        type = mimeType.ifBlank { "*/*" }
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(i, "Dosyayı Paylaş / Aç"))
                 } catch (_: Exception) {
-                    Toast.makeText(this@MainActivity, "Dosyalarım -> İndirilenler -> ElTerminali klasöründen açabilirsiniz.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@MainActivity, "Dosya paylaşılamadı.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -920,15 +1006,24 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openSavedFile(uriStr: String, mimeType: String) {
             runOnUiThread {
+                val uri = try { Uri.parse(uriStr) } catch (_: Exception) { null }
+                if (uri == null) { openDownloadsFolder(); return@runOnUiThread }
                 try {
-                    val uri = Uri.parse(uriStr)
                     val i = Intent(Intent.ACTION_VIEW).apply {
                         setDataAndType(uri, mimeType.ifBlank { "*/*" })
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
                     startActivity(Intent.createChooser(i, "Dosyayı Aç"))
+                    return@runOnUiThread
+                } catch (_: Exception) {}
+                try {
+                    val i2 = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "*/*")
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(i2, "Dosyayı Aç"))
                 } catch (_: Exception) {
-                    Toast.makeText(this@MainActivity, "Dosyayı açacak uygulama bulunamadı (İndirilenler/ElTerminali içinde)", Toast.LENGTH_LONG).show()
+                    openDownloadsFolder()
                 }
             }
         }
@@ -1009,8 +1104,10 @@ class MainActivity : AppCompatActivity() {
         fun requestCameraPermission() {
             runOnUiThread {
                 if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                    permReqStartedMs = System.currentTimeMillis()
                     ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.CAMERA), 101)
                 } else {
+                    Toast.makeText(this@MainActivity, "Kamera izni zaten açık ✓", Toast.LENGTH_SHORT).show()
                     notifyWebPermissionsChanged()
                 }
             }
@@ -1020,10 +1117,16 @@ class MainActivity : AppCompatActivity() {
         fun requestNotificationPermission() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 runOnUiThread {
-                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 102)
+                    if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        permReqStartedMs = System.currentTimeMillis()
+                        ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 102)
+                    } else {
+                        Toast.makeText(this@MainActivity, "Bildirim izni zaten açık ✓", Toast.LENGTH_SHORT).show()
+                        notifyWebPermissionsChanged()
+                    }
                 }
             } else {
-                notifyWebPermissionsChanged()
+                openNotificationSettings()
             }
         }
 

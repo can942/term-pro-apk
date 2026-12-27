@@ -24,7 +24,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-  <script src="./sync-config.js?v=2026122769"></script>
+  <script src="./sync-config.js?v=2026122770"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -2234,7 +2234,7 @@
       </label>
       <button id="btnLogin" class="btn btn-primary btn-block" type="submit">Giriş Yap</button>
       <button id="btnLoginAdminQrReset" class="btn btn-sm btn-block login-qr-btn" type="button"><svg class="ic ic-sm"><use href="#ic-lock"/></svg>Şifremi Unuttum — Admin'e İstek At</button>
-      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v69 (Şifreli Online)</div>
+      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v70 (Şifreli Online)</div>
     </form>
   </div>
 
@@ -2652,6 +2652,10 @@
     <main class="wrap">
       <div id="syncErrBar" class="sync-err-bar"></div>
       <div id="startupAlertBar" class="startup-alert-bar"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div id="startupAlertText" style="min-width:0; flex:1; font-weight:700;"></div><button id="btnDismissStartupAlert" class="btn btn-sm" type="button" style="min-height:28px; padding:2px 8px; flex-shrink:0;">Kapat</button></div></div>
+      <div id="apkOutdatedBar" class="offline-bar" style="border-color:#ef4444; background:rgba(239,68,68,.20); align-items:center; gap:8px;">
+        <span id="apkOutdatedText" style="line-height:1.4; font-size:12.5px;">Eski APK kurulu — 4 Widget, Kilit Ekranı, Mikrofon ve İkon Rozeti için yeni v2.70 APK'yı yükle!</span>
+        <a id="btnApkOutdatedDl" href="https://github.com/can942/term-pro-apk/releases/latest/download/El_Terminali_v2.apk" class="btn btn-sm btn-ok" style="flex-shrink:0; white-space:nowrap;">APK İndir</a>
+      </div>
       <div id="clockWarnBar" class="offline-bar" style="border-color:var(--danger); background:rgba(239,68,68,.16); align-items:flex-start;">
         <span id="clockWarnText" style="line-height:1.45;"></span>
       </div>
@@ -5288,7 +5292,7 @@
       let hapticOn = localStorage.getItem('et_v2_haptic_on') !== '0';
       let wakeLockOn = localStorage.getItem('et_v2_wakelock_on') === '1';
       let maxBrightOn = localStorage.getItem('et_v2_maxbright_on') !== '0';
-      let lockBarOn = localStorage.getItem('et_v2_lockbar_on') === '1';
+      let lockBarOn = localStorage.getItem('et_v2_lockbar_on') !== '0';
       let lockBarMode = localStorage.getItem('et_v2_lockbar_mode') || 'urgent';
       let wakeLockSentinel = null;
       function haptic(kind) {
@@ -6342,7 +6346,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.69');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.70');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -25225,7 +25229,7 @@
                   const res = await runSafeOcrRecognize(cnv, 'tur', { tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' });
                   if (res && res.data) {
                     fullTxt += buildCleanTextFromOcrRes(res) + '\n';
-                    allTableRows = allTableRows.concat(await extractTableGridFromOcrV69(res, cnv));
+                    allTableRows = allTableRows.concat(await extractExcelGridV70(res, cnv));
                   }
                 }
                 const cleanTxt = cleanReadableTextTr(fullTxt) || 'Metin okunamadı';
@@ -28368,6 +28372,596 @@
       // Açılışta v69 UI başlat
       renderKrokiGrid();
       updateFloatDockV69();
+
+
+      // =========================================================================
+      // v70 FINAL YÜKSELTME MODÜLÜ
+      // (APK Sürüm Kontrolü, İzinler & Mikrofon, Zebra+Bardak+ÜrünAdı Çoklu OCR,
+      //  Otomatik Eğim Düzeltmeli + Çizgi Tabanlı + Sayı Kurtarmalı Excel Motoru)
+      // =========================================================================
+
+      // 1) KURULU APK SÜRÜM KONTROLÜ (Eski v65/v67 APK'da eksik native özellik uyarısı)
+      function checkInstalledApkBridgeV70() {
+        const bar = $('apkOutdatedBar');
+        const txt = $('apkOutdatedText');
+        const badge = $('setupBuildBadge');
+        let apkVerName = '';
+        let apkVerCode = 0;
+        const isApk = !!(window.AndroidBridge && typeof window.AndroidBridge.getAppInfoJson === 'function');
+        if (isApk) {
+          try {
+            const info = JSON.parse(window.AndroidBridge.getAppInfoJson());
+            apkVerName = String(info.versionName || '');
+            apkVerCode = Number(info.versionCode || 0);
+          } catch (_) {}
+        }
+        if (badge) {
+          badge.textContent = isApk
+            ? ('Web ' + CUR_SHORT_VER + ' • APK v' + (apkVerName || apkVerCode))
+            : ('Web ' + CUR_SHORT_VER + ' (Tarayıcı)');
+        }
+        if (bar && txt) {
+          if (isApk && apkVerCode > 0 && apkVerCode < 70) {
+            txt.textContent = 'Telefonda eski APK (v' + apkVerName + ') kurulu! 4 Widget, Kilit Ekranı, Mikrofon, İkon Rozeti ve Klasör Açma için yeni v2.70 APK dosyasını indirip kur.';
+            bar.classList.add('show');
+          } else {
+            bar.classList.remove('show');
+          }
+        }
+      }
+      checkInstalledApkBridgeV70();
+
+      // 2) İZİN BUTONLARINI & MİKROFONU GERÇEK ANDROID İZİN AKIŞINA BAĞLA
+      if ($('btnSetupAskMedia')) {
+        const oldCamBtn = $('btnSetupAskMedia');
+        const freshCamBtn = oldCamBtn.cloneNode(true);
+        oldCamBtn.parentNode.replaceChild(freshCamBtn, oldCamBtn);
+        freshCamBtn.addEventListener('click', async () => {
+          if (window.AndroidBridge && typeof window.AndroidBridge.requestCameraPermission === 'function') {
+            try { window.AndroidBridge.requestCameraPermission(); return; } catch (_) {}
+          }
+          try {
+            const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            st.getTracks().forEach(t => t.stop());
+            mediaGranted = true;
+            localStorage.setItem('et_v2_media_ok', '1');
+            syncNativePermissionsLiveV68();
+            showToast('Kamera izni verildi ✓');
+          } catch (_) {
+            if (window.AndroidBridge && typeof window.AndroidBridge.openAppSettings === 'function') {
+              window.AndroidBridge.openAppSettings();
+            } else {
+              showToast('Tarayıcı ayarlarından Kamera iznini açmalısın.');
+            }
+          }
+        });
+      }
+
+      // Android İzin Kontrol Modalı: "Android Uygulama İzin Ayarlarını Aç" butonu + izin zaten kapalıysa ayar aç
+      const _origOpenAndroidPermModal = openAndroidPermModal;
+      openAndroidPermModal = function() {
+        _origOpenAndroidPermModal();
+        const listEl = $('androidPermList');
+        if (!listEl) return;
+        const extra = document.createElement('button');
+        extra.type = 'button';
+        extra.className = 'btn btn-sm btn-primary btn-block';
+        extra.style.marginTop = '8px';
+        extra.textContent = 'Android Uygulama İzin Ekranını Aç (Tüm İzinler)';
+        extra.addEventListener('click', () => {
+          if (window.AndroidBridge && typeof window.AndroidBridge.openAppSettings === 'function') {
+            window.AndroidBridge.openAppSettings();
+          } else if (window.AndroidBridge && typeof window.AndroidBridge.openNotificationSettings === 'function') {
+            window.AndroidBridge.openNotificationSettings();
+          } else {
+            showToast('Bu özellik v2.70 APK kurulu telefonda çalışır.');
+          }
+        });
+        listEl.appendChild(extra);
+      };
+
+      // Mikrofon butonları: APK v70'te native izin + ses tanıma, eski APK'da net uyarı
+      function startMicDictationV70(targetId) {
+        if (window.AndroidBridge) {
+          if (typeof window.AndroidBridge.startVoiceInput === 'function') {
+            try { window.AndroidBridge.startVoiceInput(targetId); return; } catch (_) {}
+          } else {
+            showToast('Sesle yazma için yeni v2.70 APK kurulmalı (şimdilik klavyedeki mikrofon tuşunu kullanabilirsin).');
+            const el = $(targetId); if (el) el.focus();
+            return;
+          }
+        }
+        startMicDictationFor(targetId);
+      }
+      rebindBtn('btnMicSearch', () => startMicDictationV70('searchInput'));
+      rebindBtn('btnMicNote', () => startMicDictationV70('noteBodyInput'));
+      rebindBtn('btnMicRksNote', () => startMicDictationV70('rksNoteInput'));
+
+      // 3) ZEBRA EKRANI (08683508112387) + EĞİK BARDAK (8 692095 344798) + ÜRÜN ADI EŞLEŞTİRME MOTORU (v70)
+      function isTrPhoneNumberV70(d) {
+        if (!d) return false;
+        if (/^(0850|0800|444)/.test(d)) return true;
+        if (d.length === 11 && /^0[2345]/.test(d)) return true;
+        if (d.length === 10 && /^5/.test(d)) return true;
+        return false;
+      }
+
+      function extractBarcodeCandidatesFromRawTextV70(rawText) {
+        const txt = String(rawText || '');
+        if (!txt.trim()) return [];
+        const out = [];
+        const add = (val) => {
+          const s = String(val || '').trim();
+          if (!s || out.includes(s)) return;
+          if (/^\d+$/.test(s) && (s.length < 6 || isTrPhoneNumberV70(s))) return;
+          out.push(s);
+          if (/^0\d{13}$/.test(s)) {
+            const e13 = s.slice(1);
+            if (!out.includes(e13) && !isTrPhoneNumberV70(e13)) out.push(e13);
+          }
+        };
+
+        // 1) SKU kalıpları
+        const skuRe = /\b(MRK\.?\d{4,6}|YS\d{3,6})\b/gi;
+        let sm;
+        while ((sm = skuRe.exec(txt)) !== null) add(sm[1].toUpperCase());
+
+        // 2) Satırlar ve bitişik satır çiftleri (eğik bardak '8' + '692095 344798' dahil!)
+        const rawLines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const normLines = rawLines.map(ln => {
+          const dc = (ln.match(/\d/g) || []).length;
+          if (dc < 4) return ln;
+          return ln.replace(/[OoDQ]/g, '0').replace(/[Il|!]/g, '1').replace(/[Ss]/g, '5').replace(/B/g, '8').replace(/[Zz]/g, '2');
+        });
+        for (let i = 0; i < normLines.length; i++) {
+          const ln = normLines[i];
+          const matches = ln.match(/\d{6,22}/g) || [];
+          matches.forEach(m => add(m));
+          const digitsOnly = ln.replace(/\D/g, '');
+          if (digitsOnly.length >= 7 && digitsOnly.length <= 22 && (ln.length - digitsOnly.length) <= ln.length * 0.52) {
+            add(digitsOnly);
+          }
+          if (i + 1 < normLines.length) {
+            const d2 = normLines[i + 1].replace(/\D/g, '');
+            const joined = digitsOnly + d2;
+            if (digitsOnly.length >= 1 && d2.length >= 4 && joined.length >= 8 && joined.length <= 16) {
+              if (isValidGtinChecksum(joined) || (joined.length === 14 && joined.startsWith('0') && isValidGtinChecksum(joined.slice(1)))) {
+                add(joined);
+              }
+            }
+          }
+        }
+
+        // Geçerli GTIN'leri en başa sırala
+        out.sort((a, b) => {
+          const score = (c) => {
+            if (/^\d{13,14}$/.test(c) && (isValidGtinChecksum(c) || (c.length === 14 && c.startsWith('0') && isValidGtinChecksum(c.slice(1))))) return 120;
+            if (/^\d{8}$/.test(c) && isValidGtinChecksum(c)) return 105;
+            if (/^(0?868|0?869)\d{10}$/.test(c)) return 95;
+            if (/^\d{13,14}$/.test(c)) return 85;
+            if (/^(MRK|YS)/i.test(c)) return 75;
+            return 40 + Math.min(20, c.length);
+          };
+          return score(b) - score(a);
+        });
+        return out;
+      }
+
+      function matchProductByOcrNameV70(rawOcrText) {
+        const txt = normTr(rawOcrText || '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (txt.length < 10 || !Array.isArray(catalog) || !catalog.length) return null;
+        const stop = new Set(['urun', 'sayisi', 'parca', 'ekle', 'zebra', 'adet', 'paket', 'turkce', 'anime', 'izle', 'tuketici', 'danisma', 'hatti', 'uretic', 'uretici', 'www', 'com', 'tr']);
+        const ocrTokens = new Set(txt.split(' ').filter(w => w.length >= 2 && !stop.has(w) && !/^\d{6,}$/.test(w)));
+        if (ocrTokens.size < 3) return null;
+
+        let best = null, bestScore = 0, secondScore = 0;
+        for (let i = 0; i < catalog.length; i++) {
+          const p = catalog[i];
+          if (!p || !p.name) continue;
+          const pTokens = normTr(p.name).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 2);
+          if (pTokens.length < 3) continue;
+          let hits = 0;
+          for (let j = 0; j < pTokens.length; j++) {
+            if (ocrTokens.has(pTokens[j])) hits++;
+          }
+          const ratio = hits / pTokens.length;
+          if (hits >= 4 && ratio >= 0.72) {
+            const sc = ratio * 100 + hits * 4;
+            if (sc > bestScore) { secondScore = bestScore; bestScore = sc; best = p; }
+            else if (sc > secondScore) { secondScore = sc; }
+          }
+        }
+        // Yalnızca açık ara net tek kazanan varsa döndür (sıfır yanlış eşleşme!)
+        if (best && (bestScore - secondScore >= 10 || bestScore >= 115)) {
+          return best;
+        }
+        return null;
+      }
+
+      // Native ML Kit tarayıcı sonucunu (barkod + adaylar + tam OCR metni) en akıllı biçimde çöz
+      window.__onNativeBarcodeScanned = function(code, candidatesJson, rawOcrText) {
+        const primary = String(code || '').trim();
+        let cands = [];
+        try {
+          const arr = candidatesJson ? JSON.parse(candidatesJson) : [];
+          if (Array.isArray(arr)) cands = arr.map(x => String(x || '').trim()).filter(Boolean);
+        } catch (_) {}
+        if (primary && !cands.includes(primary)) cands.unshift(primary);
+        if (rawOcrText) {
+          extractBarcodeCandidatesFromRawTextV70(rawOcrText).forEach(x => { if (!cands.includes(x)) cands.push(x); });
+        }
+        if (!cands.length && !rawOcrText) return;
+
+        playSound('barkod');
+        haptic('scan');
+        if ($('lastScanFixInput') && $('lastScanFixBar') && cands[0]) {
+          $('lastScanFixInput').value = cands[0];
+          $('lastScanFixBar').classList.add('show');
+        }
+
+        let multiFallback = null;
+        for (let i = 0; i < cands.length; i++) {
+          const res = resolveHandheldCodeV69(cands[i]);
+          if (!res) continue;
+          if (res.type === 'store') {
+            openFsBarcode(res.store.code, res.store.name, (res.store.format || 'CODE128') !== 'QR', res.store.format || 'CODE128');
+            return;
+          }
+          if (res.type === 'product') {
+            selectProduct(res.prod, res.code);
+            if (res.recovered) showToast('Kod kesin doğrulandı: ' + res.code);
+            return;
+          }
+          if (res.type === 'multi' && !multiFallback) multiFallback = res;
+        }
+
+        // Kısmi/sayı eşleşmediyse Zebra ekranındaki ürün adından (ör: "Ülker Go Ahead High Protein...") yakala!
+        if (rawOcrText) {
+          const byName = matchProductByOcrNameV70(rawOcrText);
+          if (byName) {
+            selectProduct(byName, (byName.barcodes && byName.barcodes[0]) || byName.sku);
+            showToast('Ürün adından eşleştirildi: ' + byName.name);
+            return;
+          }
+        }
+        if (multiFallback && typeof handleMultiBarcodeResults === 'function') {
+          handleMultiBarcodeResults(multiFallback.matches.map(m => m.code), 'Ekran Eşleşmeleri');
+          return;
+        }
+        if (cands[0]) openAddBarcodeModal(cands[0]);
+      };
+
+      // "Foto Çek (El Terminali)" için çoklu kontrast + ters koyu tema + 90° döndürme ML Kit/OCR akışı!
+      function makeInvertedAndRotCanvasesV70(baseCnv) {
+        const W = baseCnv.width, H = baseCnv.height;
+        const inv = document.createElement('canvas');
+        inv.width = W; inv.height = H;
+        const ictx = inv.getContext('2d', { willReadFrequently: true });
+        ictx.drawImage(baseCnv, 0, 0);
+        const id = ictx.getImageData(0, 0, W, H);
+        const d = id.data;
+        for (let i = 0; i < d.length; i += 4) {
+          let lum = 255 - (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+          lum = Math.max(0, Math.min(255, Math.round((lum - 128) * 1.65 + 128)));
+          d[i] = d[i + 1] = d[i + 2] = lum; d[i + 3] = 255;
+        }
+        ictx.putImageData(id, 0, 0);
+
+        const rot90 = document.createElement('canvas');
+        rot90.width = H; rot90.height = W;
+        const rctx = rot90.getContext('2d');
+        rctx.translate(H / 2, W / 2);
+        rctx.rotate(Math.PI / 2);
+        rctx.drawImage(baseCnv, -W / 2, -H / 2);
+        return { inv, rot90 };
+      }
+
+      const _origRunOcrOnImageSource = runOcrOnImageSource;
+      runOcrOnImageSource = async function(imgSource) {
+        if (ocrManualRunning) return showToast('Analiz zaten sürüyor, lütfen bekle...');
+        ocrManualRunning = true;
+        showBusyOverlay('Akıllı barkod + ekran OCR taranıyor...');
+        try {
+          const baseCnv = await sourceToBitmapCanvas(imgSource, 1500);
+          // 1) Hızlı yerel BarcodeDetector
+          if ('BarcodeDetector' in window) {
+            try {
+              const det = new BarcodeDetector({ formats: ['qr_code', 'ean_13', 'ean_8', 'code_128', 'code_39', 'itf', 'upc_a', 'upc_e', 'data_matrix'] });
+              const found = await det.detect(baseCnv);
+              if (found && found.length) {
+                const vals = found.map(c => String(c.rawValue || '').trim()).filter(Boolean);
+                if (vals.length) {
+                  ocrManualRunning = false; hideBusyOverlay();
+                  window.__onNativeBarcodeScanned(vals[0], JSON.stringify(vals), '');
+                  return;
+                }
+              }
+            } catch (_) {}
+          }
+          // 2) ML Kit (APK) veya Tesseract (Web) ile 3 geçiş: Normal -> Ters (Koyu Zebra Ekran) -> 90° Döndürülmüş (Yan Bardak)
+          const extra = makeInvertedAndRotCanvasesV70(baseCnv);
+          const passes = [baseCnv, extra.inv, extra.rot90];
+          let allText = '';
+          let allCands = [];
+          for (let pi = 0; pi < passes.length; pi++) {
+            const res = await runSafeOcrRecognize(passes[pi], 'eng', { tessedit_pageseg_mode: '6' }).catch(() => null);
+            const t = (res && res.data && res.data.text) ? String(res.data.text) : '';
+            if (t) {
+              allText += '\n' + t;
+              const cands = extractBarcodeCandidatesFromRawTextV70(t);
+              cands.forEach(c => { if (!allCands.includes(c)) allCands.push(c); });
+              // İlk geçişte kesin geçerli ürün bulunduysa diğer geçişleri beklemeden ANINDA aç!
+              for (let ci = 0; ci < cands.length; ci++) {
+                const hit = resolveHandheldCodeV69(cands[ci]);
+                if (hit && (hit.type === 'product' || hit.type === 'store')) {
+                  ocrManualRunning = false; hideBusyOverlay();
+                  window.__onNativeBarcodeScanned(cands[ci], JSON.stringify(allCands), allText);
+                  return;
+                }
+              }
+            }
+          }
+          if (allCands.length || allText.trim()) {
+            const byName = matchProductByOcrNameV70(allText);
+            if (byName) {
+              ocrManualRunning = false; hideBusyOverlay();
+              playSound('barkod'); haptic('scan');
+              selectProduct(byName, (byName.barcodes && byName.barcodes[0]) || byName.sku);
+              showToast('Ekran ürün adından eşleşti: ' + byName.name);
+              return;
+            }
+            if (allCands.length) {
+              ocrManualRunning = false; hideBusyOverlay();
+              window.__onNativeBarcodeScanned(allCands[0], JSON.stringify(allCands), allText);
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('v70 photo OCR err:', err);
+        } finally {
+          ocrManualRunning = false;
+          hideBusyOverlay();
+        }
+        // Son yedek: eski çoklu motor
+        return await _origRunOcrOnImageSource(imgSource);
+      };
+
+      // 4) DOSYA DÖNÜŞTÜRÜCÜ — v70 OTOMATİK EĞİM DÜZELTMELİ + YEREL KONTRASTLI EXCEL ÇİZGİ + SAYI KURTARMA MOTORU
+      function deskewTableCanvasV70(srcCnv) {
+        const sw = 320;
+        const sc = sw / srcCnv.width;
+        const sh = Math.max(120, Math.round(srcCnv.height * sc));
+        const tmp = document.createElement('canvas');
+        tmp.width = sw; tmp.height = sh;
+        const tctx = tmp.getContext('2d', { willReadFrequently: true });
+        tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 0, sw, sh);
+        tctx.drawImage(srcCnv, 0, 0, sw, sh);
+        const d = tctx.getImageData(0, 0, sw, sh).data;
+        const lum = new Float32Array(sw * sh);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          lum[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        }
+        // Yatay kenar noktalarını topla
+        const pts = [];
+        for (let y = 3; y < sh - 3; y += 2) {
+          for (let x = 3; x < sw - 3; x += 2) {
+            const dy = Math.abs(lum[(y + 1) * sw + x] - lum[(y - 1) * sw + x]);
+            if (dy > 16) pts.push({ x: x - sw / 2, y: y - sh / 2 });
+          }
+        }
+        if (pts.length < 60) return srcCnv;
+        const scoreAngle = (deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const sn = Math.sin(rad), cs = Math.cos(rad);
+          const bins = new Int32Array(sh + 80);
+          const off = Math.floor(sh / 2) + 40;
+          for (let i = 0; i < pts.length; i++) {
+            const ry = Math.round(pts[i].x * sn + pts[i].y * cs) + off;
+            if (ry >= 0 && ry < bins.length) bins[ry]++;
+          }
+          let varSum = 0;
+          for (let i = 0; i < bins.length; i++) varSum += bins[i] * bins[i];
+          return varSum;
+        };
+        let bestDeg = 0, bestSc = scoreAngle(0);
+        for (let a = -6; a <= 6; a += 0.75) {
+          const s = scoreAngle(a);
+          if (s > bestSc) { bestSc = s; bestDeg = a; }
+        }
+        for (let a = bestDeg - 0.6; a <= bestDeg + 0.6; a += 0.2) {
+          const s = scoreAngle(a);
+          if (s > bestSc) { bestSc = s; bestDeg = a; }
+        }
+        if (Math.abs(bestDeg) < 0.35) return srcCnv;
+        const out = document.createElement('canvas');
+        out.width = srcCnv.width; out.height = srcCnv.height;
+        const octx = out.getContext('2d');
+        octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, out.width, out.height);
+        octx.translate(out.width / 2, out.height / 2);
+        octx.rotate((bestDeg * Math.PI) / 180);
+        octx.drawImage(srcCnv, -srcCnv.width / 2, -srcCnv.height / 2);
+        return out;
+      }
+
+      function detectAdaptiveExcelLinesV70(cnv) {
+        const W = cnv.width, H = cnv.height;
+        const d = cnv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+        const lum = new Uint8Array(W * H);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          lum[p] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0;
+        }
+        // Yerel kontrast tabanlı yatay/dikey çizgi algılama (hafif gri Excel çizgileri + koyu kenarlıklar dahil!)
+        const hScore = new Float32Array(H);
+        const vScore = new Float32Array(W);
+        const stepX = Math.max(1, Math.floor(W / 600));
+        const stepY = Math.max(1, Math.floor(H / 600));
+        const nX = Math.ceil(W / stepX);
+        const nY = Math.ceil(H / stepY);
+
+        for (let y = 3; y < H - 3; y++) {
+          let hits = 0;
+          for (let x = 0; x < W; x += stepX) {
+            const cur = lum[y * W + x];
+            const above = lum[(y - 3) * W + x];
+            const below = lum[(y + 3) * W + x];
+            const avgBg = (above + below) * 0.5;
+            if ((avgBg - cur) >= 10 || cur < 185) hits++;
+          }
+          hScore[y] = hits / nX;
+        }
+        for (let x = 3; x < W - 3; x++) {
+          let hits = 0;
+          for (let y = 0; y < H; y += stepY) {
+            const cur = lum[y * W + x];
+            const left = lum[y * W + (x - 3)];
+            const right = lum[y * W + (x + 3)];
+            const avgBg = (left + right) * 0.5;
+            if ((avgBg - cur) >= 10 || cur < 185) hits++;
+          }
+          vScore[x] = hits / nY;
+        }
+
+        const extractPeaks = (arr, thr, minGap) => {
+          const peaks = [];
+          for (let i = 4; i < arr.length - 4; i++) {
+            if (arr[i] < thr) continue;
+            // Yerel maksimum
+            let isPeak = true;
+            for (let k = -3; k <= 3; k++) {
+              if (arr[i + k] > arr[i]) { isPeak = false; break; }
+            }
+            if (!isPeak) continue;
+            if (!peaks.length || (i - peaks[peaks.length - 1]) >= minGap) {
+              peaks.push(i);
+            } else if (arr[i] > arr[peaks[peaks.length - 1]]) {
+              peaks[peaks.length - 1] = i;
+            }
+          }
+          return peaks;
+        };
+
+        const hLines = extractPeaks(hScore, 0.34, Math.max(16, Math.round(H * 0.017)));
+        const vLines = extractPeaks(vScore, 0.28, Math.max(24, Math.round(W * 0.022)));
+        return { hLines, vLines, lum, W, H };
+      }
+
+      function cellHasAdaptiveInkV70(lum, W, H, x0, y0, x1, y1) {
+        const px = Math.max(4, Math.round((x1 - x0) * 0.11));
+        const py = Math.max(4, Math.round((y1 - y0) * 0.15));
+        const sx0 = Math.max(0, x0 + px), sx1 = Math.min(W - 1, x1 - px);
+        const sy0 = Math.max(0, y0 + py), sy1 = Math.min(H - 1, y1 - py);
+        if (sx1 <= sx0 + 3 || sy1 <= sy0 + 3) return false;
+        let bgSum = 0, cnt = 0;
+        for (let y = sy0; y <= sy1; y += 2) {
+          for (let x = sx0; x <= sx1; x += 2) { bgSum += lum[y * W + x]; cnt++; }
+        }
+        if (!cnt) return false;
+        const avgBg = bgSum / cnt;
+        const inkThr = Math.min(avgBg - 32, 168);
+        let dark = 0;
+        for (let y = sy0; y <= sy1; y += 2) {
+          for (let x = sx0; x <= sx1; x += 2) {
+            if (lum[y * W + x] < inkThr) { dark++; if (dark >= 5) return true; }
+          }
+        }
+        return false;
+      }
+
+      async function extractExcelGridV70(firstOcrRes, rawCnv) {
+        // 1) Eğik fotoğrafı otomatik düzelt!
+        const deskewed = rawCnv ? deskewTableCanvasV70(rawCnv) : null;
+        let ocrRes = firstOcrRes;
+        if (deskewed && deskewed !== rawCnv) {
+          try {
+            const reRes = await runSafeOcrRecognize(deskewed, 'tur', { tessedit_pageseg_mode: '6' });
+            if (reRes && reRes.data) ocrRes = reRes;
+          } catch (_) {}
+        }
+        const activeCnv = deskewed || rawCnv;
+        const words = (typeof extractWordsFromOcrRes === 'function' ? extractWordsFromOcrRes(ocrRes) : []) || [];
+        const W = activeCnv ? activeCnv.width : 1000;
+        const H = activeCnv ? activeCnv.height : 1000;
+
+        const items = words.map(w => {
+          const b = w.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
+          return {
+            text: String(w.text || '').trim(),
+            x0: Number(b.x0 || 0), x1: Number(b.x1 || 0),
+            y0: Number(b.y0 || 0), y1: Number(b.y1 || 0),
+            cx: (Number(b.x0 || 0) + Number(b.x1 || 0)) / 2,
+            cy: (Number(b.y0 || 0) + Number(b.y1 || 0)) / 2,
+            h: Math.max(8, Number(b.y1 || 0) - Number(b.y0 || 0))
+          };
+        }).filter(it => it.text);
+
+        // 2) ADAPTİF EXCEL ÇİZGİ IZGARASI VARSA DOĞRUDAN ÇİZGİLERE GÖRE HÜCRELE!
+        if (activeCnv) {
+          const grid = detectAdaptiveExcelLinesV70(activeCnv);
+          if (grid.hLines.length >= 3 && grid.vLines.length >= 2) {
+            const rB = grid.hLines.slice();
+            if (rB[0] > 30) rB.unshift(0);
+            if (H - rB[rB.length - 1] > 30) rB.push(H);
+            const cB = grid.vLines.slice();
+            if (cB[0] > 26) cB.unshift(0);
+            if (W - cB[cB.length - 1] > 26) cB.push(W);
+
+            const nR = rB.length - 1, nC = cB.length - 1;
+            const cells = Array.from({ length: nR }, () => Array.from({ length: nC }, () => []));
+            for (const it of items) {
+              let ri = -1, ci = -1;
+              for (let r = 0; r < nR; r++) { if (it.cy >= rB[r] && it.cy < rB[r + 1]) { ri = r; break; } }
+              for (let c = 0; c < nC; c++) { if (it.cx >= cB[c] && it.cx < cB[c + 1]) { ci = c; break; } }
+              if (ri >= 0 && ci >= 0) cells[ri][ci].push(it);
+            }
+
+            const outRows = [];
+            let rescueBudget = 36;
+            for (let r = 0; r < nR; r++) {
+              const rowVals = [];
+              let nonEmpty = false;
+              for (let c = 0; c < nC; c++) {
+                const list = cells[r][c];
+                list.sort((a, b) => (Math.abs(a.cy - b.cy) > a.h * 0.55 ? a.cy - b.cy : a.x0 - b.x0));
+                let val = list.map(x => x.text).join(' ').trim();
+                // Boş kalan ama içinde mürekkep (tek haneli/küçük sayı vb.) olan hücreyi 3x büyütüp kurtar!
+                if (!val && rescueBudget > 0 && cellHasAdaptiveInkV70(grid.lum, W, H, cB[c], rB[r], cB[c + 1], rB[r + 1])) {
+                  rescueBudget--;
+                  try {
+                    const cw = Math.max(8, cB[c + 1] - cB[c] - 8);
+                    const ch = Math.max(8, rB[r + 1] - rB[r] - 8);
+                    const sub = document.createElement('canvas');
+                    const sc = 3;
+                    sub.width = Math.round(cw * sc) + 56;
+                    sub.height = Math.round(ch * sc) + 56;
+                    const sctx = sub.getContext('2d');
+                    sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, sub.width, sub.height);
+                    sctx.drawImage(activeCnv, cB[c] + 4, rB[r] + 4, cw, ch, 28, 28, Math.round(cw * sc), Math.round(ch * sc));
+                    const mRes = await runSafeOcrRecognize(sub, 'eng', { tessedit_pageseg_mode: '7' });
+                    val = cleanReadableTextTr((mRes && mRes.data && mRes.data.text) || '').trim();
+                  } catch (_) {}
+                }
+                if (val) nonEmpty = true;
+                rowVals.push(val);
+              }
+              if (nonEmpty) outRows.push(rowVals);
+            }
+            if (outRows.length >= 2) {
+              // Tamamen boş kalan kenar sütunlarını temizle
+              const keepCols = [];
+              for (let c = 0; c < nC; c++) {
+                if (outRows.some(rw => String(rw[c] || '').trim() !== '')) keepCols.push(c);
+              }
+              if (keepCols.length > 0) {
+                return outRows.map(rw => keepCols.map(ci => rw[ci] || ''));
+              }
+              return outRows;
+            }
+          }
+        }
+
+        // 3) ÇİZGİSİZ TABLO YEDEĞİ: v69 X-aralık çakışması motoru
+        return await extractTableGridFromOcrV69(ocrRes, activeCnv);
+      }
 
     })();
   </script>

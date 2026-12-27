@@ -1,5 +1,6 @@
 package com.elterminali.v2
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -9,8 +10,8 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 
 object BadgeHelper {
-    const val CHANNEL_BADGE = "et_v2_rks_badge_silent"
-    const val CHANNEL_LOCKBAR = "et_v2_lockscreen_ctrl"
+    const val CHANNEL_BADGE = "et_v2_rks_badge_v70"
+    const val CHANNEL_LOCKBAR = "et_v2_lockscreen_ctrl_v70"
     const val CHANNEL_ALARM = "et_v2_rks_alarm_loud"
     private const val NOTIF_ID_BADGE = 7101
     private const val NOTIF_ID_ALARM = 7102
@@ -20,28 +21,30 @@ object BadgeHelper {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+        // IMPORTANCE_DEFAULT + sessiz: Xiaomi/MIUI, Samsung ve Android 12-15 ikon rozeti + kilit ekranında gizlenmez!
         val badgeCh = NotificationChannel(
             CHANNEL_BADGE,
             "Bugünkü RKS İkon Rozeti",
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             description = "Uygulama ikonu üzerinde bugünkü RKS sayısını gösterir"
             setShowBadge(true)
             setSound(null, null)
             enableVibration(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         nm.createNotificationChannel(badgeCh)
 
         val lockCh = NotificationChannel(
             CHANNEL_LOCKBAR,
             "Kilit Ekranı Hızlı Kontrol (Okut & RKS)",
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             description = "Kilit ekranında MP3 kontrolü gibi hızlı Okut ve RKS çubuğu"
             setShowBadge(false)
             setSound(null, null)
             enableVibration(false)
-            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         nm.createNotificationChannel(lockCh)
 
@@ -53,16 +56,25 @@ object BadgeHelper {
             description = "Kilit ekranında ve uygulama kapalıyken çalan RKS hatırlatıcıları"
             setShowBadge(true)
             enableVibration(true)
-            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         nm.createNotificationChannel(alarmCh)
+    }
+
+    private fun applyXiaomiMiuiBadge(notif: Notification, count: Int) {
+        try {
+            val field = notif.javaClass.getDeclaredField("extraNotification")
+            val extra = field.get(notif) ?: return
+            val method = extra.javaClass.getDeclaredMethod("setMessageCount", Int::class.javaPrimitiveType)
+            method.invoke(extra, count)
+        } catch (_: Exception) {}
     }
 
     fun updateIconRksBadge(ctx: Context, urgentCount: Int, topLine: String = "") {
         ensureChannels(ctx)
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        // 1) Kilit ekranı MP3 tarzı kontrol çubuğunu güncelle
+        // 1) Kilit ekranı MP3 tarzı kontrol çubuğunu her zaman tazele
         updateLockScreenControlBar(ctx, urgentCount, topLine)
 
         // 2) İkon rozeti kapalıysa veya acil ürün yoksa rozeti temizle
@@ -88,10 +100,12 @@ object BadgeHelper {
             .setNumber(urgentCount)
             .setBadgeIconType(NotificationCompat.BADGE_ICON_SMALL)
             .setSilent(true)
-            .setOngoing(false)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(pi)
             .build()
+        applyXiaomiMiuiBadge(notif, urgentCount)
         try {
             nm.notify(NOTIF_ID_BADGE, notif)
         } catch (_: SecurityException) {}
@@ -142,8 +156,8 @@ object BadgeHelper {
             .setSilent(true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(rksPi)
             .addAction(android.R.drawable.ic_menu_camera, "Okut", scanPi)
@@ -166,6 +180,7 @@ object BadgeHelper {
             ctx, 202, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val effBadge = if (badgeNum > 0) badgeNum else 1
         val notif = NotificationCompat.Builder(ctx, CHANNEL_ALARM)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
@@ -175,10 +190,11 @@ object BadgeHelper {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
-            .setNumber(if (badgeNum > 0) badgeNum else 1)
+            .setNumber(effBadge)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pi)
             .build()
+        applyXiaomiMiuiBadge(notif, effBadge)
         try {
             nm.notify(NOTIF_ID_ALARM, notif)
         } catch (_: SecurityException) {}

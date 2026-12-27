@@ -98,6 +98,13 @@ class NativeScannerActivity : AppCompatActivity() {
         }
     }
 
+    private fun isPhoneLike(digits: String): Boolean {
+        if (digits.startsWith("0850") || digits.startsWith("0800") || digits.startsWith("444")) return true
+        if (digits.length == 11 && (digits.startsWith("05") || digits.startsWith("02") || digits.startsWith("03") || digits.startsWith("04"))) return true
+        if (digits.length == 10 && digits.startsWith("5")) return true
+        return false
+    }
+
     private fun isValidEanChecksum(code: String): Boolean {
         if (code.length != 8 && code.length != 13 && code.length != 14) return false
         if (!code.all { it.isDigit() }) return false
@@ -114,7 +121,6 @@ class NativeScannerActivity : AppCompatActivity() {
 
     private fun normalizeNumericLine(line: String): String {
         val trimmed = line.trim()
-        // Yalnızca sayısal ağırlıklı satırlarda harf->rakam düzeltmesi uygula
         val digitCount = trimmed.count { it.isDigit() }
         if (digitCount < 4) return trimmed
         val sb = StringBuilder(trimmed.length)
@@ -133,6 +139,30 @@ class NativeScannerActivity : AppCompatActivity() {
         return sb.toString()
     }
 
+    private fun addDigitCandidates(rawDigits: String, found: LinkedHashSet<String>) {
+        val d = rawDigits.trim()
+        if (d.length < 6 || isPhoneLike(d)) return
+        found.add(d)
+        // Zebra ekranındaki 08683508112387 gibi 14 haneli 0-önekli barkoddan 13 haneli EAN-13 çıkar
+        if (d.length == 14 && d.startsWith("0")) {
+            val e13 = d.substring(1)
+            if (!isPhoneLike(e13)) found.add(e13)
+        }
+        // Uzun birleşik dizilerde içindeki geçerli 13/14 haneli EAN'ı yakala
+        if (d.length > 13) {
+            for (win in intArrayOf(14, 13)) {
+                if (d.length < win) continue
+                for (s in 0..(d.length - win)) {
+                    val sub = d.substring(s, s + win)
+                    if (!isPhoneLike(sub) && isValidEanChecksum(sub)) {
+                        found.add(sub)
+                        if (win == 14 && sub.startsWith("0")) found.add(sub.substring(1))
+                    }
+                }
+            }
+        }
+    }
+
     private fun extractScreenCandidates(rawText: String): List<String> {
         if (rawText.isBlank()) return emptyList()
         val found = LinkedHashSet<String>()
@@ -142,39 +172,53 @@ class NativeScannerActivity : AppCompatActivity() {
             found.add(it.value.uppercase())
         }
 
-        // 2) Satır bazlı el terminali ekran barkod / sayı çıkarımı
-        for (rawLine in rawText.lines()) {
-            val line = normalizeNumericLine(rawLine)
+        // 2) Satır bazlı + bitişik satır çifti (eğik bardak '8' + '692095 344798' bölünmesi için!)
+        val rawLines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val normLines = rawLines.map { normalizeNumericLine(it) }
+
+        for (i in normLines.indices) {
+            val line = normLines[i]
+            val orig = rawLines[i]
             // Doğrudan 6-22 haneli sayı blokları
             Regex("\\d{6,22}").findAll(line).forEach { m ->
                 val v = m.value
-                // Saat/tarih benzeri 6-8 hane elemek için noktalı tarih satırı kontrolü
-                if (!(v.length <= 8 && rawLine.contains(".") && rawLine.contains(":"))) {
-                    found.add(v)
+                if (!(v.length <= 8 && orig.contains(".") && orig.contains(":"))) {
+                    addDigitCandidates(v, found)
                 }
             }
-            // Boşluk veya tire ile bölünmüş barkod satırı (ör: 869 0504 420712 veya 8 690504 420712)
+            // Boşluk/tire ile ayrılmış barkod (ör: "8 692095 344798")
             val onlyDigits = line.replace(Regex("[^0-9]"), "")
             val nonDigitRatio = if (line.isNotEmpty()) (line.length - onlyDigits.length).toFloat() / line.length else 1f
-            if (onlyDigits.length in 7..20 && nonDigitRatio < 0.45f) {
-                found.add(onlyDigits)
+            if (onlyDigits.length in 7..22 && nonDigitRatio < 0.50f) {
+                addDigitCandidates(onlyDigits, found)
+            }
+            // Bitişik 2 satırı birleştir (ör: ML Kit '8'i üst satırda, '692095 344798'i alt satırda okursa)
+            if (i + 1 < normLines.size) {
+                val d1 = onlyDigits
+                val d2 = normLines[i + 1].replace(Regex("[^0-9]"), "")
+                if (d1.isNotEmpty() && d2.isNotEmpty() && (d1.length + d2.length) in 8..16) {
+                    val joined = d1 + d2
+                    if (isValidEanChecksum(joined) || (joined.length == 14 && joined.startsWith("0") && isValidEanChecksum(joined.substring(1)))) {
+                        addDigitCandidates(joined, found)
+                    }
+                }
             }
         }
 
-        // 3) En kaliteli adayları öne sırala: Geçerli GTIN -> 13/14/8 hane -> SKU -> uzun sayı -> 6+ hane
         return found.sortedByDescending { c ->
             when {
-                isValidEanChecksum(c) -> 100
+                isValidEanChecksum(c) && (c.length == 13 || c.length == 14) -> 120
+                isValidEanChecksum(c) && c.length == 8 -> 105
+                c.all { it.isDigit() } && (c.length == 13 || c.length == 14) && (c.startsWith("86") || c.startsWith("086")) -> 95
                 c.all { it.isDigit() } && (c.length == 13 || c.length == 14) -> 85
                 c.startsWith("MRK") || c.startsWith("YS") -> 75
-                c.all { it.isDigit() } && c.length == 8 -> 70
-                c.all { it.isDigit() } && c.length >= 10 -> 60
+                c.all { it.isDigit() } && c.length >= 8 -> 65
                 else -> 40 + c.length.coerceAtMost(15)
             }
-        }.take(10)
+        }.take(12)
     }
 
-    private fun deliverResult(primaryCode: String, allCandidates: List<String>) {
+    private fun deliverResult(primaryCode: String, allCandidates: List<String>, rawOcrText: String) {
         if (delivered.compareAndSet(false, true)) {
             runOnUiThread {
                 val arr = JSONArray()
@@ -182,6 +226,7 @@ class NativeScannerActivity : AppCompatActivity() {
                 val resIntent = Intent().apply {
                     putExtra("scanned_code", primaryCode)
                     putExtra("scanned_candidates_json", arr.toString())
+                    putExtra("scanned_ocr_text", rawOcrText.take(600))
                 }
                 setResult(RESULT_OK, resIntent)
                 finish()
@@ -220,31 +265,32 @@ class NativeScannerActivity : AppCompatActivity() {
                     .addOnSuccessListener { barcodes ->
                         val allBc = barcodes.mapNotNull { it.rawValue?.trim()?.takeIf { s -> s.isNotEmpty() } }.distinct()
                         if (allBc.isNotEmpty()) {
-                            deliverResult(allBc.first(), allBc)
+                            deliverResult(allBc.first(), allBc, "")
                             imageProxy.close()
                             return@addOnSuccessListener
                         }
-                        // Barkod çizgisi okunamadıysa otomatik olarak El Terminali ekranındaki sayı/SKU'ları oku
                         val now = System.currentTimeMillis()
-                        if (now - lastOcrMs >= 240L && ocrBusy.compareAndSet(false, true)) {
+                        if (now - lastOcrMs >= 220L && ocrBusy.compareAndSet(false, true)) {
                             lastOcrMs = now
                             textRecognizer.process(img)
                                 .addOnSuccessListener { vt ->
-                                    val cands = extractScreenCandidates(vt.text)
+                                    val fullTxt = vt.text ?: ""
+                                    val cands = extractScreenCandidates(fullTxt)
                                     if (cands.isNotEmpty()) {
                                         val primary = cands.first()
-                                        if (isValidEanChecksum(primary)) {
-                                            deliverResult(primary, cands)
+                                        // Geçerli EAN-13 / GTIN-14 / EAN-8 checksum ise 1 karede ANINDA KİLİTLE!
+                                        if (isValidEanChecksum(primary) || (primary.length == 14 && primary.startsWith("0") && isValidEanChecksum(primary.substring(1)))) {
+                                            deliverResult(primary, cands, fullTxt)
                                         } else if (primary == lastOcrPrimary || cands.contains(lastOcrPrimary)) {
                                             ocrStableHits++
                                             if (ocrStableHits >= 2) {
-                                                deliverResult(primary, cands)
+                                                deliverResult(primary, cands, fullTxt)
                                             }
                                         } else {
                                             lastOcrPrimary = primary
                                             ocrStableHits = 1
                                             runOnUiThread {
-                                                tvHint.text = "Ekran okundu: $primary (doğrulanıyor...)"
+                                                tvHint.text = "Okundu: $primary (doğrulanıyor...)"
                                             }
                                         }
                                     }

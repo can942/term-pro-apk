@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.27.69",
-  "shortVer": "v69",
-  "notes": "v69: Sorunsuz Paneli Kapat + en üste dönüş + doğru ekran hizalama, genişletilmiş Zoom + Çok Katlı Dükkan Krokisi, RKS'de Yarın Kaldırılacak filtresi, ana renkli panel temaları, tek dokunuşlu Notlarım tikleme, üst barda İndirilenler hızlı aç kısayolu, ızgara/sayı tabanlı gelişmiş Excel çevirici, mikrofon izni ve tek otomatik hibrit El Terminali kamerası."
+  "build": "2026.12.27.70",
+  "shortVer": "v70",
+  "notes": "v70: Adaptive Android/PWA ikon düzeltmesi, 4 Widget, varsayılan açık MP3 tarzı kilit ekranı kontrolü + Xiaomi/Android ikon RKS sayısı, izin reddedilince doğrudan Android izin ayarlarına yönlendirme, 4 katmanlı İndirilenler/ElTerminali klasör açıcı, Zebra/eğik bardak (0868.../8 692095...) + ürün adı OCR okuyucu ve otomatik düzeltmeli çizgi tabanlı Excel dönüştürücü."
 }

@@ -39,7 +39,7 @@ object RksDataStore {
     private const val KEY_BADGE_ENABLED = "badge_icon_enabled"
     private const val KEY_SERVER_OFFSET_MS = "server_offset_ms"
     private const val KEY_LAST_FIRED_SLOT = "last_fired_alarm_slot"
-    private const val KEY_PERMS_PROMPTED = "startup_perms_prompted_v68"
+    private const val KEY_PERMS_PROMPTED = "startup_perms_prompted_v70"
     private const val KEY_WIPED = "session_wiped"
     private const val KEY_INTEGRITY_PREFIX = "integrity_"
 
@@ -93,7 +93,7 @@ object RksDataStore {
             .apply()
     }
 
-    fun isLockBarEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_LOCK_BAR_ON, false)
+    fun isLockBarEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_LOCK_BAR_ON, true)
     fun getLockBarMode(ctx: Context): String = prefs(ctx).getString(KEY_LOCK_BAR_MODE, "urgent") ?: "urgent"
 
     fun setBadgeEnabled(ctx: Context, enabled: Boolean) {
