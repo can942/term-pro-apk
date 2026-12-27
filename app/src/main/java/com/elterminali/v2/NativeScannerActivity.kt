@@ -29,6 +29,7 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import org.json.JSONArray
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -43,11 +44,10 @@ class NativeScannerActivity : AppCompatActivity() {
     private var torchOn = false
     private val delivered = AtomicBoolean(false)
     private val ocrBusy = AtomicBoolean(false)
-    private val forceOcrNow = AtomicBoolean(false)
 
     @Volatile private var lastOcrMs: Long = 0L
-    @Volatile private var lastOcrCandidate: String = ""
-    @Volatile private var ocrHits: Int = 0
+    @Volatile private var lastOcrPrimary: String = ""
+    @Volatile private var ocrStableHits: Int = 0
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,10 +62,6 @@ class NativeScannerActivity : AppCompatActivity() {
             torchOn = !torchOn
             camera?.cameraControl?.enableTorch(torchOn)
         }
-        findViewById<Button>(R.id.btnScanOcrNow).setOnClickListener {
-            forceOcrNow.set(true)
-            tvHint.text = "El terminali ekranı okunuyor..."
-        }
         findViewById<SeekBar>(R.id.seekScanZoom).setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                 camera?.cameraControl?.setLinearZoom((progress / 100f).coerceIn(0f, 1f))
@@ -74,7 +70,6 @@ class NativeScannerActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
-        // Ekrana dokunarak anlık odaklama (parlak el terminali ekranı için kritik!)
         previewView.setOnTouchListener { _, ev ->
             if (ev.action == MotionEvent.ACTION_UP) {
                 val pt = previewView.meteringPointFactory.createPoint(ev.x, ev.y)
@@ -103,39 +98,92 @@ class NativeScannerActivity : AppCompatActivity() {
         }
     }
 
-    private fun extractScreenCodeCandidate(rawText: String): String? {
-        if (rawText.isBlank()) return null
-        val cleaned = rawText
-            .replace('O', '0').replace('o', '0')
-            .replace('I', '1').replace('l', '1')
-            .replace('|', '1')
+    private fun isValidEanChecksum(code: String): Boolean {
+        if (code.length != 8 && code.length != 13 && code.length != 14) return false
+        if (!code.all { it.isDigit() }) return false
+        val check = code.last() - '0'
+        var sum = 0
+        val body = code.dropLast(1)
+        for (i in body.indices) {
+            val d = body[body.length - 1 - i] - '0'
+            sum += if (i % 2 == 0) d * 3 else d
+        }
+        val expected = (10 - (sum % 10)) % 10
+        return expected == check
+    }
 
-        // 1) 8-18 haneli barkod (EAN-8, EAN-13, GTIN-14, dahili barkod)
-        val digitMatches = Regex("\\b\\d{8,18}\\b").findAll(cleaned).map { it.value }.toList()
-        val eanPreferred = digitMatches.firstOrNull { it.length == 13 || it.length == 14 || it.length == 8 }
-        if (eanPreferred != null) return eanPreferred
-        if (digitMatches.isNotEmpty()) return digitMatches.first()
+    private fun normalizeNumericLine(line: String): String {
+        val trimmed = line.trim()
+        // Yalnızca sayısal ağırlıklı satırlarda harf->rakam düzeltmesi uygula
+        val digitCount = trimmed.count { it.isDigit() }
+        if (digitCount < 4) return trimmed
+        val sb = StringBuilder(trimmed.length)
+        for (ch in trimmed) {
+            sb.append(
+                when (ch) {
+                    'O', 'o', 'D', 'Q' -> '0'
+                    'I', 'l', '|', '!' -> '1'
+                    'S', 's' -> '5'
+                    'B' -> '8'
+                    'Z', 'z' -> '2'
+                    else -> ch
+                }
+            )
+        }
+        return sb.toString()
+    }
 
-        // 2) Boşluklu veya tireli uzun barkod dizisi (el terminali ekranında bölünmüş 869 0504 ... gibi)
-        val lines = rawText.lines()
-        for (ln in lines) {
-            val digitsOnly = ln.replace(Regex("[^0-9]"), "")
-            if (digitsOnly.length in 12..14 && ln.length <= 24) {
-                return digitsOnly
+    private fun extractScreenCandidates(rawText: String): List<String> {
+        if (rawText.isBlank()) return emptyList()
+        val found = LinkedHashSet<String>()
+
+        // 1) SKU kodları (MRK.04785, YS3525 vb.)
+        Regex("\\b(MRK\\.?\\d{4,6}|YS\\d{3,6})\\b", RegexOption.IGNORE_CASE).findAll(rawText).forEach {
+            found.add(it.value.uppercase())
+        }
+
+        // 2) Satır bazlı el terminali ekran barkod / sayı çıkarımı
+        for (rawLine in rawText.lines()) {
+            val line = normalizeNumericLine(rawLine)
+            // Doğrudan 6-22 haneli sayı blokları
+            Regex("\\d{6,22}").findAll(line).forEach { m ->
+                val v = m.value
+                // Saat/tarih benzeri 6-8 hane elemek için noktalı tarih satırı kontrolü
+                if (!(v.length <= 8 && rawLine.contains(".") && rawLine.contains(":"))) {
+                    found.add(v)
+                }
+            }
+            // Boşluk veya tire ile bölünmüş barkod satırı (ör: 869 0504 420712 veya 8 690504 420712)
+            val onlyDigits = line.replace(Regex("[^0-9]"), "")
+            val nonDigitRatio = if (line.isNotEmpty()) (line.length - onlyDigits.length).toFloat() / line.length else 1f
+            if (onlyDigits.length in 7..20 && nonDigitRatio < 0.45f) {
+                found.add(onlyDigits)
             }
         }
 
-        // 3) SKU formatları (MRK.04785, YS3525 vb.)
-        val skuMatch = Regex("\\b(MRK\\.?\\d{4,6}|YS\\d{3,6})\\b", RegexOption.IGNORE_CASE).find(rawText)
-        if (skuMatch != null) return skuMatch.value.uppercase()
-
-        return null
+        // 3) En kaliteli adayları öne sırala: Geçerli GTIN -> 13/14/8 hane -> SKU -> uzun sayı -> 6+ hane
+        return found.sortedByDescending { c ->
+            when {
+                isValidEanChecksum(c) -> 100
+                c.all { it.isDigit() } && (c.length == 13 || c.length == 14) -> 85
+                c.startsWith("MRK") || c.startsWith("YS") -> 75
+                c.all { it.isDigit() } && c.length == 8 -> 70
+                c.all { it.isDigit() } && c.length >= 10 -> 60
+                else -> 40 + c.length.coerceAtMost(15)
+            }
+        }.take(10)
     }
 
-    private fun deliverResult(code: String) {
+    private fun deliverResult(primaryCode: String, allCandidates: List<String>) {
         if (delivered.compareAndSet(false, true)) {
             runOnUiThread {
-                setResult(RESULT_OK, Intent().putExtra("scanned_code", code))
+                val arr = JSONArray()
+                allCandidates.forEach { arr.put(it) }
+                val resIntent = Intent().apply {
+                    putExtra("scanned_code", primaryCode)
+                    putExtra("scanned_candidates_json", arr.toString())
+                }
+                setResult(RESULT_OK, resIntent)
                 finish()
             }
         }
@@ -170,33 +218,35 @@ class NativeScannerActivity : AppCompatActivity() {
                 val img = InputImage.fromMediaImage(mediaImg, imageProxy.imageInfo.rotationDegrees)
                 barcodeScanner.process(img)
                     .addOnSuccessListener { barcodes ->
-                        val raw = barcodes.firstOrNull { !it.rawValue.isNullOrBlank() }?.rawValue?.trim()
-                        if (!raw.isNullOrBlank()) {
-                            deliverResult(raw)
+                        val allBc = barcodes.mapNotNull { it.rawValue?.trim()?.takeIf { s -> s.isNotEmpty() } }.distinct()
+                        if (allBc.isNotEmpty()) {
+                            deliverResult(allBc.first(), allBc)
                             imageProxy.close()
                             return@addOnSuccessListener
                         }
-                        // Barkod bulunamadıysa el terminali ekranı / rakamlar için ML Kit OCR çalıştır
+                        // Barkod çizgisi okunamadıysa otomatik olarak El Terminali ekranındaki sayı/SKU'ları oku
                         val now = System.currentTimeMillis()
-                        val forced = forceOcrNow.getAndSet(false)
-                        if ((forced || now - lastOcrMs >= 380L) && ocrBusy.compareAndSet(false, true)) {
+                        if (now - lastOcrMs >= 240L && ocrBusy.compareAndSet(false, true)) {
                             lastOcrMs = now
                             textRecognizer.process(img)
                                 .addOnSuccessListener { vt ->
-                                    val cand = extractScreenCodeCandidate(vt.text)
-                                    if (!cand.isNullOrBlank()) {
-                                        if (forced) {
-                                            deliverResult(cand)
-                                        } else if (cand == lastOcrCandidate) {
-                                            ocrHits++
-                                            if (ocrHits >= 2) deliverResult(cand)
+                                    val cands = extractScreenCandidates(vt.text)
+                                    if (cands.isNotEmpty()) {
+                                        val primary = cands.first()
+                                        if (isValidEanChecksum(primary)) {
+                                            deliverResult(primary, cands)
+                                        } else if (primary == lastOcrPrimary || cands.contains(lastOcrPrimary)) {
+                                            ocrStableHits++
+                                            if (ocrStableHits >= 2) {
+                                                deliverResult(primary, cands)
+                                            }
                                         } else {
-                                            lastOcrCandidate = cand
-                                            ocrHits = 1
-                                            runOnUiThread { tvHint.text = "Ekran okundu: $cand (doğrulanıyor...)" }
+                                            lastOcrPrimary = primary
+                                            ocrStableHits = 1
+                                            runOnUiThread {
+                                                tvHint.text = "Ekran okundu: $primary (doğrulanıyor...)"
+                                            }
                                         }
-                                    } else if (forced) {
-                                        runOnUiThread { tvHint.text = "Ekranda kod bulunamadı — yaklaştırıp tekrar dene" }
                                     }
                                 }
                                 .addOnCompleteListener {

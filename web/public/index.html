@@ -24,7 +24,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-  <script src="./sync-config.js?v=2026122768"></script>
+  <script src="./sync-config.js?v=2026122769"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -2134,7 +2134,46 @@
     }
     .pcol-dot.active { border-color: #facc15; transform: scale(1.14); }
     .section.active > .card { scroll-margin-top: 124px; }
+
+    /* v69 UPGRADES */
+    .kroki-grid {
+      width: 560px !important;
+      height: 728px !important;
+      min-width: 560px !important;
+      aspect-ratio: auto !important;
+      background-size: 28px 28px !important;
+    }
+    .kroki-item {
+      border-radius: 6px !important;
+      border: 2px solid rgba(255,255,255,.72) !important;
+      padding: 0 !important;
+    }
+    .kroki-item.kr-has-code::after {
+      content: '';
+      width: 7px; height: 7px; border-radius: 999px;
+      background: rgba(255,255,255,.85);
+      box-shadow: 0 0 4px rgba(0,0,0,.5);
+    }
+    .note-card.is-done {
+      border-left-color: var(--ok) !important;
+      opacity: .72;
+    }
+    .note-card.is-done .note-body-txt,
+    .note-card.is-done .note-title-lbl {
+      text-decoration: line-through;
+    }
+    .btn-note-tick {
+      min-width: 34px !important; min-height: 34px !important;
+      padding: 0 !important; border-radius: 9px !important;
+      font-size: 18px !important; flex-shrink: 0;
+    }
+    .dl-hist-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background: var(--input-bg);
+      border: 1px solid var(--border); margin-bottom: 6px;
+    }
   </style>
+
 
 </head>
 <body>
@@ -2195,7 +2234,7 @@
       </label>
       <button id="btnLogin" class="btn btn-primary btn-block" type="submit">Giriş Yap</button>
       <button id="btnLoginAdminQrReset" class="btn btn-sm btn-block login-qr-btn" type="button"><svg class="ic ic-sm"><use href="#ic-lock"/></svg>Şifremi Unuttum — Admin'e İstek At</button>
-      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v68 (Şifreli Online)</div>
+      <div id="loginBuildTag" style="text-align:center; font-size:11px; color:var(--muted); margin-top:10px;">El Terminali v2 • Sürüm v69 (Şifreli Online)</div>
     </form>
   </div>
 
@@ -2585,6 +2624,7 @@
       <div class="top-actions">
         <button id="btnOpenTransferTop" class="btn btn-icon" type="button" style="display:none !important;"><svg class="ic"><use href="#ic-share"/></svg></button>
         <a id="btnInstallNav" href="./indir.html" class="btn btn-icon" title="Uygulamayı İndir"><svg class="ic"><use href="#ic-download"/></svg></a>
+        <button id="btnQuickDownloadsTop" class="btn btn-icon" type="button" title="İndirilen Dosyalar (Hızlı Aç)" style="font-size:15px;">📁</button>
         <button id="btnOpenSetup" class="btn btn-icon" type="button" title="Ayarlar ve Tema"><svg class="ic"><use href="#ic-sliders"/></svg></button>
         <button id="btnOpenLocalNotifTop" class="btn btn-icon" type="button" title="Kişisel RKS Bildirim Zamanlayıcısı" style="position:relative;"><svg class="ic"><use href="#ic-bell"/></svg><span id="notifPermDot" class="bell-dot"></span></button>
         <button id="btnSyncNow" class="btn btn-icon" type="button" title="Senkronize Et"><svg class="ic"><use href="#ic-refresh"/></svg></button>
@@ -2602,9 +2642,7 @@
             <button id="btnClearSearch" class="search-clear" type="button" title="Temizle"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
           </div>
           <button id="btnMicSearch" class="btn btn-mic-inline" type="button" title="Sesle Yaz (Mikrofon)" style="min-height:44px; min-width:42px;">🎤</button>
-          <button id="btnQuickScanTop" class="btn btn-primary btn-rescan-2x btn-quick-scan-top" type="button" title="Yeni Ürün Okut">
-            <svg class="ic"><use href="#ic-camera"/></svg><span class="rs-txt" style="display:none;"></span>
-          </button>
+<button id="btnQuickScanTop" type="button" style="display:none !important;"></button>
         </div>
         <div id="searchResults" class="search-results"></div>
         <div id="quickShortcutsBar" class="quick-shortcuts-bar"></div>
@@ -2648,10 +2686,10 @@
             <span style="font-size:12px; color:var(--muted);">Yakinlastir:</span>
             <input id="camZoomRange" type="range" min="1" max="3" step="0.1" value="1" style="flex:1;" />
           </div>
-          <button id="btnNativeMlKitScan" class="btn btn-ok btn-block" type="button" style="display:none; margin-top:8px; min-height:44px; font-size:14px;"><svg class="ic ic-sm"><use href="#ic-camera"/></svg>Hızlı El Terminali Okuyucu (ML Kit)</button>
-          <div class="grid2" style="margin-top:8px;">
-            <button id="btnSnapZebraOcr" class="btn btn-sm btn-warn" type="button"><svg class="ic ic-sm"><use href="#ic-camera"/></svg>Ekranı Yakala & Oku</button>
-            <label class="btn btn-sm btn-purple" style="margin:0; cursor:pointer;">
+          <button id="btnNativeMlKitScan" type="button" style="display:none !important;"></button>
+          <button id="btnSnapZebraOcr" type="button" style="display:none !important;"></button>
+          <div style="margin-top:8px;">
+            <label class="btn btn-sm btn-purple btn-block" style="margin:0; cursor:pointer; min-height:42px;">
               <svg class="ic ic-sm"><use href="#ic-camera"/></svg>Foto Çek (El Terminali)
               <input id="zebraPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" />
             </label>
@@ -2795,10 +2833,9 @@
               <button class="fpill span3 active" data-filter="active" type="button">Aktif Tümü</button>
               <button class="fpill span3" data-filter="mine" type="button">Benim Eklediklerim</button>
               <button class="fpill span3" data-filter="urgent" type="button">Bugün / Geçmiş</button>
+              <button class="fpill span3" data-filter="tomorrow" type="button">Yarın Kaldırılacak</button>
               <button class="fpill span3" data-filter="soon" type="button">3 Gün İçinde</button>
-              <button class="fpill span2" data-filter="returnable" type="button">İadeli</button>
-              <button class="fpill span2" data-filter="nonreturnable" type="button">İadesiz</button>
-              <button class="fpill span2" data-filter="removed" type="button">Kaldırılanlar</button>
+              <button class="fpill span3" data-filter="removed" type="button">Kaldırılanlar</button>
             </div>
             <div id="rksListContainer"></div>
             <button id="btnRksShowMore" class="btn btn-sm btn-block" type="button" style="display:none; margin-top:8px;">Daha Fazla Göster</button>
@@ -4145,7 +4182,7 @@
       </section>
 
 
-      <!-- 14. SEKME: DÜKKAN KUŞ BAKIŞI KROKİSİ (BETA — SADECE ADMİN DÜZENLER, PERSONEL GÖRÜR/BASAR) -->
+      <!-- 14. SEKME: DÜKKAN KUŞ BAKIŞI KROKİSİ (BETA — ÇOK KATLI + ZOOM + GENİŞ ALAN) -->
       <section id="secKroki" class="section">
         <div class="card panel-rks" id="krokiCardTop" style="border-top-color:#0284c7;">
           <div class="sec-header-row" id="krokiPanelToggle">
@@ -4157,6 +4194,23 @@
             <button id="btnToggleKrokiBody" class="btn btn-sm btn-primary" type="button">Kapat</button>
           </div>
           <div id="krokiBody" class="collapsible-body open">
+            <!-- Kat Seçici & Kat Ekle/Sil -->
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+              <div id="krokiFloorTabs" class="row" style="gap:5px; flex:1; min-width:0;"></div>
+              <div id="krokiFloorAdminBtns" class="row" style="gap:5px; display:none;">
+                <button id="btnKrAddFloor" class="btn btn-sm btn-ok" type="button" style="min-height:32px; font-size:11.5px;">+ Kat Ekle</button>
+                <button id="btnKrDelFloor" class="btn btn-sm btn-danger" type="button" style="min-height:32px; font-size:11.5px;">Katı Sil</button>
+              </div>
+            </div>
+
+            <!-- Yakınlaştır / Uzaklaştır Çubuğu -->
+            <div class="imha-zoom-bar" style="margin-bottom:8px;">
+              <button id="btnKrZoomOut" class="btn btn-sm" type="button" style="min-height:34px; padding:0 12px;">−</button>
+              <span id="krZoomLbl" class="badge" style="min-width:52px; justify-content:center;">100%</span>
+              <button id="btnKrZoomIn" class="btn btn-sm" type="button" style="min-height:34px; padding:0 12px;">+</button>
+              <button id="btnKrZoomFit" class="btn btn-sm btn-primary" type="button" style="min-height:34px;">Sığdır</button>
+            </div>
+
             <div id="krokiAdminToolbar" class="sub-block" style="display:none; border-color:var(--accent); padding:9px; margin-bottom:8px;">
               <div style="font-size:12px; font-weight:800; color:var(--accent); margin-bottom:6px;">Admin Kroki Düzenleyici (Ekle &amp; Sürükle veya Oklarla Taşı)</div>
               <div class="grid2" style="gap:6px; margin-bottom:6px;">
@@ -4166,7 +4220,7 @@
                 <button id="btnKrAddKasa" class="btn btn-sm btn-ok" type="button">+ Kasa / Fırın</button>
               </div>
               <div id="krokiSelTools" style="display:none; padding:8px; border-radius:10px; background:var(--card); border:1px solid var(--border); margin-top:6px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
                   <strong id="krokiSelLbl" style="font-size:13px; color:#facc15;">Seçili Öğe</strong>
                   <div class="row" style="gap:4px;">
                     <button id="btnKrRotate" class="btn btn-sm" type="button" style="min-height:30px; font-size:11.5px;">↻ Döndür</button>
@@ -4186,10 +4240,12 @@
               <button id="btnKrSaveServer" class="btn btn-ok btn-block" type="button" style="margin-top:8px; min-height:42px;">Krokiyi Kaydet &amp; Ekibe Yay</button>
             </div>
             <div id="krokiStaffHint" style="font-size:12px; color:var(--muted); margin-bottom:7px;">
-              Dolap veya rafa dokunarak konum barkodunu ve içindeki ürünleri görebilirsin.
+              Dolap veya rafa dokunarak adını, barkodunu ve içindeki ürünleri görebilirsin.
             </div>
-            <div class="kroki-stage-wrap">
-              <div id="krokiGridCanvas" class="kroki-grid"></div>
+            <div id="krokiStageWrap" class="kroki-stage-wrap" style="max-height:66dvh;">
+              <div id="krokiGridScaler" style="transform-origin:top left;">
+                <div id="krokiGridCanvas" class="kroki-grid"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -5048,6 +5104,25 @@
       <div style="max-height:70dvh; overflow:auto; background:#020617; border-radius:10px; text-align:center; padding:6px;">
         <img id="pcTempPhotoImg" alt="Sayım Fotoğrafı" style="max-width:100%; height:auto; border-radius:6px;" />
       </div>
+    </div>
+  </div>
+
+
+  <!-- HIZLI İNDİRİLENLER / DOSYA AÇMA KISAYOL MODALI (v69) -->
+  <div id="quickDownloadsModal" class="modal-bg" style="z-index:252;">
+    <div class="modal" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <div>
+          <strong style="font-size:15.5px;">📁 İndirilen Dosyalar (Hızlı Aç)</strong>
+          <div style="font-size:11.5px; color:var(--muted);">Klasör: İndirilenler/ElTerminali</div>
+        </div>
+        <button id="btnCloseQuickDownloads" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
+      </div>
+      <div class="grid2" style="gap:6px; margin-bottom:10px;">
+        <button id="btnQuickOpenLatestDl" class="btn btn-ok btn-sm" type="button" style="min-height:42px;">Son İndirileni Aç</button>
+        <button id="btnQuickOpenDlFolder" class="btn btn-primary btn-sm" type="button" style="min-height:42px;">Klasörü Aç</button>
+      </div>
+      <div id="quickDownloadsList" style="max-height:48dvh; overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -6267,7 +6342,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.68');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.69');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -10220,6 +10295,7 @@
           const rem = item.removeDate || (item.skt ? calcRemoveDate(item.skt, item.rksDays) : '');
           const left = daysFromToday(rem || item.skt);
           if (activeFilter === 'urgent' && !(left !== null && left <= 0)) return false;
+          if (activeFilter === 'tomorrow' && !(left !== null && left === 1)) return false;
           if (activeFilter === 'soon' && !(left !== null && left > 0 && left <= 3)) return false;
           if (activeFilter === 'returnable' && !item.returnable) return false;
           if (activeFilter === 'nonreturnable' && item.returnable) return false;
@@ -10675,8 +10751,7 @@
             ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText(textBelow, out.width / 2, srcCanvas.height + pad + 24);
           }
-          const a = document.createElement('a');
-          a.download = filename; a.href = out.toDataURL('image/png'); a.click();
+          out.toBlob((b) => { if (b) downloadPersonalToolBlob(filename, b); }, 'image/png');
         };
         if (canvas) { finishCanvas(canvas); return; }
         if (!svg || !svg.innerHTML) return showToast('Önce geçerli bir barkod oluşturun.');
@@ -10896,10 +10971,7 @@
             const taskSafe = normTr(dsObj.task.name).replace(/[^a-z0-9]+/g, '_').slice(0, 28) || 'gorev';
             const fname = 'Gorev_' + taskSafe + '_' + dtSafe + '.xlsx';
             const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = fname;
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            downloadPersonalToolBlob(fname, blob);
             playSound('kaydet');
             showToast(fname + ' indirildi.');
           });
@@ -13602,10 +13674,7 @@
           return;
         }
         const blob = new Blob([content], { type: mime });
-        const objUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = objUrl; a.download = filename; a.click();
-        setTimeout(() => { try { URL.revokeObjectURL(objUrl); } catch (_) {} }, 2500);
+        downloadPersonalToolBlob(filename, blob);
       }
 
       $('btnExportCsv').addEventListener('click', () => {
@@ -15705,10 +15774,7 @@
         const safePer = normTr(periodLabel || 'donem').replace(/[^a-z0-9]+/g, '_').slice(0, 28);
         const fname = 'SKT_' + safeCat + '_' + safePer + '.xlsx';
         const blob = new Blob([xlsxBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = fname;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        downloadPersonalToolBlob(fname, blob);
         playSound('kaydet');
         showToast('Excel (.xlsx) indirildi (' + items.length + ' ürün, E-Tablolar uyumlu).');
         return { fname, xlsxBytes };
@@ -19581,10 +19647,7 @@
           } catch (err) { if (err && err.name === 'AbortError') return; }
         }
         const blob = new Blob([xlsxBytes], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = fileName;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        downloadPersonalToolBlob(fileName, blob);
         if (toEmail) {
           window.location.href = 'mailto:' + encodeURIComponent(toEmail) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(bodyTxt);
         }
@@ -19699,10 +19762,7 @@
         const mDateRaw = ($('morningManualDateInput') && $('morningManualDateInput').value.trim()) || '';
         const xlsxBytes = buildMultiDaySktXlsxBytes(grps, mDateRaw ? parseSktInput(mDateRaw) : '', 'GÜNLÜK SKT');
         const blob = new Blob([xlsxBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = 'Gunluk_SKT_' + grps.length + '_Gun.xlsx';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        downloadPersonalToolBlob('Gunluk_SKT_' + grps.length + '_Gun.xlsx', blob);
         playSound('kaydet'); showToast(grps.length + ' günlük SKT Excel (.xlsx) indirildi');
       });
       $('btnMorningPrintA4').addEventListener('click', () => {
@@ -20715,10 +20775,7 @@
         const dateTr = isoToTrDate($('imhaDateInput').value || getTodayIsoTr());
         const xlsxBytes = buildImhaXlsxBytes();
         const blob = new Blob([xlsxBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = dateTr + '_Imha_Tutanagi.xlsx';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        downloadPersonalToolBlob(dateTr + '_Imha_Tutanagi.xlsx', blob);
         await archiveCurrentImhaTutanak('Excel');
         playSound('kaydet'); showToast('Fotoğraflı Excel (.xlsx) indirildi ve arşive kaydedildi');
       });
@@ -20813,12 +20870,7 @@
         }
 
         // 4) Masaüstü / yedek indirme (Excel + tüm harici fotoğraflar + temiz mailto)
-        const triggerDl = (blobObj, fileName) => {
-          const url = URL.createObjectURL(blobObj);
-          const a = document.createElement('a'); a.href = url; a.download = fileName;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-        };
+        const triggerDl = (blobObj, fileName) => { downloadPersonalToolBlob(fileName, blobObj); };
         triggerDl(new Blob([xlsxBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), fname);
         imhaPhotos.forEach((ph, idx) => {
           const isPng = String(ph.dataUrl || '').startsWith('data:image/png');
@@ -21479,10 +21531,12 @@
           try { info = safeJsonParse(window.AndroidBridge.getPermissionChecklistJson(), info); } catch (_) {}
         }
         const rows = [
-          { t: '1. Bildirim İzni (Android 13+)', ok: !!info.notif, btn: 'İzin Ver', act: () => { try { window.AndroidBridge.requestNotificationPermission(); } catch (_) {} } },
-          { t: '2. Kesin Alarm İzni (Android 12+)', ok: !!info.exactAlarm, btn: 'Aç', act: () => { try { window.AndroidBridge.requestExactAlarmPermission(); } catch (_) {} } },
-          { t: '3. Pil Kısıtlamasını Kaldır', ok: !!info.batteryOpt, btn: 'Ayar Aç', act: () => { try { window.AndroidBridge.requestIgnoreBatteryOpt(); } catch (_) {} } },
-          { t: '4. Kilit Ekranında Bildirim Gösterimi', ok: null, btn: 'Ayarları Aç', act: () => { try { window.AndroidBridge.openLockScreenNotifSettings(); } catch (_) {} } }
+          { t: '1. Kamera İzni (Barkod / OCR)', ok: !!info.camera, btn: info.camera ? 'Verildi ✓' : 'İzin Ver', act: () => { try { window.AndroidBridge.requestCameraPermission(); } catch (_) {} } },
+          { t: '2. Mikrofon İzni (Sesle Yazma)', ok: !!info.mic, btn: info.mic ? 'Verildi ✓' : 'İzin Ver', act: () => { try { window.AndroidBridge.requestMicPermission(); } catch (_) {} } },
+          { t: '3. Bildirim İzni (Android 13+)', ok: !!info.notif, btn: info.notif ? 'Verildi ✓' : 'İzin Ver', act: () => { try { window.AndroidBridge.requestNotificationPermission(); } catch (_) {} } },
+          { t: '4. Kesin Alarm İzni (Android 12+)', ok: !!info.exactAlarm, btn: info.exactAlarm ? 'Açık ✓' : 'Aç', act: () => { try { window.AndroidBridge.requestExactAlarmPermission(); } catch (_) {} } },
+          { t: '5. Pil Kısıtlamasını Kaldır', ok: !!info.batteryOpt, btn: info.batteryOpt ? 'Açık ✓' : 'Ayar Aç', act: () => { try { window.AndroidBridge.requestIgnoreBatteryOpt(); } catch (_) {} } },
+          { t: '6. Kilit Ekranında Bildirim Gösterimi', ok: null, btn: 'Ayarları Aç', act: () => { try { window.AndroidBridge.openLockScreenNotifSettings(); } catch (_) {} } }
         ];
         listEl.innerHTML = '';
         rows.forEach(r => {
@@ -24483,7 +24537,7 @@
       function prepareCleanImageCanvasForOcr(imgEl) {
         const natW = imgEl.naturalWidth || imgEl.width || 1000;
         const natH = imgEl.naturalHeight || imgEl.height || 1000;
-        const maxSide = 1800;
+        const maxSide = 2400;
         let sc = Math.min(1, maxSide / Math.max(natW, natH));
         // Küçük ekran görüntülerini 1.6x büyüt ki harfler pürüzsüz okunsun
         if (Math.max(natW, natH) < 900) sc = Math.min(2.0, 1400 / Math.max(natW, natH));
@@ -25171,7 +25225,7 @@
                   const res = await runSafeOcrRecognize(cnv, 'tur', { tessedit_char_whitelist: '', tessedit_pageseg_mode: '3' });
                   if (res && res.data) {
                     fullTxt += buildCleanTextFromOcrRes(res) + '\n';
-                    allTableRows = allTableRows.concat(extractTableGridFromOcrV68(res, cnv.width, cnv.height));
+                    allTableRows = allTableRows.concat(await extractTableGridFromOcrV69(res, cnv));
                   }
                 }
                 const cleanTxt = cleanReadableTextTr(fullTxt) || 'Metin okunamadı';
@@ -26409,7 +26463,7 @@
       };
       if ($('btnNativeMlKitScan')) {
         if (window.AndroidBridge && typeof window.AndroidBridge.startNativeBarcodeScan === 'function') {
-          $('btnNativeMlKitScan').style.display = 'flex';
+          $('btnNativeMlKitScan').style.display = 'none';
           $('btnNativeMlKitScan').addEventListener('click', () => {
             stopAllCameras('Native ML Kit açılıyor');
             try { window.AndroidBridge.startNativeBarcodeScan(); } catch (e) { startCamera({ silent: false }); }
@@ -27364,6 +27418,956 @@
       renderKrokiGrid();
       syncNativePermissionsLiveV68();
       updateFloatDock();
+
+
+      // =========================================================================
+      // v69 DÜZELTME & YÜKSELTME MODÜLÜ
+      // =========================================================================
+
+      // 1) KESİN ÇALIŞAN PANEL AÇ / KAPAT / ÜST HİZALAMA / EN ÜSTE ÇIKMA & YÜZEN BUTONLAR
+      const PANEL_META_V69 = {
+        secRks:           { body: 'rksCollapsible',     btn: 'btnToggleRksList',      openLbl: 'Kapat', closedLbl: 'Göster', onOpen: () => { rksListOpen = true; }, onClose: () => { rksListOpen = false; } },
+        secSayimlar:      { body: 'sayimCollapsible',   btn: 'btnToggleSayimList',    openLbl: 'Kapat', closedLbl: 'Göster', onOpen: () => { sayimListOpen = true; }, onClose: () => { sayimListOpen = false; } },
+        secImha:          { body: 'imhaCollapsible',    btn: 'btnToggleImhaList',     openLbl: 'Kapat', closedLbl: 'Göster', onOpen: () => { if (typeof imhaCardOpen !== 'undefined') imhaCardOpen = true; }, onClose: () => { if (typeof imhaCardOpen !== 'undefined') imhaCardOpen = false; } },
+        secDutyCheck:     { body: 'dutyCollapsible',    btn: 'btnToggleDutyCard',     openLbl: 'Kapat', closedLbl: 'Göster', onOpen: () => { dutyCardOpen = true; }, onClose: () => { dutyCardOpen = false; } },
+        secAlarms:        { body: 'alarmFormBody',      btn: 'btnToggleAlarmForm',    openLbl: 'Kapat', closedLbl: 'Aç' },
+        secBarcodeGen:    { body: 'bcGenBody',          btn: 'btnToggleBcGenBody',    openLbl: 'Kapat', closedLbl: 'Aç' },
+        secStoreBarcodes: { body: 'sbBodyWrap',         btn: 'btnToggleSbBody',       openLbl: 'Kapat', closedLbl: 'Aç' },
+        secScanHistory:   { body: 'scanHistCollapsible',btn: 'btnToggleScanHistBody', openLbl: 'Kapat', closedLbl: 'Aç' },
+        secRaffle:        { body: 'raffleBodyWrap',     btn: 'btnToggleRaffleBody',   openLbl: 'Kapat', closedLbl: 'Aç' },
+        secPhotoCount:    { body: 'photoCountBody',     btn: 'btnTogglePhotoCountBody',openLbl: 'Kapat', closedLbl: 'Aç' },
+        secFileConverter: { body: 'fileConvBody',       btn: 'btnToggleFileConvBody', openLbl: 'Kapat', closedLbl: 'Aç' },
+        secDocScanner:    { body: 'docScanBody',        btn: 'btnToggleDocScanBody',  openLbl: 'Kapat', closedLbl: 'Aç' },
+        secNotes:         { body: 'notesBody',          btn: 'btnToggleNotesBody',    openLbl: 'Kapat', closedLbl: 'Aç' },
+        secKroki:         { body: 'krokiBody',          btn: 'btnToggleKrokiBody',    openLbl: 'Kapat', closedLbl: 'Aç' },
+        secAdmin:         { body: null,                 btn: null }
+      };
+
+      function isSectionActuallyOpenV69(secId) {
+        const sec = $(secId);
+        if (!sec || !sec.classList.contains('active')) return false;
+        const m = PANEL_META_V69[secId];
+        if (!m) return true;
+        if (secId === 'secAdmin') return true;
+        const b = m.body ? $(m.body) : null;
+        return b ? b.classList.contains('open') : true;
+      }
+
+      function scrollPanelFlushTopV69(secEl) {
+        if (!secEl) return;
+        const doAlign = () => {
+          const card = secEl.querySelector('.card') || secEl;
+          const tb = document.querySelector('.topbar');
+          const qd = document.querySelector('.quick-dock');
+          const dl = ($('downloadPathBar') && $('downloadPathBar').classList.contains('show')) ? $('downloadPathBar').offsetHeight : 0;
+          const stickyH = (tb ? tb.offsetHeight : 50) + (qd ? qd.offsetHeight : 92) + dl + 6;
+          const rect = card.getBoundingClientRect();
+          const targetY = Math.max(0, Math.round(window.scrollY + rect.top - stickyH));
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        };
+        requestAnimationFrame(doAlign);
+        setTimeout(doAlign, 140);
+      }
+
+      function closeCurrentPanelToTopV69(secId) {
+        const activeSec = secId ? $(secId) : document.querySelector('.section.active');
+        const id = activeSec ? activeSec.id : '';
+        if (id) {
+          const m = PANEL_META_V69[id];
+          if (m) {
+            if (m.onClose) m.onClose();
+            if (m.body && $(m.body)) $(m.body).classList.remove('open');
+            if (m.btn && $(m.btn)) $(m.btn).textContent = m.closedLbl || 'Aç';
+          }
+          if (id === 'secAdmin') {
+            document.querySelectorAll('#secAdmin .collapsible-body.open').forEach(el => el.classList.remove('open'));
+            document.querySelectorAll('#secAdmin .adm-tbtn').forEach(b => { b.textContent = 'Aç'; b.className = 'btn btn-sm adm-tbtn'; });
+          }
+          if (activeSec) activeSec.classList.remove('active');
+        }
+        if ($('mainMenu')) $('mainMenu').querySelectorAll('.menu-btn.active').forEach(b => b.classList.remove('active'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(updateFloatDockV69, 60);
+        setTimeout(updateFloatDockV69, 320);
+      }
+
+      function updateFloatDockV69() {
+        const dock = $('floatDock');
+        if (!dock) return;
+        if (!session) { dock.classList.remove('show'); return; }
+        const act = document.querySelector('.section.active');
+        const hasOpenPanel = !!(act && isSectionActuallyOpenV69(act.id));
+        const docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const canGoUp = scrollY > 110;
+        const canGoDown = (scrollY + window.innerHeight) < (docH - 110);
+
+        if (!hasOpenPanel && !canGoUp) {
+          dock.classList.remove('show');
+          return;
+        }
+        dock.classList.add('show');
+        if ($('btnFloatTop')) $('btnFloatTop').style.display = canGoUp ? 'inline-flex' : 'none';
+        if ($('btnFloatCollapse')) {
+          $('btnFloatCollapse').style.display = hasOpenPanel ? 'inline-flex' : 'none';
+          const spec = (act && SECTION_FLOAT_MAP[act.id]) ? SECTION_FLOAT_MAP[act.id] : null;
+          $('btnFloatCollapse').innerHTML = '<svg class="ic ic-sm"><use href="#ic-x"/></svg>' + ((spec && spec.label) ? spec.label : 'Paneli Kapat');
+        }
+        if ($('btnFloatBottom')) $('btnFloatBottom').style.display = (hasOpenPanel && canGoDown) ? 'inline-flex' : 'none';
+      }
+      updateFloatDock = updateFloatDockV69;
+      window.addEventListener('scroll', updateFloatDockV69, { passive: true });
+      window.addEventListener('resize', updateFloatDockV69, { passive: true });
+
+      // Yüzen "Paneli Kapat" butonunu kesin bağla
+      if ($('btnFloatCollapse')) {
+        const oldBtn = $('btnFloatCollapse');
+        const newBtn = oldBtn.cloneNode(true);
+        oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+        newBtn.addEventListener('click', () => {
+          haptic('tick');
+          closeCurrentPanelToTopV69();
+        });
+      }
+
+      // switchMenu'yu üstten tam hizalamalı ve tekrar basınca kapanıp en üste çıkmalı yap
+      const _origSwitchMenuV68 = switchMenu;
+      switchMenu = function(secId, skipScroll = false) {
+        if (!$(secId)) return;
+        const m = PANEL_META_V69[secId];
+        if (m) {
+          if (m.onOpen) m.onOpen();
+          if (m.body && $(m.body)) $(m.body).classList.add('open');
+          if (m.btn && $(m.btn)) $(m.btn).textContent = m.openLbl || 'Kapat';
+        }
+        _origSwitchMenuV68(secId, true);
+        if (!skipScroll) scrollPanelFlushTopV69($(secId));
+        setTimeout(updateFloatDockV69, 80);
+      };
+
+      // Tüm panel başlıklarındaki "Kapat" butonları kapatınca en üste (ana menüye) dönsün
+      Object.keys(PANEL_META_V69).forEach(secId => {
+        const m = PANEL_META_V69[secId];
+        if (!m || !m.btn || !$(m.btn)) return;
+        const oldB = $(m.btn);
+        const freshB = oldB.cloneNode(true);
+        oldB.parentNode.replaceChild(freshB, oldB);
+        freshB.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (isSectionActuallyOpenV69(secId)) {
+            closeCurrentPanelToTopV69(secId);
+          } else {
+            switchMenu(secId);
+          }
+        });
+      });
+
+      // Ana menüde açık olan butona tekrar basınca kesin kapatıp en üste çıksın
+      if ($('mainMenu')) {
+        const mm = $('mainMenu');
+        const mmClone = mm.cloneNode(true);
+        mm.parentNode.replaceChild(mmClone, mm);
+        mmClone.addEventListener('click', (e) => {
+          const btn = e.target.closest('.menu-btn');
+          if (!btn || !btn.dataset.sec) return;
+          const secId = btn.dataset.sec;
+          if (isSectionActuallyOpenV69(secId)) {
+            haptic('tick');
+            closeCurrentPanelToTopV69(secId);
+          } else {
+            haptic('tick');
+            switchMenu(secId);
+          }
+        });
+      }
+
+      // 2) PANEL RENKLERİ: MEVCUTLAR KALSIN + CANLI ANA RENKLER EKLENSİN
+      const PANEL_COLOR_SWATCHES_V69 = [
+        { name: 'Varsayılan', val: '' },
+        { name: 'Ana Kırmızı', val: '#991b1b' },
+        { name: 'Ana Mavi', val: '#1d4ed8' },
+        { name: 'Ana Yeşil', val: '#15803d' },
+        { name: 'Ana Turuncu', val: '#c2410c' },
+        { name: 'Ana Mor', val: '#6d28d9' },
+        { name: 'Ana Turkuaz', val: '#0e7490' },
+        { name: 'Koyu Zümrüt', val: '#0b2a20' },
+        { name: 'Koyu Lacivert', val: '#0e2240' },
+        { name: 'Koyu Mor', val: '#23153c' },
+        { name: 'Koyu Bordo', val: '#33121c' },
+        { name: 'Koyu Kehribar', val: '#2f200b' },
+        { name: 'Saf Kömür', val: '#0f1218' }
+      ];
+      renderPanelColorPickerUI = function() {
+        const box = $('panelColorPickerList');
+        if (!box) return;
+        box.innerHTML = '';
+        PANEL_COLOR_TARGETS.forEach(t => {
+          const cur = panelColorsMap[t.key] || '';
+          const row = document.createElement('div');
+          row.className = 'panel-color-row';
+          row.innerHTML = '<span style="min-width:96px;">' + escHtml(t.label) + '</span><div class="pcol-dots"></div>';
+          const dots = row.querySelector('.pcol-dots');
+          PANEL_COLOR_SWATCHES_V69.forEach(sw => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pcol-dot' + (cur === sw.val ? ' active' : '');
+            b.title = sw.name;
+            b.style.background = sw.val || 'var(--card)';
+            b.addEventListener('click', () => {
+              if (sw.val) panelColorsMap[t.key] = sw.val;
+              else delete panelColorsMap[t.key];
+              safeStorageSet('et_v2_panel_colors_v68', JSON.stringify(panelColorsMap));
+              applyPanelCustomColors();
+              renderPanelColorPickerUI();
+              haptic('tick');
+            });
+            dots.appendChild(b);
+          });
+          box.appendChild(row);
+        });
+      };
+      renderPanelColorPickerUI();
+
+      // 3) NOTLARIM: HER NOTTA TEK DOKUNUŞLA TİK AT / KALDIR (BÜTÜN NOTLARDA + MADDE SATIRLARINDA)
+      renderPersonalNotesList = function() {
+        loadPersonalNotes();
+        const box = $('personalNotesList');
+        if (!box) return;
+        const q = normTr(($('noteSearchInput') && $('noteSearchInput').value) || '').trim();
+        const list = personalNotes
+          .filter(n => !q || normTr((n.title || '') + ' ' + (n.body || '')).includes(q))
+          .slice()
+          .sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || (Number(!!a.done) - Number(!!b.done)) || (Number(b.updatedMs || 0) - Number(a.updatedMs || 0)));
+
+        box.innerHTML = '';
+        if (!list.length) {
+          box.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:13.5px; padding:18px 8px;">Henüz kişisel notun yok. Buraya yazdıkların sadece senin telefonunda kalır.</div>';
+          return;
+        }
+        const tagLabels = { normal: 'Normal', onemli: 'Önemli', acil: 'Acil', tamam: 'Tamam' };
+        list.forEach(n => {
+          const isDone = !!n.done;
+          const card = document.createElement('div');
+          card.className = 'note-card tag-' + (n.tag || 'normal') + (n.pinned ? ' pinned' : '') + (isDone ? ' is-done' : '');
+          card.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">' +
+              '<button type="button" class="btn btn-note-tick ' + (isDone ? 'btn-ok' : '') + '" data-ntick="1" title="Tik at / kaldır">' + (isDone ? '☑' : '☐') + '</button>' +
+              '<div style="min-width:0; flex:1;">' +
+                (n.title ? '<strong class="note-title-lbl" style="font-size:14.5px; display:block; overflow-wrap:anywhere;">' + (n.pinned ? '📌 ' : '') + escHtml(n.title) + '</strong>' : (n.pinned ? '<strong style="font-size:12px; color:var(--warn);">📌 Sabit</strong>' : '')) +
+                '<div style="font-size:11px; color:var(--muted); margin-top:2px;">' + escHtml(tagLabels[n.tag] || 'Normal') + ' • ' + escHtml(n.at || '') + '</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-sm ' + (n.pinned ? 'btn-warn' : '') + '" data-npin="1" style="min-height:28px; padding:1px 8px; font-size:11px;">' + (n.pinned ? 'Sabit' : 'Sabitle') + '</button>' +
+            '</div>' +
+            '<div class="note-body-txt"></div>' +
+            '<div class="row" style="gap:5px;">' +
+              '<button type="button" class="btn btn-sm btn-primary" data-ncopy="1" style="flex:1; min-height:32px; font-size:12px;">Kopyala</button>' +
+              '<button type="button" class="btn btn-sm" data-nedit="1" style="min-height:32px; font-size:12px;">Düzenle</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-ndel="1" style="min-height:32px; padding:0 10px;">&times;</button>' +
+            '</div>';
+
+          // Kart geneli tik at/kaldır
+          card.querySelector('[data-ntick="1"]').addEventListener('click', () => {
+            n.done = !n.done;
+            n.updatedMs = Date.now();
+            savePersonalNotes();
+            renderPersonalNotesList();
+            haptic('tick');
+          });
+
+          // Gövde: satır bazlı [ ] / [x] varsa tek dokunuşla tik at/kaldır
+          const bodyEl = card.querySelector('.note-body-txt');
+          const lines = String(n.body || '').split('\n');
+          if (lines.some(ln => /^\s*\[[ xX]\]\s*/.test(ln))) {
+            lines.forEach((ln, li) => {
+              const m = ln.match(/^\s*\[([ xX])\]\s*(.*)$/);
+              if (m) {
+                const chk = m[1].toLowerCase() === 'x';
+                const row = document.createElement('div');
+                row.className = 'note-check-row' + (chk ? ' checked' : '');
+                row.innerHTML = '<span style="font-size:18px; line-height:1;">' + (chk ? '☑' : '☐') + '</span><span style="flex:1;">' + escHtml(m[2] || '(Boş madde)') + '</span>';
+                row.addEventListener('click', () => {
+                  const arr = String(n.body || '').split('\n');
+                  arr[li] = (chk ? '[ ] ' : '[x] ') + m[2];
+                  n.body = arr.join('\n');
+                  n.updatedMs = Date.now();
+                  savePersonalNotes();
+                  renderPersonalNotesList();
+                  haptic('tick');
+                });
+                bodyEl.appendChild(row);
+              } else if (ln.trim()) {
+                const p = document.createElement('div');
+                p.textContent = ln;
+                p.style.marginBottom = '4px';
+                bodyEl.appendChild(p);
+              }
+            });
+          } else {
+            bodyEl.textContent = n.body || '';
+          }
+
+          card.querySelector('[data-npin="1"]').addEventListener('click', () => {
+            n.pinned = !n.pinned; n.updatedMs = Date.now();
+            savePersonalNotes(); renderPersonalNotesList(); haptic('tick');
+          });
+          card.querySelector('[data-ncopy="1"]').addEventListener('click', async () => {
+            const txt = (n.title ? (n.title + '\n') : '') + (n.body || '');
+            await copyTextToClipboard(txt);
+            showToast('Not kopyalandı.');
+          });
+          card.querySelector('[data-nedit="1"]').addEventListener('click', () => {
+            editingNoteId = n.id;
+            if ($('noteTitleInput')) $('noteTitleInput').value = n.title || '';
+            if ($('noteBodyInput')) $('noteBodyInput').value = n.body || '';
+            selectedNoteTag = n.tag || 'normal';
+            if ($('noteTagPicker')) $('noteTagPicker').querySelectorAll('[data-ntag]').forEach(b => b.classList.toggle('active', b.dataset.ntag === selectedNoteTag));
+            if ($('btnSavePersonalNote')) $('btnSavePersonalNote').textContent = 'Notu Güncelle';
+            if ($('btnCancelNoteEdit')) $('btnCancelNoteEdit').style.display = 'inline-flex';
+            scrollPanelFlushTopV69($('secNotes'));
+          });
+          card.querySelector('[data-ndel="1"]').addEventListener('click', () => {
+            personalNotes = personalNotes.filter(x => x.id !== n.id);
+            savePersonalNotes();
+            renderPersonalNotesList();
+            showToast('Not silindi.');
+          });
+          box.appendChild(card);
+        });
+      };
+
+      // 4) İNDİRİLEN DOSYALARI HIZLI AÇMA KISAYOL YÖNETİCİSİ (📁 ÜST BAR + SON İNDİRİLENLER)
+      const DL_HIST_KEY_V69 = 'et_v2_recent_downloads_v69';
+      let recentDownloadsV69 = safeJsonParse(localStorage.getItem(DL_HIST_KEY_V69), []);
+      if (!Array.isArray(recentDownloadsV69)) recentDownloadsV69 = [];
+
+      function recordRecentDownloadV69(entry) {
+        if (!entry || !entry.fileName) return;
+        const tp = getTrDateParts(getTrustedNowMs());
+        const at = tp ? (tp.dd + '.' + tp.mm + ' ' + tp.hh + ':' + tp.min) : '';
+        recentDownloadsV69 = recentDownloadsV69.filter(x => x && x.fileName !== entry.fileName);
+        recentDownloadsV69.unshift({
+          fileName: entry.fileName,
+          displayPath: entry.displayPath || ('İndirilenler/ElTerminali/' + entry.fileName),
+          uriStr: entry.uriStr || '',
+          mimeType: entry.mimeType || '*/*',
+          at
+        });
+        recentDownloadsV69 = recentDownloadsV69.slice(0, 15);
+        safeStorageSet(DL_HIST_KEY_V69, JSON.stringify(recentDownloadsV69));
+      }
+
+      function openDownloadEntryV69(entry) {
+        if (!entry) return showToast('Henüz indirilen dosya yok.');
+        if (entry.uriStr && window.AndroidBridge && typeof window.AndroidBridge.openSavedFile === 'function') {
+          try { window.AndroidBridge.openSavedFile(entry.uriStr, entry.mimeType || '*/*'); return; } catch (_) {}
+        }
+        if (lastSavedFileMeta && lastSavedFileMeta.displayPath === entry.displayPath && typeof lastSavedFileMeta.openFn === 'function') {
+          lastSavedFileMeta.openFn(); return;
+        }
+        if (window.AndroidBridge && typeof window.AndroidBridge.openDownloadsFolder === 'function') {
+          try { window.AndroidBridge.openDownloadsFolder(); return; } catch (_) {}
+        }
+        showToast('Dosya konumu: ' + (entry.displayPath || 'İndirilenler/ElTerminali'));
+      }
+
+      const _origOnNativeFileSaved = window.__onNativeFileSaved;
+      window.__onNativeFileSaved = function(jsonStr) {
+        try {
+          const info = JSON.parse(jsonStr);
+          if (info && info.ok) recordRecentDownloadV69(info);
+        } catch (_) {}
+        if (typeof _origOnNativeFileSaved === 'function') _origOnNativeFileSaved(jsonStr);
+      };
+
+      const _origShowDlBar = showDownloadPathBanner;
+      showDownloadPathBanner = function(displayPath, openFn) {
+        const fn = String(displayPath || '').split('/').pop() || 'dosya';
+        if (!recentDownloadsV69.some(x => x && x.displayPath === displayPath)) {
+          recordRecentDownloadV69({ fileName: fn, displayPath, uriStr: '', mimeType: '*/*' });
+        }
+        _origShowDlBar(displayPath, openFn);
+      };
+
+      function renderQuickDownloadsModal() {
+        const box = $('quickDownloadsList');
+        if (!box) return;
+        if (!recentDownloadsV69.length) {
+          box.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Henüz indirdiğin bir dosya yok. Excel, PDF veya görsel indirdiğinde burada anında listelenir.</div>';
+          return;
+        }
+        box.innerHTML = '';
+        recentDownloadsV69.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'dl-hist-row';
+          row.innerHTML =
+            '<div style="min-width:0;flex:1;">' +
+              '<strong style="font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(item.fileName) + '</strong>' +
+              '<div style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(item.displayPath) + (item.at ? (' • ' + escHtml(item.at)) : '') + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-sm btn-ok" style="min-height:32px;padding:2px 12px;">Aç</button>';
+          row.querySelector('button').addEventListener('click', () => {
+            $('quickDownloadsModal').classList.remove('show');
+            openDownloadEntryV69(item);
+          });
+          box.appendChild(row);
+        });
+      }
+
+      if ($('btnQuickDownloadsTop')) {
+        $('btnQuickDownloadsTop').addEventListener('click', () => {
+          renderQuickDownloadsModal();
+          if ($('quickDownloadsModal')) $('quickDownloadsModal').classList.add('show');
+        });
+      }
+      if ($('btnCloseQuickDownloads')) $('btnCloseQuickDownloads').addEventListener('click', () => $('quickDownloadsModal').classList.remove('show'));
+      if ($('quickDownloadsModal')) $('quickDownloadsModal').addEventListener('click', (e) => { if (e.target === $('quickDownloadsModal')) $('quickDownloadsModal').classList.remove('show'); });
+      if ($('btnQuickOpenLatestDl')) {
+        $('btnQuickOpenLatestDl').addEventListener('click', () => {
+          $('quickDownloadsModal').classList.remove('show');
+          openDownloadEntryV69(recentDownloadsV69[0] || null);
+        });
+      }
+      if ($('btnQuickOpenDlFolder')) {
+        $('btnQuickOpenDlFolder').addEventListener('click', () => {
+          $('quickDownloadsModal').classList.remove('show');
+          if (window.AndroidBridge && typeof window.AndroidBridge.openDownloadsFolder === 'function') {
+            window.AndroidBridge.openDownloadsFolder();
+          } else {
+            showToast('Telefonunun Dosyalarım -> İndirilenler -> ElTerminali klasöründen açabilirsin.');
+          }
+        });
+      }
+
+      // 5) ÇOK KATLI + ZOOM'LU + TEMİZ KUTULU DÜKKAN KROKİSİ (v69 — KUTU ÜSTÜNDE YAZI YOK!)
+      function normalizeKrokiV69(raw) {
+        if (!raw || typeof raw !== 'object') return { cols: 20, rows: 26, floors: [{ id: 'kat_0', name: 'Zemin Kat', items: [] }] };
+        if (Array.isArray(raw.floors) && raw.floors.length) {
+          return { cols: 20, rows: 26, updatedAt: raw.updatedAt || '', updatedBy: raw.updatedBy || '', floors: raw.floors };
+        }
+        return { cols: 20, rows: 26, updatedAt: raw.updatedAt || '', updatedBy: raw.updatedBy || '', floors: [{ id: 'kat_0', name: 'Zemin Kat', items: Array.isArray(raw.items) ? raw.items : [] }] };
+      }
+      krokiData = normalizeKrokiV69(krokiData);
+      let activeKrokiFloorIdx = 0;
+      let krokiZoomPct = 100;
+
+      function getCurrentKrokiFloor() {
+        krokiData = normalizeKrokiV69(krokiData);
+        if (activeKrokiFloorIdx < 0 || activeKrokiFloorIdx >= krokiData.floors.length) activeKrokiFloorIdx = 0;
+        const fl = krokiData.floors[activeKrokiFloorIdx];
+        if (!Array.isArray(fl.items)) fl.items = [];
+        return fl;
+      }
+
+      function applyKrokiZoomV69() {
+        const sc = $('krokiGridScaler');
+        const z = Math.max(55, Math.min(240, krokiZoomPct));
+        krokiZoomPct = z;
+        if ($('krZoomLbl')) $('krZoomLbl').textContent = z + '%';
+        if (sc) {
+          sc.style.transform = 'scale(' + (z / 100) + ')';
+          sc.style.width = Math.round(560 * (z / 100)) + 'px';
+          sc.style.height = Math.round(728 * (z / 100)) + 'px';
+        }
+      }
+
+      renderKrokiGrid = function() {
+        const grid = $('krokiGridCanvas');
+        if (!grid) return;
+        const isAdm = session && session.role === 'admin';
+        const fl = getCurrentKrokiFloor();
+        if ($('krokiAdminToolbar')) $('krokiAdminToolbar').style.display = isAdm ? 'block' : 'none';
+        if ($('krokiFloorAdminBtns')) $('krokiFloorAdminBtns').style.display = isAdm ? 'flex' : 'none';
+        if ($('krokiCountBadge')) $('krokiCountBadge').textContent = fl.items.length + ' öğe';
+
+        // Kat sekmeleri
+        const tabsBox = $('krokiFloorTabs');
+        if (tabsBox) {
+          tabsBox.innerHTML = '';
+          krokiData.floors.forEach((fObj, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-sm ' + (idx === activeKrokiFloorIdx ? 'btn-primary' : '');
+            b.style.minHeight = '32px';
+            b.style.fontSize = '12px';
+            b.textContent = fObj.name || ('Kat ' + (idx + 1));
+            b.addEventListener('click', () => {
+              activeKrokiFloorIdx = idx;
+              selectedKrokiId = null;
+              renderKrokiGrid();
+              haptic('tick');
+            });
+            tabsBox.appendChild(b);
+          });
+        }
+
+        const selObj = fl.items.find(x => x.id === selectedKrokiId) || null;
+        if ($('krokiSelTools')) {
+          $('krokiSelTools').style.display = (isAdm && selObj) ? 'block' : 'none';
+          if (selObj && $('krokiSelLbl')) $('krokiSelLbl').textContent = (selObj.label || 'Öğe') + (selObj.barcode ? (' [' + selObj.barcode + ']') : '');
+        }
+
+        grid.innerHTML = '';
+        const COLS = 20, ROWS = 26;
+        fl.items.forEach(it => {
+          const div = document.createElement('div');
+          div.className = 'kroki-item' + (it.id === selectedKrokiId ? ' selected' : '') + (it.barcode ? ' kr-has-code' : '');
+          div.style.left = ((it.x / COLS) * 100) + '%';
+          div.style.top = ((it.y / ROWS) * 100) + '%';
+          div.style.width = ((it.w / COLS) * 100) + '%';
+          div.style.height = ((it.h / ROWS) * 100) + '%';
+          div.style.backgroundColor = it.color || '#0284c7';
+          // Kullanıcının istediği gibi kroki kutularında dolap adları yazmaz — sadece temiz renkli blok!
+          div.title = it.label || 'Dolap / Raf';
+
+          if (isAdm) {
+            let dragStartX = 0, dragStartY = 0, origX = it.x, origY = it.y, moved = false;
+            div.addEventListener('pointerdown', (ev) => {
+              selectedKrokiId = it.id;
+              dragStartX = ev.clientX; dragStartY = ev.clientY;
+              origX = it.x; origY = it.y; moved = false;
+              try { div.setPointerCapture(ev.pointerId); } catch (_) {}
+            });
+            div.addEventListener('pointermove', (ev) => {
+              if (!div.hasPointerCapture || !div.hasPointerCapture(ev.pointerId)) return;
+              const rect = grid.getBoundingClientRect();
+              const dxCells = Math.round(((ev.clientX - dragStartX) / rect.width) * COLS);
+              const dyCells = Math.round(((ev.clientY - dragStartY) / rect.height) * ROWS);
+              if (dxCells !== 0 || dyCells !== 0) {
+                moved = true;
+                it.x = Math.max(0, Math.min(COLS - it.w, origX + dxCells));
+                it.y = Math.max(0, Math.min(ROWS - it.h, origY + dyCells));
+                div.style.left = ((it.x / COLS) * 100) + '%';
+                div.style.top = ((it.y / ROWS) * 100) + '%';
+              }
+            });
+            div.addEventListener('pointerup', () => {
+              if (moved) { saveKrokiLocal(); renderKrokiGrid(); haptic('tick'); }
+              else { renderKrokiGrid(); }
+            });
+            div.addEventListener('dblclick', () => openKrokiDetailModal(it));
+          } else {
+            div.addEventListener('click', () => { haptic('tick'); openKrokiDetailModal(it); });
+          }
+          grid.appendChild(div);
+        });
+        applyKrokiZoomV69();
+      };
+
+      // Kroki Admin butonlarını yeni çok katlı & 20x26 yapıya bağla
+      function rebindBtn(id, fn) {
+        const el = $(id);
+        if (!el) return;
+        const cl = el.cloneNode(true);
+        el.parentNode.replaceChild(cl, el);
+        cl.addEventListener('click', fn);
+      }
+      function addKrokiItemV69(type, label, w, h, color) {
+        if (!(session && session.role === 'admin')) return;
+        const fl = getCurrentKrokiFloor();
+        const item = { id: 'kr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), type, label, x: 2, y: 2, w, h, rot: 0, barcode: '', format: 'CODE128', color, note: '', products: [] };
+        fl.items.push(item);
+        selectedKrokiId = item.id;
+        saveKrokiLocal(); renderKrokiGrid(); haptic('ok');
+      }
+      function nudgeKrokiV69(dx, dy, dw, dh, rot) {
+        const fl = getCurrentKrokiFloor();
+        const it = fl.items.find(x => x.id === selectedKrokiId);
+        if (!it) return;
+        if (rot) { const t = it.w; it.w = Math.min(18, it.h); it.h = Math.min(24, t); it.rot = it.rot ? 0 : 90; }
+        it.w = Math.max(1, Math.min(16, it.w + dw));
+        it.h = Math.max(1, Math.min(20, it.h + dh));
+        it.x = Math.max(0, Math.min(20 - it.w, it.x + dx));
+        it.y = Math.max(0, Math.min(26 - it.h, it.y + dy));
+        saveKrokiLocal(); renderKrokiGrid(); haptic('tick');
+      }
+      rebindBtn('btnKrAddYatay', () => addKrokiItemV69('yatay_dolap', 'Yatay Dolap', 5, 2, '#0284c7'));
+      rebindBtn('btnKrAddDikey', () => addKrokiItemV69('dikey_dolap', 'Dikey Dolap', 2, 5, '#0891b2'));
+      rebindBtn('btnKrAddRaf', () => addKrokiItemV69('raf', 'Raf', 4, 2, '#d97706'));
+      rebindBtn('btnKrAddKasa', () => addKrokiItemV69('kasa', 'Kasa / Fırın', 4, 3, '#16a34a'));
+      rebindBtn('btnKrMoveLeft', () => nudgeKrokiV69(-1, 0, 0, 0, false));
+      rebindBtn('btnKrMoveRight', () => nudgeKrokiV69(1, 0, 0, 0, false));
+      rebindBtn('btnKrMoveUp', () => nudgeKrokiV69(0, -1, 0, 0, false));
+      rebindBtn('btnKrMoveDown', () => nudgeKrokiV69(0, 1, 0, 0, false));
+      rebindBtn('btnKrGrow', () => nudgeKrokiV69(0, 0, 1, 0, false));
+      rebindBtn('btnKrShrink', () => nudgeKrokiV69(0, 0, -1, 0, false));
+      rebindBtn('btnKrRotate', () => nudgeKrokiV69(0, 0, 0, 0, true));
+      rebindBtn('btnKrDeleteItem', () => {
+        const fl = getCurrentKrokiFloor();
+        fl.items = fl.items.filter(x => x.id !== selectedKrokiId);
+        selectedKrokiId = null;
+        saveKrokiLocal(); renderKrokiGrid(); haptic('warn');
+      });
+      rebindBtn('btnKrEditDetails', () => {
+        const fl = getCurrentKrokiFloor();
+        const it = fl.items.find(x => x.id === selectedKrokiId);
+        if (it) openKrokiDetailModal(it);
+      });
+      rebindBtn('btnKrAddFloor', () => {
+        if (!(session && session.role === 'admin')) return;
+        const nextNum = krokiData.floors.length;
+        const name = (prompt('Yeni kat adı yaz (ör: 1. Kat, Depo Üst, Soğuk Oda):', nextNum + '. Kat') || '').trim();
+        if (!name || blockProfanityIfFound(name)) return;
+        krokiData.floors.push({ id: 'kat_' + Date.now(), name: name.slice(0, 32), items: [] });
+        activeKrokiFloorIdx = krokiData.floors.length - 1;
+        selectedKrokiId = null;
+        saveKrokiLocal(); renderKrokiGrid(); haptic('ok');
+      });
+      rebindBtn('btnKrDelFloor', async () => {
+        if (!(session && session.role === 'admin')) return;
+        if (krokiData.floors.length <= 1) return showToast('En az 1 kat kalmalıdır.');
+        const fl = getCurrentKrokiFloor();
+        const ok = await askConfirmModal({
+          title: 'Katı Sil',
+          message: '"' + fl.name + '" katı ve içindeki tüm dolap/raf yerleşimi silinsin mi?',
+          okText: 'Katı Sil', okClass: 'btn-danger'
+        });
+        if (!ok) return;
+        krokiData.floors.splice(activeKrokiFloorIdx, 1);
+        activeKrokiFloorIdx = Math.max(0, activeKrokiFloorIdx - 1);
+        selectedKrokiId = null;
+        saveKrokiLocal(); renderKrokiGrid(); haptic('warn');
+      });
+      rebindBtn('btnKrZoomOut', () => { krokiZoomPct -= 20; applyKrokiZoomV69(); });
+      rebindBtn('btnKrZoomIn', () => { krokiZoomPct += 20; applyKrokiZoomV69(); });
+      rebindBtn('btnKrZoomFit', () => {
+        const wrap = $('krokiStageWrap');
+        const availW = wrap ? Math.max(260, wrap.clientWidth - 20) : 340;
+        krokiZoomPct = Math.round((availW / 560) * 100);
+        applyKrokiZoomV69();
+      });
+
+      // 6) GÜÇLENDİRİLMİŞ EL TERMİNALİ AKILLI BARKOD / SAYI / KISMİ / SKU ÇÖZÜMLEYİCİ (v69)
+      function resolveHandheldCodeV69(rawCode) {
+        const clean = String(rawCode || '').trim();
+        if (!clean) return null;
+
+        // A) Kayıtlı Raf / Dolap / Fırın barkodu mu?
+        const sbHit = (storeBarcodes || []).find(s => s && String(s.code || '').trim().toLowerCase() === clean.toLowerCase());
+        if (sbHit) return { type: 'store', store: sbHit, code: sbHit.code };
+
+        // B) Tam barkod veya 1-2 hane GTIN kurtarma
+        const exactSmart = resolveBarcodeSmart(clean);
+        if (exactSmart && exactSmart.prod) return { type: 'product', prod: exactSmart.prod, code: exactSmart.code };
+
+        // C) Doğrudan SKU eşleşmesi (MRK.04785, YS3525 vb.)
+        const skuClean = normTr(clean).replace(/\s+/g, '');
+        if (/^(mrk\.?\d{4,6}|ys\d{3,6}|[a-z0-9]{6})$/i.test(skuClean)) {
+          const pSku = catalog.find(p => normTr(p.sku).replace(/\./g, '') === skuClean.replace(/\./g, ''));
+          if (pSku) return { type: 'product', prod: pSku, code: (pSku.barcodes && pSku.barcodes[0]) || pSku.sku };
+        }
+
+        // D) Uzun yapışık el terminali sayılarında (13+ hane) kaydırmalı pencere ile tam EAN-13 / EAN-8 bul!
+        const digits = clean.replace(/\D/g, '');
+        if (digits.length >= 13) {
+          for (const winLen of [14, 13, 8]) {
+            if (digits.length < winLen) continue;
+            for (let s = 0; s <= digits.length - winLen; s++) {
+              const sub = digits.slice(s, s + winLen);
+              const hit = findProductByBarcode(sub);
+              if (hit) return { type: 'product', prod: hit, code: sub };
+            }
+          }
+        }
+
+        // E) Kısmi / Son 6-12 hane veya orta parça kurtarma (KESİN DOĞRULUK: sadece tek ürün varsa direkt aç, 2-5 ürün varsa seçtir!)
+        if (digits.length >= 6 && !isPhoneLikeNumber(digits)) {
+          const trySlices = [];
+          if (digits.length <= 14) trySlices.push(digits);
+          if (digits.length > 8) {
+            trySlices.push(digits.slice(-8));
+            trySlices.push(digits.slice(-7));
+            trySlices.push(digits.slice(-6));
+            trySlices.push(digits.slice(0, 8));
+          } else if (digits.length >= 6) {
+            trySlices.push(digits.slice(-6));
+          }
+          const tried = new Set();
+          for (const sl of trySlices) {
+            if (!sl || sl.length < 6 || tried.has(sl)) continue;
+            tried.add(sl);
+            const matches = [];
+            for (let i = 0; i < catalog.length; i++) {
+              const p = catalog[i];
+              if (!p || !Array.isArray(p.barcodes)) continue;
+              let matchedBc = '';
+              for (let j = 0; j < p.barcodes.length; j++) {
+                const bc = String(p.barcodes[j] || '');
+                if (bc.endsWith(sl) || (sl.length >= 7 && bc.includes(sl))) {
+                  matchedBc = bc; break;
+                }
+              }
+              if (matchedBc) {
+                matches.push({ prod: p, code: matchedBc });
+                if (matches.length > 5) break;
+              }
+            }
+            if (matches.length === 1) {
+              return { type: 'product', prod: matches[0].prod, code: matches[0].code, recovered: true };
+            }
+            if (matches.length >= 2 && matches.length <= 5) {
+              return { type: 'multi', matches, raw: clean };
+            }
+          }
+        }
+        return null;
+      }
+
+      window.__onNativeBarcodeScanned = function(code, candidatesJson) {
+        const primary = String(code || '').trim();
+        let cands = [];
+        try {
+          const arr = candidatesJson ? JSON.parse(candidatesJson) : [];
+          if (Array.isArray(arr)) cands = arr.map(x => String(x || '').trim()).filter(Boolean);
+        } catch (_) {}
+        if (primary && !cands.includes(primary)) cands.unshift(primary);
+        if (!cands.length) return;
+
+        playSound('barkod');
+        haptic('scan');
+        if ($('lastScanFixInput') && $('lastScanFixBar')) {
+          $('lastScanFixInput').value = cands[0];
+          $('lastScanFixBar').classList.add('show');
+        }
+
+        // Tüm adayları en yüksek doğrulukla dene
+        let multiFallback = null;
+        for (let i = 0; i < cands.length; i++) {
+          const res = resolveHandheldCodeV69(cands[i]);
+          if (!res) continue;
+          if (res.type === 'store') {
+            openFsBarcode(res.store.code, res.store.name, (res.store.format || 'CODE128') !== 'QR', res.store.format || 'CODE128');
+            return;
+          }
+          if (res.type === 'product') {
+            selectProduct(res.prod, res.code);
+            if (res.recovered) showToast('Kısmi/Ekran kodu kesin doğrulandı: ' + res.code);
+            return;
+          }
+          if (res.type === 'multi' && !multiFallback) multiFallback = res;
+        }
+        if (multiFallback && typeof handleMultiBarcodeResults === 'function') {
+          handleMultiBarcodeResults(multiFallback.matches.map(m => m.code), 'Ekran Eşleşmeleri');
+          return;
+        }
+        // Hiçbiri eşleşmediyse arama kutusuna da düşmeden barkod ekleme / son okutma düzeltme aç
+        openAddBarcodeModal(cands[0]);
+      };
+
+      // 7) DOSYA DÖNÜŞTÜRÜCÜ — v69 GÖRSEL IZGARA + ARALIK ÇAKIŞMA + EKSİK SAYI KURTARMALI EXCEL MOTORU
+      function detectCanvasTableGridLinesV69(cnv) {
+        const W = cnv.width, H = cnv.height;
+        const ctx = cnv.getContext('2d', { willReadFrequently: true });
+        const d = ctx.getImageData(0, 0, W, H).data;
+        // Yatay ve dikey çizgi yoğunluğu (gri/koyu Excel ızgara çizgileri: lum < 218)
+        const rowDark = new Float32Array(H);
+        const colDark = new Float32Array(W);
+        for (let y = 0; y < H; y++) {
+          let rCnt = 0;
+          for (let x = 0; x < W; x += 2) {
+            const idx = (y * W + x) * 4;
+            const lum = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+            if (lum < 215) rCnt++;
+          }
+          rowDark[y] = rCnt / (W / 2);
+        }
+        for (let x = 0; x < W; x++) {
+          let cCnt = 0;
+          for (let y = 0; y < H; y += 2) {
+            const idx = (y * W + x) * 4;
+            const lum = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+            if (lum < 215) cCnt++;
+          }
+          colDark[x] = cCnt / (H / 2);
+        }
+        const collectLines = (arr, thr, minGap) => {
+          const out = [];
+          let inRun = false, start = 0;
+          for (let i = 0; i < arr.length; i++) {
+            if (arr[i] >= thr && !inRun) { inRun = true; start = i; }
+            else if (arr[i] < thr && inRun) {
+              inRun = false;
+              const mid = Math.round((start + i - 1) / 2);
+              if (!out.length || (mid - out[out.length - 1]) >= minGap) out.push(mid);
+            }
+          }
+          return out;
+        };
+        const hLines = collectLines(rowDark, 0.52, Math.max(16, Math.round(H * 0.018)));
+        const vLines = collectLines(colDark, 0.45, Math.max(24, Math.round(W * 0.025)));
+        return { hLines, vLines, imgData: d, W, H };
+      }
+
+      function cellHasInkPixelsV69(d, W, H, x0, y0, x1, y1) {
+        const padX = Math.max(3, Math.round((x1 - x0) * 0.10));
+        const padY = Math.max(3, Math.round((y1 - y0) * 0.14));
+        const sx0 = Math.max(0, x0 + padX), sx1 = Math.min(W - 1, x1 - padX);
+        const sy0 = Math.max(0, y0 + padY), sy1 = Math.min(H - 1, y1 - padY);
+        if (sx1 <= sx0 + 2 || sy1 <= sy0 + 2) return false;
+        let ink = 0;
+        for (let y = sy0; y <= sy1; y += 2) {
+          for (let x = sx0; x <= sx1; x += 2) {
+            const idx = (y * W + x) * 4;
+            const lum = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+            if (lum < 155) { ink++; if (ink >= 6) return true; }
+          }
+        }
+        return false;
+      }
+
+      async function extractTableGridFromOcrV69(ocrRes, cnv) {
+        const words = (typeof extractWordsFromOcrRes === 'function' ? extractWordsFromOcrRes(ocrRes) : []) || [];
+        const W = cnv ? cnv.width : 1000, H = cnv ? cnv.height : 1000;
+        const items = words.map(w => {
+          const b = w.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
+          const h = Math.max(8, (b.y1 || 0) - (b.y0 || 0));
+          return {
+            text: String(w.text || '').trim(),
+            x0: Number(b.x0 || 0), x1: Number(b.x1 || 0),
+            y0: Number(b.y0 || 0), y1: Number(b.y1 || 0),
+            cx: (Number(b.x0 || 0) + Number(b.x1 || 0)) / 2,
+            cy: (Number(b.y0 || 0) + Number(b.y1 || 0)) / 2,
+            h
+          };
+        }).filter(it => it.text);
+
+        // MOD 1: Görsel Excel/Tablo çizgileri varsa doğrudan gerçek hücre sınırlarını kullan!
+        if (cnv) {
+          const grid = detectCanvasTableGridLinesV69(cnv);
+          if (grid.hLines.length >= 3 && grid.vLines.length >= 2) {
+            const rBounds = grid.hLines.slice();
+            if (rBounds[0] > 28) rBounds.unshift(0);
+            if (H - rBounds[rBounds.length - 1] > 28) rBounds.push(H);
+            const cBounds = grid.vLines.slice();
+            if (cBounds[0] > 24) cBounds.unshift(0);
+            if (W - cBounds[cBounds.length - 1] > 24) cBounds.push(W);
+
+            const nR = rBounds.length - 1, nC = cBounds.length - 1;
+            const table = Array.from({ length: nR }, () => Array.from({ length: nC }, () => []));
+            for (const it of items) {
+              let ri = -1, ci = -1;
+              for (let r = 0; r < nR; r++) { if (it.cy >= rBounds[r] && it.cy <= rBounds[r + 1]) { ri = r; break; } }
+              for (let c = 0; c < nC; c++) { if (it.cx >= cBounds[c] && it.cx <= cBounds[c + 1]) { ci = c; break; } }
+              if (ri >= 0 && ci >= 0) table[ri][ci].push(it);
+            }
+            const outRows = [];
+            let microChecks = 0;
+            for (let r = 0; r < nR; r++) {
+              const rowVals = [];
+              let hasAny = false;
+              for (let c = 0; c < nC; c++) {
+                const cellItems = table[r][c];
+                cellItems.sort((a, b) => (Math.abs(a.cy - b.cy) > a.h * 0.5 ? a.cy - b.cy : a.x0 - b.x0));
+                let val = cellItems.map(x => x.text).join(' ').trim();
+                // Tek haneli/küçük sayı hücresi çizgi yüzünden atlandıysa mikro kırpma + beyaz çerçeveyle yeniden oku!
+                if (!val && microChecks < 28 && cellHasInkPixelsV69(grid.imgData, W, H, cBounds[c], rBounds[r], cBounds[c + 1], rBounds[r + 1])) {
+                  microChecks++;
+                  try {
+                    const cw = Math.max(8, cBounds[c + 1] - cBounds[c] - 6);
+                    const ch = Math.max(8, rBounds[r + 1] - rBounds[r] - 6);
+                    const sub = document.createElement('canvas');
+                    const scale = 2.5;
+                    sub.width = Math.round(cw * scale) + 40;
+                    sub.height = Math.round(ch * scale) + 40;
+                    const sctx = sub.getContext('2d');
+                    sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, sub.width, sub.height);
+                    sctx.drawImage(cnv, cBounds[c] + 3, rBounds[r] + 3, cw, ch, 20, 20, Math.round(cw * scale), Math.round(ch * scale));
+                    const mRes = await runSafeOcrRecognize(sub, 'eng', { tessedit_pageseg_mode: '7' });
+                    val = cleanReadableTextTr((mRes && mRes.data && mRes.data.text) || '').trim();
+                  } catch (_) {}
+                }
+                if (val) hasAny = true;
+                rowVals.push(val);
+              }
+              if (hasAny) outRows.push(rowVals);
+            }
+            if (outRows.length >= 2) return outRows;
+          }
+        }
+
+        // MOD 2: Çizgisiz tablo -> X-aralık çakışma (Interval Overlap) ile sütun hizalama!
+        // (Sağa yaslı sayılarla sola yaslı metinlerin aynı sütunda kalmasını sağlar!)
+        if (!items.length) {
+          const txt = (typeof buildCleanTextFromOcrRes === 'function' ? buildCleanTextFromOcrRes(ocrRes) : '') || '';
+          return txt.split(/\r?\n/).filter(Boolean).map(ln => ln.split(/\t|\s{2,}|\s*\|\s*/).map(s => s.trim()));
+        }
+        const heights = items.map(i => i.h).sort((a, b) => a - b);
+        const medH = heights[Math.floor(heights.length / 2)] || 18;
+        const rowTol = Math.max(9, medH * 0.58);
+        items.sort((a, b) => a.cy - b.cy || a.x0 - b.x0);
+        const rowsRaw = [];
+        for (const it of items) {
+          let hit = null;
+          for (const r of rowsRaw) { if (Math.abs(it.cy - r.cy) <= rowTol) { hit = r; break; } }
+          if (!hit) rowsRaw.push({ cy: it.cy, cells: [it] });
+          else {
+            hit.cells.push(it);
+            hit.cy = (hit.cy * (hit.cells.length - 1) + it.cy) / hit.cells.length;
+          }
+        }
+        rowsRaw.sort((a, b) => a.cy - b.cy);
+
+        const colGapThr = Math.max(18, medH * 1.35);
+        const mergedRows = rowsRaw.map(r => {
+          r.cells.sort((a, b) => a.x0 - b.x0);
+          const segs = [];
+          for (const w of r.cells) {
+            const last = segs[segs.length - 1];
+            const isNumToken = /^[-+]?\d+([.,]\d+)?%?$/.test(w.text);
+            const lastIsNum = last ? /^[-+]?\d+([.,]\d+)?%?$/.test(last.text) : false;
+            // Sayısal tokenları komşu metinle birleştirmemek için daha sıkı eşik kullan
+            const effGap = (isNumToken !== lastIsNum) ? Math.max(10, medH * 0.85) : colGapThr;
+            if (last && (w.x0 - last.x1) <= effGap) {
+              last.text += ' ' + w.text;
+              last.x1 = Math.max(last.x1, w.x1);
+            } else {
+              segs.push({ text: w.text, x0: w.x0, x1: w.x1 });
+            }
+          }
+          return segs;
+        });
+
+        // X aralıklarını birleştirerek gerçek sütun koridorlarını oluştur
+        const allSegs = [];
+        mergedRows.forEach(r => r.forEach(s => allSegs.push({ x0: s.x0, x1: s.x1 })));
+        allSegs.sort((a, b) => a.x0 - b.x0);
+        const colBands = [];
+        for (const s of allSegs) {
+          let placed = false;
+          for (const cb of colBands) {
+            const ov = Math.min(cb.x1, s.x1) - Math.max(cb.x0, s.x0);
+            const minW = Math.max(1, Math.min(cb.x1 - cb.x0, s.x1 - s.x0));
+            if (ov > minW * 0.25) {
+              cb.x0 = Math.min(cb.x0, s.x0);
+              cb.x1 = Math.max(cb.x1, s.x1);
+              placed = true; break;
+            }
+          }
+          if (!placed) colBands.push({ x0: s.x0, x1: s.x1 });
+        }
+        colBands.sort((a, b) => a.x0 - b.x0);
+        if (!colBands.length) return mergedRows.map(r => r.map(s => s.text));
+
+        return mergedRows.map(segs => {
+          const rowOut = new Array(colBands.length).fill('');
+          for (const s of segs) {
+            let bestCi = 0, bestScore = -1e9;
+            const scx = (s.x0 + s.x1) / 2;
+            for (let ci = 0; ci < colBands.length; ci++) {
+              const cb = colBands[ci];
+              const ov = Math.max(0, Math.min(cb.x1, s.x1) - Math.max(cb.x0, s.x0));
+              const dist = Math.abs(scx - (cb.x0 + cb.x1) / 2);
+              const score = ov * 10 - dist;
+              if (score > bestScore) { bestScore = score; bestCi = ci; }
+            }
+            rowOut[bestCi] = rowOut[bestCi] ? (rowOut[bestCi] + ' ' + s.text) : s.text;
+          }
+          return rowOut;
+        });
+      }
+
+      // Açılışta v69 UI başlat
+      renderKrokiGrid();
+      updateFloatDockV69();
 
     })();
   </script>

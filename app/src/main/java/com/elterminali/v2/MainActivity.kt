@@ -3,6 +3,7 @@ package com.elterminali.v2
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
+import android.app.DownloadManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -85,9 +86,11 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
             if (res.resultCode == RESULT_OK) {
                 val code = res.data?.getStringExtra("scanned_code")?.trim().orEmpty()
+                val candsJson = res.data?.getStringExtra("scanned_candidates_json")?.trim().orEmpty()
                 if (code.isNotEmpty()) {
                     val jsSafe = JSONObject.quote(code)
-                    webView.evaluateJavascript("if(window.__onNativeBarcodeScanned) window.__onNativeBarcodeScanned($jsSafe);", null)
+                    val jsCands = JSONObject.quote(candsJson)
+                    webView.evaluateJavascript("if(window.__onNativeBarcodeScanned) window.__onNativeBarcodeScanned($jsSafe, $jsCands);", null)
                 }
             }
         }
@@ -186,8 +189,17 @@ class MainActivity : AppCompatActivity() {
             override fun onPermissionRequest(request: PermissionRequest?) {
                 request ?: return
                 runOnUiThread {
+                    val need = mutableListOf<String>()
                     if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-                        ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.CAMERA), 101)
+                        need.add(Manifest.permission.CAMERA)
+                    }
+                    if (request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
+                        ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        need.add(Manifest.permission.RECORD_AUDIO)
+                    }
+                    if (need.isNotEmpty()) {
+                        ActivityCompat.requestPermissions(this@MainActivity, need.toTypedArray(), 101)
                     }
                     request.grant(request.resources)
                 }
@@ -269,6 +281,27 @@ class MainActivity : AppCompatActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         notifyWebPermissionsChanged()
+        if (requestCode == 103) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                launchSpeechRecognizerNow()
+            } else {
+                Toast.makeText(this, "Sesle yazma için mikrofon izni gerekli", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun launchSpeechRecognizerNow() {
+        try {
+            val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "tr-TR")
+                putExtra(RecognizerIntent.EXTRA_PROMPT, "Konuşun...")
+            }
+            voiceLauncher.launch(i)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Bu cihazda Google Sesle Yazma servisi bulunamadı", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun notifyWebPermissionsChanged() {
@@ -282,6 +315,9 @@ class MainActivity : AppCompatActivity() {
         val needed = mutableListOf<String>()
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             needed.add(Manifest.permission.CAMERA)
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            needed.add(Manifest.permission.RECORD_AUDIO)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -714,15 +750,32 @@ class MainActivity : AppCompatActivity() {
         fun startVoiceInput(targetInputId: String) {
             runOnUiThread {
                 pendingVoiceTargetId = targetInputId
+                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), 103)
+                } else {
+                    launchSpeechRecognizerNow()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestMicPermission() {
+            runOnUiThread {
+                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), 104)
+                } else {
+                    notifyWebPermissionsChanged()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openDownloadsFolder() {
+            runOnUiThread {
                 try {
-                    val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
-                        putExtra(RecognizerIntent.EXTRA_PROMPT, "Konuşun...")
-                    }
-                    voiceLauncher.launch(i)
+                    startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (_: Exception) {
-                    Toast.makeText(this@MainActivity, "Sesle yazma servisi bu cihazda bulunamadı", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, "Dosyalarım -> İndirilenler -> ElTerminali klasöründen açabilirsiniz.", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -1015,6 +1068,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getPermissionChecklistJson(): String {
             val camOk = ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+            val micOk = ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
             val notifOk = getNotificationPermissionStatus() == "granted"
             val exactOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 (getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
@@ -1024,6 +1078,7 @@ class MainActivity : AppCompatActivity() {
             val instOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) packageManager.canRequestPackageInstalls() else true
             return JSONObject().apply {
                 put("camera", camOk)
+                put("mic", micOk)
                 put("notif", notifOk)
                 put("exactAlarm", exactOk)
                 put("batteryOpt", batOk)

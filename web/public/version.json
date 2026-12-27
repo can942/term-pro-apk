@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.27.68",
-  "shortVer": "v68",
-  "notes": "v68: 4 Widget, Kilit Ekranı MP3 Tarzı Kontrol, Hibrit ML Kit Ekran+Barkod Okuyucu, Kuş Bakışı Dükkan Krokisi (BETA), Cihaz Kilidi, Kemal Can maskesi, Gruplu Aktif RKS, Tikli Notlarım, Panel Renkleri, Aşağı İn butonu, İndirilenler/ElTerminali hızlı aç çubuğu ve geliştirilmiş A4/Excel motoru."
+  "build": "2026.12.27.69",
+  "shortVer": "v69",
+  "notes": "v69: Sorunsuz Paneli Kapat + en üste dönüş + doğru ekran hizalama, genişletilmiş Zoom + Çok Katlı Dükkan Krokisi, RKS'de Yarın Kaldırılacak filtresi, ana renkli panel temaları, tek dokunuşlu Notlarım tikleme, üst barda İndirilenler hızlı aç kısayolu, ızgara/sayı tabanlı gelişmiş Excel çevirici, mikrofon izni ve tek otomatik hibrit El Terminali kamerası."
 }

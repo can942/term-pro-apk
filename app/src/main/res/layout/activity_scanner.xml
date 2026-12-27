@@ -10,8 +10,8 @@
         android:layout_height="match_parent" />
 
     <View
-        android:layout_width="300dp"
-        android:layout_height="185dp"
+        android:layout_width="310dp"
+        android:layout_height="190dp"
         android:layout_gravity="center"
         android:background="@drawable/scan_box_bg" />
 
@@ -28,9 +28,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="ML Kit Hibrit Okuyucu"
+            android:text="El Terminali Okuyucu"
             android:textColor="#F8FAFC"
-            android:textSize="15sp"
+            android:textSize="15.5sp"
             android:textStyle="bold" />
 
         <Button
@@ -85,23 +85,12 @@
                 android:progress="0" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/btnScanOcrNow"
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:text="El Terminali Ekranını Hemen Oku (OCR)"
-            android:textSize="13.5sp"
-            android:textStyle="bold"
-            android:backgroundTint="#2563EB"
-            android:textColor="#FFFFFF"
-            android:layout_marginBottom="6dp" />
-
         <TextView
             android:id="@+id/tvScanHint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Barkod, QR veya el terminali ekranındaki rakamları çerçeveye tut — otomatik okur"
+            android:text="Barkod, QR veya el terminali ekranını çerçeveye tut — otomatik okur"
             android:textColor="#E2E8F0"
             android:textSize="12.5sp"
             android:textStyle="bold" />
