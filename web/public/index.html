@@ -6386,7 +6386,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.73');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.74');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -7198,6 +7198,40 @@
           }
         } catch (_) {}
       }
+      function bringTopSearchPanelIntoView(opts) {
+        const cfg = opts || {};
+        // Üst arama çubuğunu kapatabilecek açık modal / tam ekran barkod / alt sayfaları kapat
+        try {
+          document.querySelectorAll('.modal-bg.show, .sheet-bg.show, .imha-search-overlay.show').forEach(el => {
+            if (el.id !== 'loginScreen') el.classList.remove('show');
+          });
+          if ($('barcodeFs') && $('barcodeFs').classList.contains('show')) {
+            $('barcodeFs').classList.remove('show');
+            if ($('fsRotWrap')) $('fsRotWrap').classList.remove('rotated');
+          }
+        } catch (_) {}
+
+        // skipScroll=true ile çağır ki switchMenu sayfayı aşağıdaki #secRks paneline geri kaydırmasın!
+        if (typeof switchMenu === 'function') switchMenu('secRks', true);
+
+        const forceTop = () => {
+          try { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); } catch (_) { window.scrollTo(0, 0); }
+          if (document.documentElement) document.documentElement.scrollTop = 0;
+          if (document.body) document.body.scrollTop = 0;
+          if ($('searchResults')) $('searchResults').scrollTop = 0;
+          if (typeof updateFloatDock === 'function') updateFloatDock();
+        };
+
+        forceTop();
+        requestAnimationFrame(forceTop);
+        setTimeout(forceTop, 70);
+        setTimeout(forceTop, 240);
+
+        if (cfg.focus && $('searchInput')) {
+          try { $('searchInput').focus({ preventScroll: true }); } catch (_) { try { $('searchInput').focus(); } catch (__) {} }
+        }
+      }
+
       window.onNativeWidgetAction = function(act) {
         if (!act) return;
         const a = String(act);
@@ -7207,20 +7241,18 @@
           camCardOpen = true; camUserClosed = false; applyCamCardState();
           startCamera({ silent: false });
         } else if (a === 'mic') {
-          switchMenu('secRks');
+          bringTopSearchPanelIntoView({ focus: true });
           if ($('searchInput')) {
             $('searchInput').value = '';
             $('searchInput').dispatchEvent(new Event('input', { bubbles: true }));
-            $('searchInput').focus();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
           }
           setTimeout(() => {
+            bringTopSearchPanelIntoView({ focus: false });
             if (typeof startMicDictationV71 === 'function') startMicDictationV71('searchInput');
             else if (typeof startMicDictationFor === 'function') startMicDictationFor('searchInput');
           }, 180);
         } else if (a === 'search') {
-          switchMenu('secRks');
-          if ($('searchInput')) { $('searchInput').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+          bringTopSearchPanelIntoView({ focus: true });
         } else if (a === 'store') {
           if ($('btnOpenStoreBarcodes')) $('btnOpenStoreBarcodes').click();
         } else if (a === 'raffle') {
@@ -26724,6 +26756,16 @@
       window.__onNativeVoiceResult = function(targetId, spokenText) {
         const el = $(targetId);
         if (!el || !spokenText) return;
+        if (targetId === 'searchInput') {
+          bringTopSearchPanelIntoView({ focus: false });
+          el.value = String(spokenText).trim();
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          try { el.focus({ preventScroll: true }); } catch (_) { el.focus(); }
+          setTimeout(() => bringTopSearchPanelIntoView({ focus: false }), 120);
+          setTimeout(() => bringTopSearchPanelIntoView({ focus: false }), 320);
+          haptic('ok');
+          return;
+        }
         const cur = String(el.value || '');
         el.value = cur ? (cur.trimEnd() + ' ' + spokenText) : spokenText;
         el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -29087,6 +29129,9 @@
 
       // Mikrofon: Yeni v3.0.x APK'da native mikrofon + izin; eski APK'da tarayıcı ses tanıma yedeği veya net uyarı
       function startMicDictationV71(targetId) {
+        if (targetId === 'searchInput' && typeof bringTopSearchPanelIntoView === 'function') {
+          bringTopSearchPanelIntoView({ focus: false });
+        }
         const info = getNativeBridgeInfoV71();
         if (info.isApk) {
           if (info.hasVoice) {

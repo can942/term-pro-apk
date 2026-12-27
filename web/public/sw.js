@@ -1,4 +1,4 @@
-const CACHE_NAME = 'el-terminali-v2-cache-83';
+const CACHE_NAME = 'el-terminali-v2-cache-84';
 const STATIC_ASSETS = [
   './',
   './index.html',

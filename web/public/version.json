@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.27.73",
-  "shortVer": "v73",
-  "notes": "v73: Tüm 4 widget'a Okut yanına çevrimdışı mikrofonla ürün arama eklendi + Admin şifre kasası (Sheets'ten çekince 1234 sıfırlanma hatası kalıcı çözüldü) + korumalı cihaz kilidi."
+  "build": "2026.12.27.74",
+  "shortVer": "v74",
+  "notes": "v74: Widget veya uygulama içi mikrofonla ürün arandığında ekran otomatik en üste (arama çubuğu ve sonuç paneline) çekilir, açık pencereler kapatılır. APK yeniden kurmaya gerek yoktur."
 }
