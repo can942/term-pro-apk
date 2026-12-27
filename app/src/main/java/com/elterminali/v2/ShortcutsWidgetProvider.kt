@@ -36,6 +36,16 @@ class ShortcutsWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.btnWsScan, scanPi)
 
+            val micPi = PendingIntent.getActivity(
+                context, 339,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra("widget_action", "mic")
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.btnWsMic, micPi)
+
             val slotIds = intArrayOf(
                 R.id.btnWsSlot0, R.id.btnWsSlot1, R.id.btnWsSlot2, R.id.btnWsSlot3, R.id.btnWsSlot4
             )

@@ -61,6 +61,16 @@ class RksWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.btnWidgetScan, scanPi)
 
+            val micIntent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("widget_action", "mic")
+            }
+            val micPi = PendingIntent.getActivity(
+                context, 303, micIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.btnWidgetMic, micPi)
+
             val summary = RksDataStore.computeLiveSummary(context, daysBefore = 0, onlyReturnable = false)
             if (summary.wiped) {
                 views.setTextViewText(R.id.tvWidgetTitle, "El Terminali v2")

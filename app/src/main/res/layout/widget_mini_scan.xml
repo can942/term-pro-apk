@@ -1,18 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/miniScanRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="horizontal"
     android:padding="4dp">
 
     <TextView
         android:id="@+id/btnMiniScan"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="match_parent"
+        android:layout_weight="1.15"
         android:background="@drawable/widget_scan_btn_green"
         android:gravity="center"
         android:text="OKUT"
         android:textColor="#FFFFFF"
-        android:textSize="17sp"
+        android:textSize="16sp"
         android:textStyle="bold" />
-</FrameLayout>
+
+    <TextView
+        android:id="@+id/btnMiniMic"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.85"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/widget_mic_btn"
+        android:gravity="center"
+        android:text="🎤"
+        android:textColor="#FFFFFF"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+</LinearLayout>

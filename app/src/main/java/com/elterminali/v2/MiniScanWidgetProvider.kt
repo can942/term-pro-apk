@@ -31,8 +31,17 @@ class MiniScanWidgetProvider : AppWidgetProvider() {
                 },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+            val micPi = PendingIntent.getActivity(
+                context, 322,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra("widget_action", "mic")
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
             views.setOnClickPendingIntent(R.id.miniScanRoot, scanPi)
             views.setOnClickPendingIntent(R.id.btnMiniScan, scanPi)
+            views.setOnClickPendingIntent(R.id.btnMiniMic, micPi)
             mgr.updateAppWidget(widgetId, views)
         }
     }

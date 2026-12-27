@@ -3,7 +3,7 @@
     <string name="app_name">El Terminali v2</string>
     <string name="widget_name">1. El Terminali — RKS Listesi</string>
     <string name="widget_big_name">2. El Terminali — Büyük Saha</string>
-    <string name="widget_mini_name">3. El Terminali — Mini Okut</string>
+    <string name="widget_mini_name">3. El Terminali — Mini Okut + Mikrofon</string>
     <string name="widget_shortcuts_name">4. El Terminali — Okut + Kısayollar</string>
     <string name="sc_cam_short">Okut</string>
     <string name="sc_cam_long">Kameradan Barkod Okut</string>

@@ -62,12 +62,25 @@
             android:id="@+id/btnBigScan"
             android:layout_width="0dp"
             android:layout_height="56dp"
-            android:layout_weight="1.35"
+            android:layout_weight="1.25"
             android:background="@drawable/widget_scan_btn_green"
             android:gravity="center"
-            android:text="BARKOD OKUT"
+            android:text="OKUT"
             android:textColor="#FFFFFF"
-            android:textSize="16.5sp"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnBigMic"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="0.8"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/widget_mic_btn"
+            android:gravity="center"
+            android:text="🎤"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <TextView
@@ -78,9 +91,9 @@
             android:layout_marginStart="8dp"
             android:background="@drawable/widget_scan_btn"
             android:gravity="center"
-            android:text="RKS LİSTESİ"
+            android:text="RKS"
             android:textColor="#FFFFFF"
-            android:textSize="15sp"
+            android:textSize="15.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

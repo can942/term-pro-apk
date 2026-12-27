@@ -332,7 +332,10 @@ class MainActivity : AppCompatActivity() {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "tr-TR")
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Konuşun...")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Ürün adı veya barkod söyleyin...")
+            if (!isNetworkAvailable()) {
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            }
         }
         try {
             voiceLauncher.launch(intent)
@@ -436,8 +439,11 @@ class MainActivity : AppCompatActivity() {
         }
         val jsSafe = JSONObject.quote(act)
         webView.postDelayed({
-            webView.evaluateJavascript("if(window.onNativeWidgetAction) window.onNativeWidgetAction($jsSafe);", null)
-        }, 450)
+            webView.evaluateJavascript(
+                "(function _runAct(n){if(window.onNativeWidgetAction){window.onNativeWidgetAction($jsSafe);}else if(n>0){setTimeout(function(){_runAct(n-1);},200);}})(15);",
+                null
+            )
+        }, 350)
     }
 
     private fun isNetworkAvailable(): Boolean {
@@ -703,7 +709,7 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 72)
+                put("bridgeVer", 73)
                 put("hasUpdater", true)
                 put("hasVoice", true)
                 put("hasHybridOcr", true)

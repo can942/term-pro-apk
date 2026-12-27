@@ -40,8 +40,17 @@ class BigFieldWidgetProvider : AppWidgetProvider() {
                 },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+            val micPi = PendingIntent.getActivity(
+                context, 313,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra("widget_action", "mic")
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
             views.setOnClickPendingIntent(R.id.bigWidgetRoot, rksPi)
             views.setOnClickPendingIntent(R.id.btnBigScan, scanPi)
+            views.setOnClickPendingIntent(R.id.btnBigMic, micPi)
             views.setOnClickPendingIntent(R.id.btnBigRks, rksPi)
 
             val sum = RksDataStore.computeLiveSummary(context, daysBefore = 0, onlyReturnable = false)

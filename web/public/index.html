@@ -6102,6 +6102,41 @@
             { username: 'kemal', password: '1234', role: 'admin', active: true, sayimExempt: false },
             { username: 'halit', password: '1234', role: 'user', active: true, sayimExempt: false }
           ];
+      function getAdminPassCacheMap() {
+        try {
+          const obj = JSON.parse(localStorage.getItem('et_v2_admin_pass_cache_v73') || '{}');
+          return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+        } catch (_) { return {}; }
+      }
+      function rememberAdminUserPass(username, pass) {
+        const k = normCompact(username);
+        const p = String(pass || '').trim();
+        if (!k || !p || p === '******' || p === '••••' || p === '****') return;
+        const map = getAdminPassCacheMap();
+        map[k] = p;
+        try { localStorage.setItem('et_v2_admin_pass_cache_v73', JSON.stringify(map)); } catch (_) {}
+      }
+      function mergeServerUsersWithPassCache(list) {
+        const cacheMap = getAdminPassCacheMap();
+        let cacheDirty = false;
+        const out = (list || []).map(u => {
+          if (!u || !u.username) return u;
+          const k = normCompact(u.username);
+          const srvPass = String(u.password || '').trim();
+          if (srvPass) {
+            if (cacheMap[k] !== srvPass) { cacheMap[k] = srvPass; cacheDirty = true; }
+            return Object.assign({}, u, { password: srvPass, hasPassword: true });
+          }
+          if (cacheMap[k]) {
+            return Object.assign({}, u, { password: cacheMap[k], hasPassword: true });
+          }
+          return Object.assign({}, u, { password: '', hasPassword: !!(u.hasPassword !== false) });
+        });
+        if (cacheDirty) {
+          try { localStorage.setItem('et_v2_admin_pass_cache_v73', JSON.stringify(cacheMap)); } catch (_) {}
+        }
+        return out;
+      }
       function cleanUserRecord(u) {
         const rawTitle = String((u && u.title) || '').trim();
         const isMgr = (rawTitle === 'Müdür' || rawTitle === 'Müdür Yardımcısı');
@@ -6110,14 +6145,19 @@
         const title = role === 'admin' ? 'Personel Admin' : (isMgr ? rawTitle : 'Personel');
         // KESİN KURAL: Personel Admin asla sayım dışı (Müdür/Yrd.) sayılmaz!
         const exempt = role === 'admin' ? false : (isMgr || !!(u && u.sayimExempt));
+        const rawPass = (u && u.password !== undefined && u.password !== null) ? String(u.password).trim() : '';
         return {
           username: String((u && u.username) || '').trim(),
-          password: String((u && u.password) || '1234'),
+          password: rawPass || (IS_OFFLINE_ONLY ? '1234' : ''),
+          hasPassword: !!(rawPass || (u && u.hasPassword)),
           role,
           title,
           active: !(u && u.active === false),
           sayimExempt: exempt,
-          lastLogin: String((u && u.lastLogin) || '')
+          lastLogin: String((u && u.lastLogin) || ''),
+          deviceLocked: !!(u && u.deviceLocked),
+          deviceModel: String((u && u.deviceModel) || ''),
+          deviceBoundAt: String((u && u.deviceBoundAt) || '')
         };
       }
       function loadOfflineUsersStore() {
@@ -6346,7 +6386,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.72');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.73');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -7166,6 +7206,18 @@
           switchMenu('secRks');
           camCardOpen = true; camUserClosed = false; applyCamCardState();
           startCamera({ silent: false });
+        } else if (a === 'mic') {
+          switchMenu('secRks');
+          if ($('searchInput')) {
+            $('searchInput').value = '';
+            $('searchInput').dispatchEvent(new Event('input', { bubbles: true }));
+            $('searchInput').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          setTimeout(() => {
+            if (typeof startMicDictationV71 === 'function') startMicDictationV71('searchInput');
+            else if (typeof startMicDictationFor === 'function') startMicDictationFor('searchInput');
+          }, 180);
         } else if (a === 'search') {
           switchMenu('secRks');
           if ($('searchInput')) { $('searchInput').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -13389,8 +13441,9 @@
         try {
           const r = await apiPost('saveUser', { targetUser: { username: editPassTargetUser, password: newPass, role: choice.role, title: choice.title, sayimExempt: choice.exempt } });
           if (r && r.ok) {
+            rememberAdminUserPass(editPassTargetUser, newPass);
             if (Array.isArray(r.users)) {
-              cachedAdminUsers = r.users;
+              cachedAdminUsers = mergeServerUsersWithPassCache(r.users);
               localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
               purgeAdminsFromExemptList();
               applyCategorySelectionRules(); renderAdminUsersList(); renderDutyCheckUI();
@@ -13422,7 +13475,7 @@
           const r = await apiPost('deleteUser', { targetUsername: targetName });
           if (r && r.ok) {
             if (Array.isArray(r.users)) {
-              cachedAdminUsers = r.users;
+              cachedAdminUsers = mergeServerUsersWithPassCache(r.users);
               localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
             } else {
               cachedAdminUsers = cachedAdminUsers.filter(x => normCompact(x.username) !== normCompact(targetName));
@@ -13447,7 +13500,7 @@
         box.innerHTML = '';
         cachedAdminUsers.forEach(u => {
           const isShown = revealedPassUsers.has(u.username);
-          const passDisplay = u.password ? (isShown ? u.password : '******') : '(Şifre belirle — tıklayın)';
+          const passDisplay = u.password ? (isShown ? u.password : '******') : (u.hasPassword ? '(Kayıtlı — giriş yapınca veya Düzenle ile görünür)' : '(Şifre belirle — tıklayın)');
           const row = document.createElement('div');
           row.className = 'rks-row';
           row.innerHTML =
@@ -13508,7 +13561,7 @@
               try {
                 const r = await apiPost('saveUser', { targetUser: { username: u.username, active: !u.active } });
                 if (r && Array.isArray(r.users)) {
-                  cachedAdminUsers = r.users; localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
+                  cachedAdminUsers = mergeServerUsersWithPassCache(r.users); localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
                   applyCategorySelectionRules(); renderAdminUsersList(); renderDutyCheckUI(); renderPeriodic();
                 } else loadUsersList();
                 showToast('Kullanıcı ve sayım atama listesi güncellendi.');
@@ -13544,7 +13597,7 @@
         try {
           const res = await apiPost('listUsers', {});
           if (!res || !res.ok) { renderAdminUsersList((res && res.error) || 'Kullanıcılar alınamadı'); return; }
-          cachedAdminUsers = res.users || [];
+          cachedAdminUsers = mergeServerUsersWithPassCache(res.users || []);
           localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
           if (cachedAdminUsers.length > 0) {
             knownUsers = Array.from(new Set(cachedAdminUsers.filter(x => x.active).map(x => x.username)));
@@ -13578,10 +13631,11 @@
         try {
           const r = await apiPost('saveUser', { targetUser: { username, password, role: choice.role, title: choice.title, sayimExempt: choice.exempt, active: true } });
           if (r && r.ok) {
+            rememberAdminUserPass(username, password);
             $('newUserName').value = ''; $('newUserPass').value = '';
             $('newUserRole').value = 'user';
             if (Array.isArray(r.users)) {
-              cachedAdminUsers = r.users; localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
+              cachedAdminUsers = mergeServerUsersWithPassCache(r.users); localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
               purgeAdminsFromExemptList();
               knownUsers = Array.from(new Set(cachedAdminUsers.filter(x => x.active).map(x => x.username)));
               localStorage.setItem('et_v2_known_users', JSON.stringify(knownUsers));
@@ -14065,7 +14119,7 @@
               localStorage.setItem('et_v2_duty_mail_archives_v1', JSON.stringify(dutyMailArchives));
             }
             if (Array.isArray(data.users) && data.users.length > 0) {
-              cachedAdminUsers = data.users; localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
+              cachedAdminUsers = mergeServerUsersWithPassCache(data.users); localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
               renderAdminUsersList(); renderAdminLastLoginsList(); renderDutyCheckUI();
             }
             if (Array.isArray(data.userNames)) {
@@ -19168,6 +19222,7 @@
         offlineUsers = loadOfflineUsersStore();
         const t = offlineUsers.find(x => normCompact(x.username) === normCompact(pwdQrTargetUser));
         if (t) { t.password = np; saveOfflineUsersStore(offlineUsers); renderAdminUsersList(); }
+        rememberAdminUserPass(pwdQrTargetUser, np);
         if (!IS_OFFLINE_ONLY && navigator.onLine) {
           apiPost('saveUser', { targetUser: { username: pwdQrTargetUser, password: np } }).catch(() => {});
         }
@@ -21853,7 +21908,7 @@
         try {
           const r = await apiPost('listUsers', {});
           if (r && r.ok && Array.isArray(r.users)) {
-            saveOfflineUsersStore(r.users);
+            saveOfflineUsersStore(mergeServerUsersWithPassCache(r.users));
             purgeAdminsFromExemptList();
             syncActiveUsersToSayim();
             renderAdminUsersList();
@@ -27059,7 +27114,13 @@
               try {
                 const res = await apiPost('resetDeviceLock', { targetUsername: u.username });
                 if (res && res.ok) {
-                  u.deviceLocked = false; u.deviceModel = '';
+                  if (Array.isArray(res.users)) {
+                    cachedAdminUsers = mergeServerUsersWithPassCache(res.users);
+                    localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
+                  } else {
+                    u.deviceLocked = false; u.deviceModel = '';
+                    localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
+                  }
                   renderAdminUsersList();
                   playSound('kaydet');
                   showToast(res.message || 'Cihaz kilidi sıfırlandı.');
@@ -29001,7 +29062,7 @@
         const txt = $('apkOutdatedText');
         const badge = $('setupBuildBadge');
         const info = getNativeBridgeInfoV71();
-        const isUpToDateCore = !!(info.bridgeVer >= 72 && info.hasVoice && info.hasFolder);
+        const isUpToDateCore = !!(info.bridgeVer >= 73 && info.hasVoice && info.hasFolder);
 
         if (badge) {
           badge.textContent = info.isApk

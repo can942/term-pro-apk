@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.27.72",
-  "shortVer": "v72",
-  "notes": "v72: 7 özel yeni ses dosyası (web + APK raw), tam depo paketi, sürümlü APK release (El_Terminali_v3.0.x.apk + El_Terminali_v2.apk), v72 çekirdek doğrulama, önbelleksiz APK indirme."
+  "build": "2026.12.27.73",
+  "shortVer": "v73",
+  "notes": "v73: Tüm 4 widget'a Okut yanına çevrimdışı mikrofonla ürün arama eklendi + Admin şifre kasası (Sheets'ten çekince 1234 sıfırlanma hatası kalıcı çözüldü) + korumalı cihaz kilidi."
 }
