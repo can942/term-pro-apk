@@ -25,7 +25,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
-  <script src="./sync-config.js?v=2026122983"></script>
+  <script src="./sync-config.js?v=2026122984"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -3764,6 +3764,7 @@
                 </div>
                 <div class="row" style="gap:6px;">
                   <input id="imhaMudurInput" class="input" placeholder="Mağaza Müdürü (ONUR KURUÖZ)" style="flex:1; min-height:40px; font-size:13px !important;" />
+                  <button id="btnMicImhaMudur" class="btn btn-mic-inline" type="button" title="Sesle Yaz (Mikrofon)" style="min-height:40px; min-width:40px;"><svg class="ic ic-sm"><use href="#ic-mic"/></svg></button>
                   <button id="btnImhaClearAll" class="btn btn-sm btn-danger" type="button" style="min-height:40px;">Yeni Tutanak</button>
                 </div>
               </div>
@@ -5105,7 +5106,10 @@
           <button id="btnImhaSoClose" class="btn btn-sm btn-danger" type="button" style="min-height:34px; padding:0 12px;">Kapat</button>
         </div>
       </div>
-      <input id="imhaSoInput" class="input" autocomplete="off" placeholder="Yazarak ara..." style="min-height:46px; font-size:15px !important; margin-bottom:8px;" />
+      <div class="row" style="gap:6px; margin-bottom:8px; align-items:stretch;">
+        <input id="imhaSoInput" class="input" autocomplete="off" placeholder="Yazarak veya mikrofonla ara..." style="flex:1; min-height:46px; font-size:15px !important;" />
+        <button id="btnMicImhaSo" class="btn btn-mic-inline" type="button" title="Sesle Ürün/İsim Söyle (Mikrofon)" style="min-height:46px; min-width:46px;"><svg class="ic"><use href="#ic-mic"/></svg></button>
+      </div>
       <div id="imhaSoActionRow" class="row" style="gap:6px;">
         <div class="imha-stepper" id="imhaSoQtyWrap">
           <button id="btnImhaSoMinus" type="button">−</button>
@@ -7112,7 +7116,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.29.83');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.29.84');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -7250,7 +7254,7 @@
         }
       }
 
-      window.addEventListener('scroll', updateFloatDock, { passive: true });
+      // v84: Eski tekil scroll dinleyicisi kaldırıldı (updateFloatDockUnifiedV76 tek yetkili)
       $('btnFloatTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
       $('btnFloatCollapse').addEventListener('click', () => {
         const act = document.querySelector('.section.active');
@@ -19381,9 +19385,6 @@
 
         trParsedPackets.forEach(pkt => {
           if (pkt._effectivePid) markPacketUsedLocally(pkt._effectivePid);
-          if (pkt._serverPid && !IS_OFFLINE_ONLY && navigator.onLine) {
-            apiPost('consumeTransferPacket', { packetId: pkt._serverPid }).catch(() => {});
-          }
         });
         if (!IS_OFFLINE_ONLY && navigator.onLine) {
           if (isAdmin && newRksForServer.length > 0) {
@@ -19393,12 +19394,14 @@
           } else if (newRksForServer.length > 0 && newRksForServer.length <= 50) {
             newRksForServer.forEach(entry => apiPost('addRks', { entry }).catch(() => enqueueAction('addRks', { entry })));
           }
-          const allMergedSayimServer = [...newSayimForServer, ...updSayimForServer];
-          if (isAdmin && allMergedSayimServer.length > 0) {
-            apiPost('batchUpdatePeriodic', { items: allMergedSayimServer }).then(res => {
-              if (!res || !res.ok) enqueueAction('batchUpdatePeriodic', { items: allMergedSayimServer });
-            }).catch(() => {
-              enqueueAction('batchUpdatePeriodic', { items: allMergedSayimServer });
+          if (isAdmin && newSayimForServer.length > 0) {
+            apiPost('addPeriodicBatch', { items: newSayimForServer }).catch(() => {
+              enqueueAction('addPeriodicBatch', { items: newSayimForServer });
+            });
+          }
+          if (isAdmin && updSayimForServer.length > 0) {
+            updSayimForServer.slice(0, 50).forEach(item => {
+              apiPost('updatePeriodicItem', { item }).catch(() => enqueueAction('updatePeriodicItem', { item }));
             });
           }
         }
@@ -27448,10 +27451,10 @@
         }
         if (!IS_OFFLINE_ONLY) {
           setInterval(() => {
-            if (session && navigator.onLine && !document.hidden && !syncInFlight && (Date.now() - lastSyncMs >= 45000)) {
+            if (session && navigator.onLine && !document.hidden && !syncInFlight && (Date.now() - lastSyncMs >= 60000)) {
               syncAll(true);
             }
-          }, 45000);
+          }, 60000);
         }
       }
 
@@ -28431,8 +28434,7 @@
         if ($('btnFloatBottom')) $('btnFloatBottom').style.display = (hasOpenPanel && canGoDown) ? 'inline-flex' : 'none';
       }
       updateFloatDock = updateFloatDockV69;
-      window.addEventListener('scroll', updateFloatDockV69, { passive: true });
-      window.addEventListener('resize', updateFloatDockV69, { passive: true });
+      // v84: Çakışan v69 scroll/resize dinleyicileri kaldırıldı (updateFloatDockUnifiedV76 tek yetkili)
 
       // Yüzen "Paneli Kapat" butonunu kesin bağla
       if ($('btnFloatCollapse')) {
@@ -35047,6 +35049,39 @@
         oldRun83.parentNode.replaceChild(newRun83, oldRun83);
         newRun83.addEventListener('click', runExwExtractionV83);
       }
+
+      // =========================================================================
+      // v84: İMHA MİKROFON DESTEĞİ (MANUEL / SABİT FIRIN / KATALOG / SORUMLU / MÜDÜR)
+      // =========================================================================
+      rebindBtn('btnMicImhaSo', () => startMicDictationV71('imhaSoInput'));
+      rebindBtn('btnMicImhaMudur', () => startMicDictationV71('imhaMudurInput'));
+
+      const _origOnNativeVoiceV84 = window.__onNativeVoiceResult;
+      window.__onNativeVoiceResult = function(targetId, spokenText) {
+        const cleanSpoken = String(spokenText || '').trim();
+        if (!cleanSpoken) return;
+        if (targetId === 'imhaSoInput') {
+          const el = $('imhaSoInput');
+          if (!el) return;
+          el.value = cleanSpoken;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          if ($('imhaSoList')) $('imhaSoList').scrollTop = 0;
+          try { el.focus(); } catch (_) {}
+          haptic('ok');
+          return;
+        }
+        if (targetId === 'imhaMudurInput') {
+          const el = $('imhaMudurInput');
+          if (!el) return;
+          el.value = cleanSpoken.toLocaleUpperCase('tr-TR');
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          haptic('ok');
+          return;
+        }
+        if (typeof _origOnNativeVoiceV84 === 'function') {
+          return _origOnNativeVoiceV84(targetId, spokenText);
+        }
+      };
     })();
   </script>
 </body>

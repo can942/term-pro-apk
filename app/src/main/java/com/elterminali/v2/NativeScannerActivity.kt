@@ -26,11 +26,13 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import org.json.JSONArray
 import java.util.concurrent.ExecutorService
@@ -44,6 +46,8 @@ class NativeScannerActivity : AppCompatActivity() {
     private lateinit var tvHint: TextView
     private lateinit var cameraExecutor: ExecutorService
     private var camera: Camera? = null
+    private var barcodeScannerClient: BarcodeScanner? = null
+    private var textRecognizerClient: TextRecognizer? = null
     private var torchOn = false
     private val delivered = AtomicBoolean(false)
     private val ocrBusy = AtomicBoolean(false)
@@ -308,8 +312,10 @@ class NativeScannerActivity : AppCompatActivity() {
             val bcOptions = BarcodeScannerOptions.Builder()
                 .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
                 .build()
-            val barcodeScanner = BarcodeScanning.getClient(bcOptions)
-            val textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            try { barcodeScannerClient?.close() } catch (_: Exception) {}
+            try { textRecognizerClient?.close() } catch (_: Exception) {}
+            val barcodeScanner = BarcodeScanning.getClient(bcOptions).also { barcodeScannerClient = it }
+            val textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).also { textRecognizerClient = it }
 
             val analysis = ImageAnalysis.Builder()
                 .setTargetResolution(Size(1920, 1080))
@@ -391,7 +397,9 @@ class NativeScannerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
+        try { barcodeScannerClient?.close(); barcodeScannerClient = null } catch (_: Exception) {}
+        try { textRecognizerClient?.close(); textRecognizerClient = null } catch (_: Exception) {}
         cameraExecutor.shutdown()
+        super.onDestroy()
     }
 }

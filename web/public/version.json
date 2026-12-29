@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.29.83",
-  "shortVer": "v83",
-  "notes": "v83: Boş hücrelerin sahte şüpheli kutu olarak eklenmesi ve tek Excel hücresinin 2-3 boş parçaya bölünmesi (over-slice) sorunu kökten düzeltildi: P70 katı çizgi algılama, kör boşluk bölme kapatma, iç çekirdek karakter mürekkebi kontrolü, 3-bant eğik çizgi temizliği, tek-satır kelime ataması ve Adım 2 canlı satır sayacı."
+  "build": "2026.12.29.84",
+  "shortVer": "v84",
+  "notes": "v84: İmha Tutanağı manuel ekleme, sabit fırın, katalog arama, depo sorumlusu ve mağaza müdürü alanlarına mikrofon eklendi; çakışan scroll/resize dinleyicileri ve eski karşılıksız API çağrıları temizlendi; Android ML Kit/Tesseract bellek sızıntıları, cacheDir önbellek temizliği, dosya adı/origin/APK host güvenlik kontrolleri ve arka plan eşitleme optimizasyonu yapıldı."
 }

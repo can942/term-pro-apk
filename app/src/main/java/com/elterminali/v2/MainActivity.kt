@@ -49,6 +49,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import org.json.JSONArray
 import org.json.JSONObject
@@ -68,6 +69,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingVoiceTargetId: String = ""
     private var activeSpeechRecognizer: SpeechRecognizer? = null
     private var permReqStartedMs: Long = 0L
+    private var mlKitTextRecognizer: TextRecognizer? = null
 
     @Volatile
     private var isCheckingOrUpdating: Boolean = false
@@ -146,6 +148,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         BadgeHelper.ensureChannels(this)
         ensureDownloadsFolderReady()
+        Thread { cleanOldCacheFiles() }.start()
 
         webView = WebView(this)
         setContentView(webView)
@@ -196,6 +199,10 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPermissionRequest(request: PermissionRequest?) {
                 request ?: return
+                if (!isTrustedOriginUri(request.origin)) {
+                    try { request.deny() } catch (_: Exception) {}
+                    return
+                }
                 runOnUiThread {
                     val need = mutableListOf<String>()
                     if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
@@ -308,6 +315,85 @@ class MainActivity : AppCompatActivity() {
             webView.onPause()
             webView.pauseTimers()
         } catch (_: Exception) {}
+    }
+
+    override fun onDestroy() {
+        try {
+            activeSpeechRecognizer?.cancel()
+            activeSpeechRecognizer?.destroy()
+            activeSpeechRecognizer = null
+        } catch (_: Exception) {}
+        try {
+            mlKitTextRecognizer?.close()
+            mlKitTextRecognizer = null
+        } catch (_: Exception) {}
+        try { NativeTesseractHelper.release() } catch (_: Exception) {}
+        super.onDestroy()
+    }
+
+    private fun isTrustedOriginUri(uri: Uri?): Boolean {
+        val host = uri?.host?.lowercase() ?: return false
+        val appHost = Uri.parse(BuildConfig.APP_URL).host?.lowercase() ?: ""
+        return host == appHost || host.endsWith(".pages.dev") || host.endsWith(".workers.dev")
+    }
+
+    private fun isTrustedApkUrl(url: String): Boolean {
+        val u = url.trim()
+        if (!u.startsWith("https://")) return false
+        return try {
+            val parsed = Uri.parse(u)
+            val h = parsed.host?.lowercase() ?: ""
+            val path = parsed.path?.lowercase() ?: ""
+            (h == "github.com" && path.startsWith("/can942/")) ||
+                h == "objects.githubusercontent.com" ||
+                h == "release-assets.githubusercontent.com"
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun sanitizeCacheFileName(raw: String, fallback: String): String {
+        val base = raw.substringAfterLast('/').substringAfterLast('\\')
+            .replace("..", "_")
+            .replace(Regex("[^A-Za-z0-9._\\-ğüşöçıİĞÜŞÖÇ ]"), "_")
+            .trim()
+            .take(80)
+        return if (base.isBlank() || base.startsWith(".")) fallback else base
+    }
+
+    private fun safeCacheFile(rawName: String, fallback: String): File {
+        val safe = sanitizeCacheFileName(rawName, fallback)
+        val f = File(cacheDir, safe)
+        return try {
+            val cDir = cacheDir.canonicalPath
+            val cFile = f.canonicalPath
+            if (cFile.startsWith(cDir + File.separator)) f else File(cacheDir, fallback)
+        } catch (_: Exception) {
+            File(cacheDir, fallback)
+        }
+    }
+
+    private fun cleanOldCacheFiles() {
+        try {
+            val cutoff = System.currentTimeMillis() - 6L * 3600L * 1000L
+            cacheDir.listFiles()?.forEach { f ->
+                if (f.isFile && f.lastModified() < cutoff) {
+                    val n = f.name.lowercase()
+                    if (n.startsWith("cam_") || n.startsWith("ek_") || n.endsWith(".xls") || n.endsWith(".xlsx") || n.endsWith(".et2") || n.endsWith(".jpg") || n.endsWith(".png")) {
+                        try { f.delete() } catch (_: Exception) {}
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
+    @Synchronized
+    private fun getSharedMlKitRecognizer(): TextRecognizer {
+        val cur = mlKitTextRecognizer
+        if (cur != null) return cur
+        val created = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        mlKitTextRecognizer = created
+        return created
     }
 
     private fun refreshNativeBadgeAndWidgets() {
@@ -540,7 +626,7 @@ class MainActivity : AppCompatActivity() {
                 val remoteName = obj.optString("versionName", remoteCode.toString())
                 val apkUrl = obj.optString("apkUrl", "").trim()
 
-                if (remoteCode > BuildConfig.VERSION_CODE && apkUrl.startsWith("https://")) {
+                if (remoteCode > BuildConfig.VERSION_CODE && isTrustedApkUrl(apkUrl)) {
                     runOnUiThread {
                         isCheckingOrUpdating = false
                         if (!isFinishing && !isDestroyed) {
@@ -737,7 +823,7 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 81)
+                put("bridgeVer", 84)
                 put("hasNativeTesseract", true)
                 put("hasUpdater", true)
                 put("hasVoice", true)
@@ -966,7 +1052,7 @@ class MainActivity : AppCompatActivity() {
                     val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                         ?: throw IllegalArgumentException("Görsel çözülemedi")
                     val img = InputImage.fromBitmap(bmp, 0)
-                    val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                    val recognizer = getSharedMlKitRecognizer()
                     recognizer.process(img)
                         .addOnSuccessListener { visionText ->
                             val linesArr = JSONArray()
@@ -1146,10 +1232,12 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun shareExcelViaMail(toEmail: String, subject: String, bodyTxt: String, fileName: String, xmlContent: String) {
-            val f = File(cacheDir, fileName.ifBlank { "rapor.xls" })
-            f.writeText(xmlContent, Charsets.UTF_8)
-            val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
-            shareMailWithUris(toEmail, subject, bodyTxt, arrayListOf(uri))
+            try {
+                val f = safeCacheFile(fileName, "rapor.xls")
+                f.writeText(xmlContent, Charsets.UTF_8)
+                val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
+                shareMailWithUris(toEmail, subject, bodyTxt, arrayListOf(uri))
+            } catch (_: Exception) {}
         }
 
         @JavascriptInterface
@@ -1157,25 +1245,28 @@ class MainActivity : AppCompatActivity() {
             try {
                 val arr = JSONArray(filesJson)
                 val uris = ArrayList<Uri>()
-                for (i in 0 until arr.length()) {
+                val limit = minOf(arr.length(), 15)
+                for (i in 0 until limit) {
                     val o = arr.optJSONObject(i) ?: continue
                     val name = o.optString("name", "ek_${i + 1}")
                     val b64 = o.optString("base64", "")
                     if (b64.isBlank()) continue
-                    val f = File(cacheDir, name)
+                    val f = safeCacheFile(name, "ek_${i + 1}.bin")
                     FileOutputStream(f).use { it.write(Base64.decode(b64, Base64.DEFAULT)) }
                     uris.add(FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f))
                 }
-                shareMailWithUris(toEmail, subject, bodyTxt, uris)
+                if (uris.isNotEmpty()) shareMailWithUris(toEmail, subject, bodyTxt, uris)
             } catch (_: Exception) {}
         }
 
         @JavascriptInterface
         fun shareEt2File(fileName: String, content: String, summary: String) {
-            val f = File(cacheDir, fileName.ifBlank { "paket.et2" })
-            f.writeText(content, Charsets.UTF_8)
-            val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
-            shareUris(listOf(uri), "text/plain", fileName, summary)
+            try {
+                val f = safeCacheFile(fileName, "paket.et2")
+                f.writeText(content, Charsets.UTF_8)
+                val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)
+                shareUris(listOf(uri), "text/plain", f.name, summary)
+            } catch (_: Exception) {}
         }
 
         @JavascriptInterface
