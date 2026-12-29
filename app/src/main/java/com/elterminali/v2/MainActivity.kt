@@ -737,7 +737,7 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 77)
+                put("bridgeVer", 79)
                 put("hasUpdater", true)
                 put("hasVoice", true)
                 put("hasHybridOcr", true)
@@ -1014,6 +1014,9 @@ class MainActivity : AppCompatActivity() {
                                 put("error", err.message ?: "ML Kit hata")
                             }.toString()
                             deliverOcrResult(callbackId, resp)
+                        }
+                        .addOnCompleteListener {
+                            try { if (!bmp.isRecycled) bmp.recycle() } catch (_: Exception) {}
                         }
                 } catch (e: Exception) {
                     val resp = JSONObject().apply {

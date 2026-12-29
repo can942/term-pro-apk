@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.29.78",
-  "shortVer": "v78",
-  "notes": "v78: Evrensel 4 adımlı Fotoğraftan Excel Sihirbazı (günlük hayat + opsiyonel Depo Kataloğu), üst/alt bağımsız noktalı eğimli sütun ayarı + İnce Açı Düzelt, P60 yüksek geçişli satır bulma, vuruş korumalı çizgi silme, tek haneli sayıları kaybetmeyen çapalı büyütülmüş hücre okuma, A4 Tarayıcı sayfa kartlarına tek tık Excel butonu ve modal HTML yapı düzeltmesi."
+  "build": "2026.12.29.79",
+  "shortVer": "v79",
+  "notes": "v79: Yüksek çözünürlüklü (~2000px / 300 DPI) Fotoğraftan Excel motoru, kesintisiz doğal sütun OCR + sadece gerçek mürekkepli eksik hücrelerde çapalı kurtarma (sahte şüpheliler temizlendi), Adım 4'te 1x/1.8x/2.6x yakınlaştırmalı + Orijinal/Kontrast geçişli Büyüteçli Tam Satır Şeridi ve Android yüksek çözünürlüklü OCR bellek koruması (kamera/QR/barkod %100 korundu)."
 }
