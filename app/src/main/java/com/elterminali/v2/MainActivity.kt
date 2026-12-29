@@ -66,6 +66,7 @@ class MainActivity : AppCompatActivity() {
     private var lastVolDownMs: Long = 0L
     private var pendingApkFile: File? = null
     private var pendingVoiceTargetId: String = ""
+    private var activeSpeechRecognizer: SpeechRecognizer? = null
     private var permReqStartedMs: Long = 0L
 
     @Volatile
@@ -95,6 +96,7 @@ class MainActivity : AppCompatActivity() {
                     val jsSafe = JSONObject.quote(code)
                     val jsCands = JSONObject.quote(candsJson)
                     val jsOcr = JSONObject.quote(ocrTxt)
+                    try { webView.onResume(); webView.resumeTimers() } catch (_: Exception) {}
                     webView.evaluateJavascript("if(window.__onNativeBarcodeScanned) window.__onNativeBarcodeScanned($jsSafe, $jsCands, $jsOcr);", null)
                 }
             }
@@ -106,6 +108,7 @@ class MainActivity : AppCompatActivity() {
                 val list = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
                 val spoken = list?.firstOrNull()?.trim().orEmpty()
                 if (spoken.isNotEmpty() && this::webView.isInitialized) {
+            try { webView.onResume(); webView.resumeTimers() } catch (_: Exception) {}
                     val qId = JSONObject.quote(pendingVoiceTargetId)
                     val qTxt = JSONObject.quote(spoken)
                     webView.evaluateJavascript("if(window.__onNativeVoiceResult) window.__onNativeVoiceResult($qId, $qTxt);", null)
@@ -291,7 +294,9 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         try {
-            speechRecognizer?.cancel()
+            activeSpeechRecognizer?.cancel()
+            activeSpeechRecognizer?.destroy()
+            activeSpeechRecognizer = null
             webView.onPause()
             webView.pauseTimers()
         } catch (_: Exception) {}
@@ -369,7 +374,9 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Cihazda ses tanıma motoru kapalı — klavye mikrofonunu kullanabilirsin.", Toast.LENGTH_LONG).show()
                 return
             }
+            activeSpeechRecognizer?.destroy()
             val sr = SpeechRecognizer.createSpeechRecognizer(this)
+            activeSpeechRecognizer = sr
             sr.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
                     Toast.makeText(this@MainActivity, "Dinleniyor... Konuşun", Toast.LENGTH_SHORT).show()
@@ -379,13 +386,13 @@ class MainActivity : AppCompatActivity() {
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() {}
                 override fun onError(error: Int) {
-                    try { sr.destroy() } catch (_: Exception) {}
+                    try { sr.destroy() } catch (_: Exception) {}; if (activeSpeechRecognizer === sr) activeSpeechRecognizer = null
                     Toast.makeText(this@MainActivity, "Ses algılanamadı, tekrar deneyin.", Toast.LENGTH_SHORT).show()
                 }
                 override fun onResults(results: Bundle?) {
                     val list = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     val spoken = list?.firstOrNull()?.trim().orEmpty()
-                    try { sr.destroy() } catch (_: Exception) {}
+                    try { sr.destroy() } catch (_: Exception) {}; if (activeSpeechRecognizer === sr) activeSpeechRecognizer = null
                     if (spoken.isNotEmpty() && this@MainActivity::webView.isInitialized) {
                         val qId = JSONObject.quote(pendingVoiceTargetId)
                         val qTxt = JSONObject.quote(spoken)
@@ -730,7 +737,7 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 76)
+                put("bridgeVer", 77)
                 put("hasUpdater", true)
                 put("hasVoice", true)
                 put("hasHybridOcr", true)

@@ -186,11 +186,21 @@ object BadgeHelper {
         val title = if (urgentCount > 0) "El Terminali • Bugün RKS: $urgentCount" else "El Terminali • Acil RKS Yok"
         val sub = if (topLine.isNotBlank()) topLine else "Okut, Mikrofon, RKS veya Yenile"
 
-        val rv = RemoteViews(ctx.packageName, R.layout.notif_lockbar).apply {
+        val rksLbl = if (urgentCount > 0) "RKS ($urgentCount)" else "RKS"
+        val rvSmall = RemoteViews(ctx.packageName, R.layout.notif_lockbar_collapsed).apply {
+            setTextViewText(R.id.tvLockBarTitle, title)
+            setTextViewText(R.id.tvLockBarTime, nowStr)
+            setTextViewText(R.id.btnLockRks, rksLbl)
+            setOnClickPendingIntent(R.id.btnLockScan, scanPi)
+            setOnClickPendingIntent(R.id.btnLockMic, micPi)
+            setOnClickPendingIntent(R.id.btnLockRks, rksPi)
+            setOnClickPendingIntent(R.id.btnLockRefresh, refreshPi)
+        }
+        val rvBig = RemoteViews(ctx.packageName, R.layout.notif_lockbar).apply {
             setTextViewText(R.id.tvLockBarTitle, title)
             setTextViewText(R.id.tvLockBarTime, nowStr)
             setTextViewText(R.id.tvLockBarSub, sub)
-            setTextViewText(R.id.btnLockRks, if (urgentCount > 0) "RKS ($urgentCount)" else "RKS")
+            setTextViewText(R.id.btnLockRks, rksLbl)
             setOnClickPendingIntent(R.id.btnLockScan, scanPi)
             setOnClickPendingIntent(R.id.btnLockMic, micPi)
             setOnClickPendingIntent(R.id.btnLockRks, rksPi)
@@ -201,8 +211,8 @@ object BadgeHelper {
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText(sub)
-            .setCustomContentView(rv)
-            .setCustomBigContentView(rv)
+            .setCustomContentView(rvSmall)
+            .setCustomBigContentView(rvBig)
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setSilent(true)
             .setOngoing(true)

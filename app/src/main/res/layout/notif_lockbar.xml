@@ -3,10 +3,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingLeft="10dp"
-    android:paddingRight="10dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp"
+    android:paddingLeft="8dp"
+    android:paddingRight="8dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
     android:background="#0F172A">
 
     <LinearLayout
@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="6dp">
+        android:layout_marginBottom="4dp">
 
         <TextView
             android:id="@+id/tvLockBarTitle"
@@ -42,9 +42,9 @@
         android:id="@+id/tvLockBarSub"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Hızlı işlem seçin"
+        android:text="Okut, Mikrofon, RKS veya Yenile"
         android:textColor="#CBD5E1"
-        android:textSize="11sp"
+        android:textSize="11.5sp"
         android:maxLines="1"
         android:ellipsize="end"
         android:layout_marginBottom="7dp" />
@@ -72,7 +72,7 @@
             android:id="@+id/btnLockMic"
             android:layout_width="0dp"
             android:layout_height="34dp"
-            android:layout_weight="1.1"
+            android:layout_weight="1.15"
             android:background="@drawable/lockbar_btn_bg"
             android:gravity="center"
             android:text="Mikrofon"

@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.29.76",
-  "shortVer": "v76",
-  "notes": "v76: 16 maddelik toplu güncelleme — Fotoğraftan temiz Excel tablosu, RKS Kaldırıldı ses/kasma düzeltmesi, Admin tek satır güncel son girişler, Raf/Dolap sesli & yazılı arama, hızlı online işlemler, tek tuş Sesli/Titreşim/Sessiz bildirim modu, 10'lu büyük ve düzenli kısayollar, ekran kapalı pil koruması, üst çentik/panel hizası, otomatik Barkod/QR açıklaması, kavisli çizgi temizliği, takılmayan yan menü, sade mikrofon ikonu ve kilit ekranı çubuğuna Mikrofon eklendi."
+  "build": "2026.12.29.77",
+  "shortVer": "v77",
+  "notes": "v77: 4 adımlı çevrimdışı Fotoğraftan Excel Sihirbazı (4 köşe düzleştirme + sürüklenebilir sütun çizgileri + 19.129 ürünlük katalog kilidi + el yazısı kırpıntı önizleme), A4 Tarayıcı'dan Excel'e Aktar, kilit ekranı çubuğunda dar/geniş görünümde kesilmeyen Okut/Mikrofon/RKS/Yenile, 4 widget'ta vektör mikrofon ikonu ve APK derleme düzeltmesi."
 }

@@ -7,6 +7,8 @@
     <string name="widget_shortcuts_name">4. El Terminali — Okut + Kısayollar</string>
     <string name="sc_cam_short">Okut</string>
     <string name="sc_cam_long">Kameradan Barkod Okut</string>
+    <string name="sc_mic_short">Mikrofon</string>
+    <string name="sc_mic_long">Sesle Ara (Mikrofon)</string>
     <string name="sc_rks_short">Aktif RKS</string>
     <string name="sc_rks_long">Aktif RKS Listesi</string>
     <string name="sc_skt_short">SKT Listesi</string>

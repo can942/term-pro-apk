@@ -14,6 +14,19 @@
         </intent>
     </shortcut>
     <shortcut
+        android:shortcutId="sc_mic"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_mic_short"
+        android:shortcutLongLabel="@string/sc_mic_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.elterminali.v2"
+            android:targetClass="com.elterminali.v2.MainActivity">
+            <extra android:name="widget_action" android:value="mic" />
+        </intent>
+    </shortcut>
+    <shortcut
         android:shortcutId="sc_rks"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"
@@ -37,19 +50,6 @@
             android:targetPackage="com.elterminali.v2"
             android:targetClass="com.elterminali.v2.MainActivity">
             <extra android:name="widget_action" android:value="sayim" />
-        </intent>
-    </shortcut>
-    <shortcut
-        android:shortcutId="sc_notes"
-        android:enabled="true"
-        android:icon="@mipmap/ic_launcher"
-        android:shortcutShortLabel="@string/sc_notes_short"
-        android:shortcutLongLabel="@string/sc_notes_long">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.elterminali.v2"
-            android:targetClass="com.elterminali.v2.MainActivity">
-            <extra android:name="widget_action" android:value="notes" />
         </intent>
     </shortcut>
 </shortcuts>
