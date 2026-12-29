@@ -3,17 +3,18 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
+    android:background="@drawable/lockbar_bg"
     android:paddingLeft="6dp"
     android:paddingRight="6dp"
-    android:paddingTop="3dp"
-    android:paddingBottom="3dp">
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="4dp">
+        android:layout_marginBottom="3dp">
 
         <TextView
             android:id="@+id/tvLockBarTitle"
@@ -22,8 +23,9 @@
             android:layout_weight="1"
             android:text="El Terminali • Acil RKS Yok"
             android:textColor="#F8FAFC"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:ellipsize="end" />
 
@@ -33,7 +35,8 @@
             android:layout_height="wrap_content"
             android:text=""
             android:textColor="#94A3B8"
-            android:textSize="10.5sp"
+            android:textSize="10sp"
+            android:includeFontPadding="false"
             android:paddingLeft="4dp" />
     </LinearLayout>
 
@@ -45,56 +48,84 @@
         <TextView
             android:id="@+id/btnLockScan"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_weight="1"
+            android:layout_height="28dp"
+            android:layout_weight="0.88"
             android:background="@drawable/lockbar_btn_bg"
             android:gravity="center"
+            android:paddingLeft="2dp"
+            android:paddingRight="2dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="11sp"
+            android:autoSizeStepGranularity="0.5sp"
             android:text="Okut"
             android:textColor="#38BDF8"
-            android:textSize="11.5sp"
+            android:textSize="10.5sp"
             android:textStyle="bold"
-            android:maxLines="1"
-            android:layout_marginEnd="4dp" />
+            android:layout_marginEnd="3dp" />
 
         <TextView
             android:id="@+id/btnLockMic"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_weight="1.15"
+            android:layout_height="28dp"
+            android:layout_weight="1.26"
             android:background="@drawable/lockbar_btn_bg"
             android:gravity="center"
+            android:paddingLeft="2dp"
+            android:paddingRight="2dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="11sp"
+            android:autoSizeStepGranularity="0.5sp"
             android:text="Mikrofon"
             android:textColor="#34D399"
-            android:textSize="11.5sp"
+            android:textSize="10.5sp"
             android:textStyle="bold"
-            android:maxLines="1"
-            android:layout_marginEnd="4dp" />
+            android:layout_marginEnd="3dp" />
 
         <TextView
             android:id="@+id/btnLockRks"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_weight="1"
+            android:layout_height="28dp"
+            android:layout_weight="1.06"
             android:background="@drawable/lockbar_btn_bg"
             android:gravity="center"
+            android:paddingLeft="2dp"
+            android:paddingRight="2dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="11sp"
+            android:autoSizeStepGranularity="0.5sp"
             android:text="RKS (0)"
             android:textColor="#FBBF24"
-            android:textSize="11.5sp"
+            android:textSize="10.5sp"
             android:textStyle="bold"
-            android:maxLines="1"
-            android:layout_marginEnd="4dp" />
+            android:layout_marginEnd="3dp" />
 
         <TextView
             android:id="@+id/btnLockRefresh"
             android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_weight="0.95"
+            android:layout_height="28dp"
+            android:layout_weight="0.96"
             android:background="@drawable/lockbar_btn_bg"
             android:gravity="center"
+            android:paddingLeft="2dp"
+            android:paddingRight="2dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="11sp"
+            android:autoSizeStepGranularity="0.5sp"
             android:text="Yenile"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

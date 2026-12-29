@@ -737,7 +737,8 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 79)
+                put("bridgeVer", 81)
+                put("hasNativeTesseract", true)
                 put("hasUpdater", true)
                 put("hasVoice", true)
                 put("hasHybridOcr", true)
@@ -1034,6 +1035,27 @@ class MainActivity : AppCompatActivity() {
                 val qJson = JSONObject.quote(jsonStr)
                 webView.evaluateJavascript("if(window.__nativeOcrCallback) window.__nativeOcrCallback($qId, $qJson);", null)
             }
+        }
+
+        @JavascriptInterface
+        fun ocrTesseractBatchJson(itemsJson: String, callbackId: String) {
+            Thread {
+                val respStr = try {
+                    val arr = JSONArray(itemsJson)
+                    NativeTesseractHelper.recognizeBatch(this@MainActivity, arr).toString()
+                } catch (e: Throwable) {
+                    JSONObject().apply {
+                        put("ok", false)
+                        put("fallback", true)
+                        put("error", e.message ?: "Tesseract batch hata")
+                    }.toString()
+                }
+                runOnUiThread {
+                    val qId = JSONObject.quote(callbackId)
+                    val qJson = JSONObject.quote(respStr)
+                    webView.evaluateJavascript("if(window.__nativeTessCallback) window.__nativeTessCallback($qId, $qJson);", null)
+                }
+            }.start()
         }
 
         @JavascriptInterface

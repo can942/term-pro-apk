@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.29.80",
-  "shortVer": "v80",
-  "notes": "v80: Fotoğraftan Excel Sihirbazı'nda 4 adım sekmesine (1. Köşe / 2. Çizgiler / 3. Okuma / 4. Kontrol) tek dokunuşla ileri-geri geçiş eklendi; mevcut galeri akışını ve QR/barkod kamerasını bozmadan canlı paralellik terazisi, netlik/ışık uyarısı, flaş ve çoklu parça (Üst+Alt) çekim destekli 'Kameradan Anında Excel' eklendi."
+  "build": "2026.12.29.81",
+  "shortVer": "v81",
+  "notes": "v81: Native C++ Tesseract (tesseract4android) rakam kilitli OCR + Kare Blok düzeltmesi (1:16 ezilme bitti), Fotoğraftan Sayım çoklu fotoğraf okuma hatası ve bellek sızıntısı düzeltmesi, kilit ekranı çubuğu ve 4 widget'ta Okut/Mikrofon/RKS/Yenile taşma/sığma düzeltmesi, Aktif RKS için 2 ayrı renk seçimi (Pencere + Ürün Kartı)."
 }

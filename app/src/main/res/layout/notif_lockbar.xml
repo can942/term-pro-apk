@@ -3,18 +3,18 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingLeft="8dp"
-    android:paddingRight="8dp"
+    android:background="@drawable/lockbar_bg"
+    android:paddingLeft="7dp"
+    android:paddingRight="7dp"
     android:paddingTop="6dp"
-    android:paddingBottom="6dp"
-    android:background="#0F172A">
+    android:paddingBottom="6dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginBottom="4dp">
+        android:layout_marginBottom="3dp">
 
         <TextView
             android:id="@+id/tvLockBarTitle"
@@ -23,8 +23,9 @@
             android:layout_weight="1"
             android:text="El Terminali • Acil RKS Yok"
             android:textColor="#F8FAFC"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:ellipsize="end" />
 
@@ -34,8 +35,9 @@
             android:layout_height="wrap_content"
             android:text=""
             android:textColor="#94A3B8"
-            android:textSize="11sp"
-            android:paddingLeft="6dp" />
+            android:textSize="10.5sp"
+            android:includeFontPadding="false"
+            android:paddingLeft="5dp" />
     </LinearLayout>
 
     <TextView
@@ -44,10 +46,11 @@
         android:layout_height="wrap_content"
         android:text="Okut, Mikrofon, RKS veya Yenile"
         android:textColor="#CBD5E1"
-        android:textSize="11.5sp"
+        android:textSize="11sp"
+        android:includeFontPadding="false"
         android:maxLines="1"
         android:ellipsize="end"
-        android:layout_marginBottom="7dp" />
+        android:layout_marginBottom="6dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -57,56 +60,84 @@
         <TextView
             android:id="@+id/btnLockScan"
             android:layout_width="0dp"
-            android:layout_height="34dp"
-            android:layout_weight="1"
+            android:layout_height="32dp"
+            android:layout_weight="0.88"
             android:background="@drawable/lockbar_btn_bg"
             android:gravity="center"
+            android:paddingLeft="3dp"
+            android:paddingRight="3dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8.5sp"
+            android:autoSizeMaxTextSize="11.5sp"
+            android:autoSizeStepGranularity="0.5sp"
             android:text="Okut"
             android:textColor="#38BDF8"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
-            android:maxLines="1"
-            android:layout_marginEnd="5dp" />
+            android:layout_marginEnd="4dp" />
 
         <TextView
             android:id="@+id/btnLockMic"
             android:layout_width="0dp"
-            android:layout_height="34dp"
-            android:layout_weight="1.15"
+            android:layout_height="32dp"
+            android:layout_weight="1.26"
             android:background="@drawable/lockbar_btn_bg"
             android:gravity="center"
+            android:paddingLeft="3dp"
+            android:paddingRight="3dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8.5sp"
+            android:autoSizeMaxTextSize="11.5sp"
+            android:autoSizeStepGranularity="0.5sp"
             android:text="Mikrofon"
             android:textColor="#34D399"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
-            android:maxLines="1"
-            android:layout_marginEnd="5dp" />
+            android:layout_marginEnd="4dp" />
 
         <TextView
             android:id="@+id/btnLockRks"
             android:layout_width="0dp"
-            android:layout_height="34dp"
-            android:layout_weight="1"
+            android:layout_height="32dp"
+            android:layout_weight="1.06"
             android:background="@drawable/lockbar_btn_bg"
             android:gravity="center"
+            android:paddingLeft="3dp"
+            android:paddingRight="3dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8.5sp"
+            android:autoSizeMaxTextSize="11.5sp"
+            android:autoSizeStepGranularity="0.5sp"
             android:text="RKS (0)"
             android:textColor="#FBBF24"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
-            android:maxLines="1"
-            android:layout_marginEnd="5dp" />
+            android:layout_marginEnd="4dp" />
 
         <TextView
             android:id="@+id/btnLockRefresh"
             android:layout_width="0dp"
-            android:layout_height="34dp"
-            android:layout_weight="0.95"
+            android:layout_height="32dp"
+            android:layout_weight="0.96"
             android:background="@drawable/lockbar_btn_bg"
             android:gravity="center"
+            android:paddingLeft="3dp"
+            android:paddingRight="3dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8.5sp"
+            android:autoSizeMaxTextSize="11.5sp"
+            android:autoSizeStepGranularity="0.5sp"
             android:text="Yenile"
             android:textColor="#E2E8F0"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
+            android:textSize="11sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

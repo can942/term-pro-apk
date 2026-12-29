@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_bg"
-    android:padding="12dp">
+    android:padding="11dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,8 +20,9 @@
             android:layout_weight="1"
             android:text="El Terminali • RKS"
             android:textColor="#F1F5F9"
-            android:textSize="14.5sp"
+            android:textSize="14sp"
             android:textStyle="bold"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:ellipsize="end" />
 
@@ -29,27 +30,36 @@
             android:id="@+id/tvWidgetBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="6dp"
             android:background="@drawable/badge_ok_pill"
             android:paddingLeft="9dp"
             android:paddingRight="9dp"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:includeFontPadding="false"
             android:text="Bugün: 0"
             android:textColor="#FFFFFF"
-            android:textSize="12sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        android:orientation="horizontal">
 
         <TextView
             android:id="@+id/btnWidgetScan"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginStart="5dp"
-            android:background="@drawable/widget_scan_btn"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1.3"
+            android:background="@drawable/widget_scan_btn_green"
             android:gravity="center"
-            android:minWidth="56dp"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
             android:text="OKUT"
             android:textColor="#FFFFFF"
             android:textSize="13sp"
@@ -57,11 +67,12 @@
 
         <ImageView
             android:id="@+id/btnWidgetMic"
-            android:layout_width="38dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="5dp"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="0.7"
+            android:layout_marginStart="6dp"
             android:background="@drawable/widget_mic_btn"
-            android:padding="7dp"
+            android:padding="6dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_widget_mic"
             android:contentDescription="Mikrofon" />
@@ -71,10 +82,10 @@
         android:id="@+id/tvWidgetLine1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="9dp"
+        android:layout_marginTop="8dp"
         android:text="Bugün kaldırılacak RKS ürünü yok."
         android:textColor="#F8FAFC"
-        android:textSize="14sp"
+        android:textSize="13.5sp"
         android:textStyle="bold"
         android:maxLines="1"
         android:ellipsize="end" />
@@ -83,10 +94,10 @@
         android:id="@+id/tvWidgetLine2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="3dp"
         android:text=""
         android:textColor="#CBD5E1"
-        android:textSize="13.5sp"
+        android:textSize="13sp"
         android:maxLines="1"
         android:ellipsize="end" />
 
@@ -94,10 +105,10 @@
         android:id="@+id/tvWidgetLine3"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="3dp"
         android:text=""
         android:textColor="#CBD5E1"
-        android:textSize="13.5sp"
+        android:textSize="13sp"
         android:maxLines="1"
         android:ellipsize="end" />
 
@@ -105,10 +116,10 @@
         android:id="@+id/tvWidgetLine4"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="3dp"
         android:text=""
         android:textColor="#94A3B8"
-        android:textSize="13sp"
+        android:textSize="12.5sp"
         android:maxLines="1"
         android:ellipsize="end" />
 
@@ -116,10 +127,10 @@
         android:id="@+id/tvWidgetFooter"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
+        android:layout_marginTop="6dp"
         android:text="Açmak için dokun • Çevrimdışı güncel"
         android:textColor="#64748B"
-        android:textSize="11.5sp"
+        android:textSize="11sp"
         android:maxLines="1"
         android:ellipsize="end" />
 </LinearLayout>

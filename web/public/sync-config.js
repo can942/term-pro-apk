@@ -1,6 +1,6 @@
 window.APP_CONFIG = {
   APP_VERSION: 'v2',
-  APP_BUILD: '2026.12.29.80',
+  APP_BUILD: '2026.12.29.81',
   OFFLINE_ONLY: false,
   GAS_URL: 'https://script.google.com/macros/s/AKfycbxR-zgLWX77_g3v2UDn1J_fxj0uVA4fU24Mu8UX5YM4AR0VlwDIFWON9E1_wF4Mnti-/exec',
   PKT_API_URL: '',

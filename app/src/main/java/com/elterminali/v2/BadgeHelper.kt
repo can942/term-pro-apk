@@ -186,7 +186,11 @@ object BadgeHelper {
         val title = if (urgentCount > 0) "El Terminali • Bugün RKS: $urgentCount" else "El Terminali • Acil RKS Yok"
         val sub = if (topLine.isNotBlank()) topLine else "Okut, Mikrofon, RKS veya Yenile"
 
-        val rksLbl = if (urgentCount > 0) "RKS ($urgentCount)" else "RKS"
+        val rksLbl = when {
+            urgentCount > 99 -> "RKS 99+"
+            urgentCount > 0 -> "RKS ($urgentCount)"
+            else -> "RKS"
+        }
         val rvSmall = RemoteViews(ctx.packageName, R.layout.notif_lockbar_collapsed).apply {
             setTextViewText(R.id.tvLockBarTitle, title)
             setTextViewText(R.id.tvLockBarTime, nowStr)

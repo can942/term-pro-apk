@@ -3,8 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 314
-val autoVersionName = project.findProperty("versionName")?.toString() ?: "3.0.4"
+val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 315
+val autoVersionName = project.findProperty("versionName")?.toString() ?: "3.0.5"
 
 android {
     namespace = "com.elterminali.v2"
@@ -64,6 +64,9 @@ dependencies {
     // Google ML Kit (%100 Çevrimdışı & Ücretsiz Yerel OCR + Barkod)
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:barcode-scanning:17.3.0")
+
+    // Native C++ Tesseract OCR (Sayı / Tablo Hücrelerinde Rakam Kilidi — %100 Çevrimdışı)
+    implementation("cz.adaptech.android:tesseract4android:4.7.0")
 
     // CameraX (Hızlı El Terminali Barkod + Ekran OCR Okuyucu)
     val cameraxVersion = "1.3.4"
