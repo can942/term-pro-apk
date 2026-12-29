@@ -154,7 +154,7 @@
     .login-screen.show { display: flex; }
     .login-box {
       background: var(--card); border: var(--bw) solid var(--border);
-      border-top: 4px solid var(--accent); border-radius: var(--radius);
+      border-radius: var(--radius);
       width: 100%; max-width: 390px; padding: 24px 20px; box-shadow: var(--shadow);
     }
     .remember-row {
@@ -322,21 +322,21 @@
       border-radius: var(--radius); padding: var(--card-pad); margin-bottom: 12px;
       width: 100%; box-shadow: var(--shadow);
     }
-    .panel-cam { border-top: 4px solid var(--p-cam); }
+    .panel-cam { border-color: rgba(99,102,241,.38); }
     .panel-cam .p-icon { background: rgba(99,102,241,.18); color: #818cf8; }
-    .panel-prod { border-top: 4px solid var(--p-prod); }
+    .panel-prod { border-color: rgba(16,185,129,.38); }
     .panel-prod .p-icon { background: rgba(16,185,129,.18); color: #34d399; }
-    .panel-rks { border-top: 4px solid var(--p-rks); }
+    .panel-rks { border-color: rgba(245,158,11,.38); }
     .panel-rks .p-icon { background: rgba(245,158,11,.18); color: #fbbf24; }
-    .panel-sayim { border-top: 4px solid var(--p-sayim); }
+    .panel-sayim { border-color: rgba(139,92,246,.38); }
     .panel-sayim .p-icon { background: rgba(139,92,246,.18); color: #c4b5fd; }
-    .panel-rksnotif { border-top: 4px solid var(--p-rksnotif); }
+    .panel-rksnotif { border-color: rgba(14,165,233,.38); }
     .panel-rksnotif .p-icon { background: rgba(14,165,233,.18); color: #38bdf8; }
-    .panel-alarm { border-top: 4px solid var(--p-alarm); }
+    .panel-alarm { border-color: rgba(244,63,94,.38); }
     .panel-alarm .p-icon { background: rgba(244,63,94,.18); color: #fb7185; }
-    .panel-admin { border-top: 4px solid var(--p-admin); }
+    .panel-admin { border-color: rgba(234,179,8,.38); }
     .panel-admin .p-icon { background: rgba(234,179,8,.18); color: #facc15; }
-    .panel-note { border-top: 4px solid var(--p-note); }
+    .panel-note { border-color: rgba(20,184,166,.38); }
     .panel-note .p-icon { background: rgba(20,184,166,.18); color: #2dd4bf; }
 
     .p-icon {
@@ -521,8 +521,8 @@
       padding: 8px 9px; border-radius: 10px; background: var(--input-bg);
       border: 1px solid var(--border); margin-bottom: 6px;
     }
-    .duty-staff-row.st-done { border-left: 4px solid var(--ok); }
-    .duty-staff-row.st-not { border-left: 4px solid var(--danger); }
+    .duty-staff-row.st-done { border-color: rgba(34,197,94,.55); background: rgba(34,197,94,.07); }
+    .duty-staff-row.st-not { border-color: rgba(239,68,68,.55); background: rgba(239,68,68,.07); }
     .duty-staff-top {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
@@ -611,8 +611,8 @@
       padding: 7px 8px; border-radius: 9px; background: var(--card);
       border: 1px solid var(--border); margin-top: 6px;
     }
-    .manual-review-item.pending { border-left: 4px solid var(--warn); }
-    .manual-review-item.approved { border-left: 4px solid var(--ok); }
+    .manual-review-item.pending { border-color: rgba(245,158,11,.55); background: rgba(245,158,11,.07); }
+    .manual-review-item.approved { border-color: rgba(34,197,94,.55); background: rgba(34,197,94,.07); }
     .menu-btn[data-sec="secAlarms"].active { background: var(--p-alarm); color: #fff; border-color: transparent; }
     .menu-btn[data-sec="secAdmin"].active { background: var(--p-admin); color: #422006; border-color: transparent; }
     .menu-btn.span2 { grid-column: span 2; }
@@ -643,9 +643,9 @@
       padding: 11px 12px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border);
       margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px;
     }
-    .rks-row.urgent { border-left: 4px solid var(--danger); }
-    .rks-row.soon { border-left: 4px solid var(--warn); }
-    .rks-row.safe { border-left: 4px solid var(--ok); }
+    .rks-row.urgent { border-color: rgba(239,68,68,.62); background: rgba(239,68,68,.08); }
+    .rks-row.soon { border-color: rgba(245,158,11,.58); background: rgba(245,158,11,.07); }
+    .rks-row.safe { border-color: rgba(34,197,94,.42); }
     .rks-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .rks-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
@@ -743,7 +743,7 @@
     .ocr-hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
 
     .multi-scan-bar {
-      display: none; border-top: 4px solid var(--p-search);
+      display: none; border-color: rgba(6,182,212,.45);
     }
     .multi-scan-bar.show { display: block; }
     .multi-scan-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
@@ -1181,7 +1181,7 @@
     #menuAdmin.active svg { color: #422006; stroke: #422006; }
     .imha-hero {
       background: var(--input-bg); color: var(--text);
-      border: 1.5px solid var(--border); border-left: 5px solid #f97316;
+      border: 1.5px solid rgba(249,115,22,.55);
       border-radius: 14px; padding: 12px 13px; margin-bottom: 11px; box-shadow: none;
     }
     .imha-stat-pill {
@@ -1661,8 +1661,8 @@
     .pc-item-card.checked {
       border-color: rgba(34,197,94,.55); background: rgba(34,197,94,.08); opacity: .78;
     }
-    .pc-item-card.warn-match { border-left: 4px solid var(--warn); }
-    .pc-item-card.exact-match { border-left: 4px solid var(--accent); }
+    .pc-item-card.warn-match { border-color: rgba(245,158,11,.58); background: rgba(245,158,11,.07); }
+    .pc-item-card.exact-match { border-color: rgba(56,189,248,.58); background: rgba(56,189,248,.07); }
     .pc-stock-pill {
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 44px; padding: 4px 10px; border-radius: 10px;
@@ -1797,7 +1797,7 @@
     .pc-part-divider {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 8px 11px; margin: 10px 0 8px; border-radius: 10px;
-      background: var(--card2); border-left: 4px solid var(--accent);
+      background: var(--card2); border: 1px solid rgba(56,189,248,.42);
     }
     .pc-part-divider:first-child { margin-top: 2px; }
     .pc-item-card {
@@ -2172,6 +2172,137 @@
       padding: 8px 10px; border-radius: 10px; background: var(--input-bg);
       border: 1px solid var(--border); margin-bottom: 6px;
     }
+
+    /* ==================== v76 UI / UX DÜZENLEMELERİ ==================== */
+    /* Madde 11: Üst çentiğe tam hizalama ve panellerin ekrana sığması */
+    html, body {
+      padding-top: 0 !important;
+    }
+    .topbar {
+      top: 0 !important;
+      padding-top: calc(8px + env(safe-area-inset-top)) !important;
+      z-index: 65 !important;
+    }
+    .quick-dock {
+      position: sticky;
+      top: var(--topbar-h, 52px);
+      z-index: 50;
+    }
+    body.panel-open-v76 .quick-dock {
+      position: relative !important;
+      top: auto !important;
+      z-index: 15 !important;
+    }
+    .modal-bg {
+      padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)) !important;
+    }
+    .modal {
+      max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 18px) !important;
+    }
+    .sheet-bg.sheet-top {
+      padding: env(safe-area-inset-top) 6px 0 !important;
+    }
+    .sheet-bg.sheet-top .sheet-box {
+      max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 10px) !important;
+      border-radius: 0 0 12px 12px !important;
+    }
+    .section.active > .card {
+      scroll-margin-top: calc(var(--topbar-h, 52px) + 6px) !important;
+    }
+
+    /* Madde 8 & 9: 10 Kısayol — 1 tık büyük butonlar, yan yana sığdıkça + alt alta düzenli akış */
+    .quick-shortcuts-bar {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      align-content: flex-start !important;
+      gap: 7px !important;
+      margin-top: 8px !important;
+      overflow-x: visible !important;
+      padding-bottom: 2px !important;
+    }
+    .qs-chip {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      flex: 0 0 auto !important;
+      width: auto !important;
+      min-height: 38px !important;
+      padding: 6px 12px !important;
+      border-radius: 10px !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+      max-width: 100% !important;
+    }
+    .qs-chip .qs-tag {
+      font-size: 10px !important;
+      padding: 2px 6px !important;
+      border-radius: 6px !important;
+    }
+
+    /* Madde 7: Tek tuş Sesli / Titreşim / Sessiz seçici */
+    .alert-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .alert-mode-btn {
+      min-height: 40px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .alert-mode-btn.active {
+      border-color: var(--accent);
+      background: rgba(56,189,248,.18);
+      color: var(--text);
+    }
+    .alert-mode-btn[data-amode="vibrate"].active {
+      border-color: var(--warn);
+      background: rgba(245,158,11,.18);
+      color: var(--warn);
+    }
+    .alert-mode-btn[data-amode="silent"].active {
+      border-color: var(--danger);
+      background: rgba(239,68,68,.18);
+      color: var(--danger);
+    }
+
+    /* Madde 15: Sade çizgisel mikrofon butonu */
+    .btn-mic-inline {
+      min-width: 42px !important;
+      min-height: 40px !important;
+      padding: 0 10px !important;
+      border-radius: 10px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      color: var(--text) !important;
+    }
+    .btn-mic-inline svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Madde 13: Kart kenarlarında yarım/kavisli şeritleri sıfırla */
+    .note-card {
+      border-left-width: var(--bw, 1px) !important;
+    }
   </style>
 
 
@@ -2216,6 +2347,7 @@
     <symbol id="ic-photo-count" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/><path d="M7 16h4"/><circle cx="16.5" cy="14.5" r="2.5"/></symbol>
     <symbol id="ic-convert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
     <symbol id="ic-doc-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h3"/><path d="M20 7V4h-3"/><path d="M4 17v3h3"/><path d="M20 17v3h-3"/><rect x="7" y="7" width="10" height="10" rx="1"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="13" y2="14"/></symbol>
+    <symbol id="ic-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></symbol>
   </svg>
 
   <!-- Opak Giriş Ekranı (Google Şifre Kaydı + Sadece İsim, Büyük/Küçük Harf Duyarsız) -->
@@ -2471,7 +2603,7 @@
         </div>
       </div>
 
-      <div class="rks-row" style="margin-bottom:10px; border-left:4px solid var(--accent);">
+      <div class="rks-row" style="margin-bottom:10px;">
         <strong>Arka Plan Deseni / Fotoğraf</strong>
         <div class="choice-grid" id="bgStyleChoiceGrid">
           <button type="button" class="choice-btn" data-bg-pick="none">Düz</button>
@@ -2497,7 +2629,7 @@
         </div>
       </div>
 
-      <div class="rks-row" style="margin-bottom:10px; border-left:4px solid var(--purple);">
+      <div class="rks-row" style="margin-bottom:10px;">
         <div class="rks-row-top">
           <strong>Panel Arka Plan Renkleri</strong>
           <button id="btnResetPanelColors" class="btn btn-sm" type="button" style="min-height:28px; font-size:11px;">Sıfırla</button>
@@ -2515,7 +2647,7 @@
         </div>
       </div>
 
-      <div class="rks-row" style="margin-bottom:10px; border-left:4px solid var(--p-rksnotif);">
+      <div class="rks-row" style="margin-bottom:10px;">
         <div class="rks-row-top">
           <div>
             <strong>3. Kişisel RKS Bildirim Zamanlayıcısı</strong>
@@ -2542,7 +2674,7 @@
         </div>
       </div>
 
-      <div class="rks-row" style="margin-bottom:10px; border-left:4px solid var(--accent);">
+      <div class="rks-row" style="margin-bottom:10px;">
         <strong>5. Saha Konforu &amp; Titreşim</strong>
         <div class="toggle-row">
           <span>Akıllı Titreşim (Okuma / Onay / Uyarı / Kura)</span>
@@ -2575,7 +2707,7 @@
         </div>
       </div>
 
-      <div id="setupTransferCard" class="rks-row" style="margin-bottom:10px; border-left:4px solid var(--ok); display:none;">
+      <div id="setupTransferCard" class="rks-row" style="margin-bottom:10px; display:none;">
         <div class="rks-row-top">
           <strong>6. Link Dağıt ve Al (Admin)</strong>
         </div>
@@ -2641,7 +2773,7 @@
             <input id="searchInput" class="input" placeholder="Ürün adı, barkod veya SKU ara..." autocomplete="off" style="padding-right:42px;" />
             <button id="btnClearSearch" class="search-clear" type="button" title="Temizle"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
           </div>
-          <button id="btnMicSearch" class="btn btn-mic-inline" type="button" title="Sesle Yaz (Mikrofon)" style="min-height:44px; min-width:42px;">🎤</button>
+          <button id="btnMicSearch" class="btn btn-mic-inline" type="button" title="Sesle Ara (Mikrofon)" style="min-height:44px; min-width:44px;"><svg class="ic"><use href="#ic-mic"/></svg></button>
 <button id="btnQuickScanTop" type="button" style="display:none !important;"></button>
         </div>
         <div id="searchResults" class="search-results"></div>
@@ -2765,7 +2897,7 @@
 
         <div class="row" style="gap:6px; margin-top:8px;">
           <input id="rksNoteInput" class="input" placeholder="Opsiyonel not (raf, adet, koridor vb.)" style="flex:1;" />
-          <button id="btnMicRksNote" class="btn btn-mic-inline" type="button" title="Sesle Not Yaz">🎤</button>
+          <button id="btnMicRksNote" class="btn btn-mic-inline" type="button" title="Sesle Not Yaz"><svg class="ic"><use href="#ic-mic"/></svg></button>
         </div>
 
         <div class="grid2" style="margin-top:10px;">
@@ -4159,7 +4291,7 @@
             <div class="sub-block" style="padding:10px; margin-bottom:10px;">
               <div class="row" style="gap:6px; margin-bottom:6px;">
                 <input id="noteTitleInput" class="input" placeholder="Başlık (opsiyonel)..." maxlength="80" style="flex:1; min-height:40px;" />
-                <button id="btnMicNote" class="btn btn-mic-inline" type="button" title="Sesle Not Yazdır">🎤</button>
+                <button id="btnMicNote" class="btn btn-mic-inline" type="button" title="Sesle Not Yazdır"><svg class="ic"><use href="#ic-mic"/></svg></button>
               </div>
               <textarea id="noteBodyInput" class="input" rows="6" placeholder="Kişisel notunu yaz... (İpucu: Her satırın başına [ ] koyarak veya aşağıdaki butonla tiklenebilir kutu ekleyebilirsin)" style="min-height:155px; resize:vertical; margin-bottom:7px; line-height:1.5;"></textarea>
               <div class="row" style="gap:6px; margin-bottom:7px;">
@@ -4754,14 +4886,14 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
         <div>
           <strong style="font-size:15px;">Ana Ekran Hızlı Kısayollar</strong>
-          <div style="font-size:11.5px; color:var(--muted);">Herkese açık • En fazla 5 kısayol (Başlık, Tek Kod veya Ürün)</div>
+          <div style="font-size:11.5px; color:var(--muted);">Herkese açık • En fazla 10 kısayol (Başlık, Tek Kod veya Ürün)</div>
         </div>
         <button id="btnCloseShortcutsModal" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
       </div>
 
       <div class="sub-block" style="margin-bottom:10px; border-color:var(--accent);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <strong style="font-size:12.5px; color:var(--accent);">Aktif Kısayolların (<span id="qsCountBadge">0</span>/5)</strong>
+          <strong style="font-size:12.5px; color:var(--accent);">Aktif Kısayolların (<span id="qsCountBadge">0</span>/10)</strong>
           <button id="btnResetDefaultShortcuts" class="btn btn-sm" type="button" style="min-height:26px; padding:1px 8px; font-size:11px;">Varsayılana Dön</button>
         </div>
         <div id="qsCurrentList"></div>
@@ -4825,6 +4957,13 @@
           <button id="btnAddLocalRksTime" class="btn btn-sm btn-ok" type="button">Saat Ekle</button>
         </div>
         <div id="localRksTimesList" class="row" style="gap:5px; margin-bottom:10px;"></div>
+
+        <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:4px;">Bildirim Ses Modu (Tek Tuş)</label>
+        <div id="notifAlertModeBar" class="alert-mode-grid">
+          <button type="button" class="alert-mode-btn active" data-amode="sound">Sesli</button>
+          <button type="button" class="alert-mode-btn" data-amode="vibrate">Titreşim</button>
+          <button type="button" class="alert-mode-btn" data-amode="silent">Sessiz</button>
+        </div>
 
         <div class="grid2" style="margin-bottom:8px;">
           <div>
@@ -4939,7 +5078,7 @@
       <div class="help-sec"><strong>🔒 Kilit Ekranı Kontrolü &amp; İkon Rozeti</strong><p>Ayarlar'dan kilit ekranı Okut/RKS çubuğunu ve uygulama ikonu üzerindeki RKS sayısını açıp kapatabilirsin.</p></div>
       <div class="help-sec"><strong>📦 Aktif RKS, SKT Listesi &amp; İmha</strong><p>Bugün/Yarın/3 Gün gruplu RKS takibi, periyodik SKT sayımı ve fotoğraflı Excel İmha Tutanağı.</p></div>
       <div class="help-sec"><strong>⏰ Alarmlar &amp; Bildirimler</strong><p>Türkiye sunucu saatine göre otomatik telafili kişisel RKS hatırlatma alarmları.</p></div>
-      <div class="help-sec"><strong>📝 Notlarım &amp; 🎤 Sesle Yazma</strong><p>Sadece senin telefonunda kalan tiklenebilir kutulu notlar ve mikrofonla hızlı yazdırma.</p></div>
+      <div class="help-sec"><strong>Notlarım &amp; Sesle Yazma</strong><p>Sadece senin telefonunda kalan tiklenebilir kutulu notlar ve mikrofonla hızlı yazdırma.</p></div>
       <div class="help-sec"><strong>📁 İndirilenler/ElTerminali</strong><p>İndirdiğin tüm Excel, PDF ve görseller tek klasöre kaydedilir; üstteki şeritten tek dokunuşla açılır.</p></div>
       <div class="help-sec"><strong>🧪 BETA Araçları</strong><p>Dükkan Kuş Bakışı Krokisi, Fotoğraftan Sayım, Dosya Dönüştürücü ve A4 Belge Tarayıcı.</p></div>
       <button id="btnCloseHelp" class="btn btn-primary btn-block" type="button" style="margin-top:8px;">Anladım / Kapat</button>
@@ -5860,7 +5999,7 @@
       let lastStartupAlertStamp = '';
       let lastStartupAlertSig = '';
       let lastStartupAlertTargetFilter = 'urgent';
-      function runStartupAndForegroundAlerts(forceCheck = false) {
+      function runStartupAndForegroundAlerts(forceCheck = false, silentSound = false) {
         if (!session) return;
         const tp = getTrDateParts(getTrustedNowMs());
         const dayKey = tp ? (tp.yyyy + tp.mm + tp.dd) : String(Math.floor(Date.now() / 86400000));
@@ -5936,7 +6075,9 @@
           bar.classList.toggle('warn-mode', isOnlyUpcoming);
           bar.classList.add('show');
         }
-        if (forceCheck || alreadySoundedSig !== curSig) {
+        if (silentSound) {
+          sessionStorage.setItem('et_v2_sounded_alert_sig', curSig);
+        } else if (forceCheck || (!alreadySoundedSig && curSig)) {
           sessionStorage.setItem('et_v2_sounded_alert_sig', curSig);
           lastStartupAlertStamp = dayKey;
           playSound((localRksNotifCfg && localRksNotifCfg.sound) || 'alarm-klasik');
@@ -6386,7 +6527,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.27.75');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.29.76');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -6604,11 +6745,27 @@
       }
 
       const _audioCache = {};
+      function getAppNotifAlertMode() {
+        const m = (localRksNotifCfg && localRksNotifCfg.alertMode) || localStorage.getItem('et_v2_notif_alert_mode') || 'sound';
+        return (m === 'vibrate' || m === 'silent') ? m : 'sound';
+      }
       function playSound(soundId) {
         const key = String(soundId || 'bildirim-yumusak').replace(/\.(mp3|wav)$/i, '');
+        const aMode = getAppNotifAlertMode();
+        const isNotifOrAlarm = (key.startsWith('alarm') || key.startsWith('bildirim'));
+        if (aMode === 'silent') {
+          if (isNotifOrAlarm) return;
+          // Sessiz modda bildirim ve genel sesler kapalı; sadece hafif okuma titreşimi
+          if (key === 'barkod') haptic('scan');
+          return;
+        }
         if (key === 'barkod') haptic('scan');
         else if (key === 'kaydet') haptic('ok');
         else if (key === 'hata') haptic('warn');
+        else if (isNotifOrAlarm && aMode === 'vibrate') {
+          haptic('warn');
+          return;
+        }
         // Yeni v72+ APK'da yerel raw sesleri kullan; eski APK'da yeni v72 web seslerini çal!
         if (window.AndroidBridge && typeof window.AndroidBridge.playSystemSound === 'function' && typeof getNativeBridgeInfoV71 === 'function' && getNativeBridgeInfoV71().bridgeVer >= 72) {
           try { window.AndroidBridge.playSystemSound(key); return; } catch (_) {}
@@ -7156,7 +7313,13 @@
         return 'unsupported';
       }
 
-      function syncRksSnapshotToAndroidNative() {
+      let _nativeRksSyncTimer = null;
+      function syncRksSnapshotToAndroidNative(immediate = false) {
+        if (!immediate) {
+          clearTimeout(_nativeRksSyncTimer);
+          _nativeRksSyncTimer = setTimeout(() => syncRksSnapshotToAndroidNative(true), 420);
+          return;
+        }
         try {
           const active = rksList.filter(x => x.status === 'active').map(x => {
             const rem = x.removeDate || (x.skt && x.skt !== 'TARİHSİZ' ? calcRemoveDate(x.skt, x.rksDays) : '');
@@ -7632,7 +7795,7 @@
 
       let lastLocalRksFiredMin = '';
       setInterval(() => {
-        if (!session || !localRksNotifCfg.enabled) return;
+        if (document.hidden || !session || !localRksNotifCfg.enabled) return;
         const times = Array.isArray(localRksNotifCfg.times) ? localRksNotifCfg.times : [];
         if (!times.length) return;
         const tp = getTrDateParts(getTrustedNowMs());
@@ -9982,8 +10145,8 @@
         const box = $('searchResults');
         if (raw.trim().length < 2) { box.classList.remove('show'); box.innerHTML = ''; return; }
         const matches = searchCatalog(raw, 25);
-        const sbQ = normTr(raw).trim();
-        const sbMatches = (storeBarcodes || []).filter(sb => normTr((sb.name || '') + ' ' + (sb.code || '') + ' ' + (sb.group || '') + ' ' + (sb.desc || '')).includes(sbQ)).slice(0, 6);
+        const sbQNorm = normalizeRafVoiceQueryV76(raw);
+        const sbMatches = findStoreBarcodesSmartV76(sbQNorm, 8);
         box.innerHTML = '';
         sbMatches.forEach(sb => {
           const div = document.createElement('div');
@@ -10038,6 +10201,12 @@
       $('searchInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           const val = $('searchInput').value.trim();
+          const exactSb = findExactStoreBarcodeMatchV76(val);
+          if (exactSb) {
+            $('searchResults').classList.remove('show');
+            openFsBarcode(exactSb.code, exactSb.name + ' (' + (exactSb.group || 'Raf') + ')' + (exactSb.desc ? (' • ' + exactSb.desc) : ''), (exactSb.format || 'CODE128') !== 'QR', exactSb.format || 'CODE128');
+            return;
+          }
           const exact = findProductByBarcode(val);
           if (exact) { $('searchResults').classList.remove('show'); selectProduct(exact, val); }
         }
@@ -10481,9 +10650,11 @@
             if (res.entry && localId) {
               const idx = rksList.findIndex(x => x && String(x.id) === String(localId));
               if (idx >= 0) {
-                rksList[idx] = { ...rksList[idx], ...res.entry };
+                const prev = rksList[idx];
+                const visualChanged = (prev.status !== res.entry.status || prev.skt !== res.entry.skt || prev.adminLocked !== res.entry.adminLocked);
+                rksList[idx] = { ...prev, ...res.entry };
                 safeStorageSet('et_v2_rks', JSON.stringify(rksList));
-                renderRksList();
+                if (visualChanged) renderRksList();
               }
             }
           } else if (res && res.ok === false && res.error) {
@@ -10591,7 +10762,7 @@
                 safeStorageSet('et_v2_rks', JSON.stringify(rksList));
                 scheduleIntegritySnapshot();
                 logLocalAudit('rksDecrementDate', item.name + ': ' + oldSkt + ' -> ' + item.skt);
-                playSound('kaydet'); renderRksList();
+                haptic('tick'); renderRksList();
                 showToast('En yakın SKT (' + oldSkt + ') kaldırıldı → Sıradaki SKT: ' + item.skt);
                 sendRksApiAction('addRks', { entry: item }, item.id);
                 return;
@@ -10604,7 +10775,7 @@
               safeStorageSet('et_v2_rks', JSON.stringify(rksList));
               scheduleIntegritySnapshot();
               logLocalAudit('rksRemoved', item.name + ' (' + (item.skt || '-') + ')');
-              playSound('kaydet'); renderRksList(); runStartupAndForegroundAlerts(false);
+              haptic('tick'); renderRksList(); runStartupAndForegroundAlerts(false, true);
               sendRksApiAction('markRksRemoved', { id: item.id, removedBy: item.removedBy, removedAt: item.removedAt }, item.id);
             });
             acts.appendChild(bDone);
@@ -13674,6 +13845,9 @@
           if (!res || !res.ok) { renderAdminUsersList((res && res.error) || 'Kullanıcılar alınamadı'); return; }
           cachedAdminUsers = mergeServerUsersWithPassCache(res.users || []);
           localStorage.setItem('et_v2_admin_users', JSON.stringify(cachedAdminUsers));
+          if (Array.isArray(res.loginLogs)) {
+            safeStorageSet('et_v2_server_login_logs', JSON.stringify(res.loginLogs));
+          }
           if (cachedAdminUsers.length > 0) {
             knownUsers = Array.from(new Set(cachedAdminUsers.filter(x => x.active).map(x => x.username)));
             localStorage.setItem('et_v2_known_users', JSON.stringify(knownUsers));
@@ -16251,7 +16425,7 @@
           const fmtNames = window.ZXing && window.ZXing.BarcodeFormat ? Object.keys(window.ZXing.BarcodeFormat).reduce((acc, k) => { acc[window.ZXing.BarcodeFormat[k]] = k; return acc; }, {}) : {};
 
           sbCamTimer = setInterval(async () => {
-            if (!sbCamStream || video.readyState < 2) return;
+            if (document.hidden || !sbCamStream || video.readyState < 2) return;
             try {
               if (det) {
                 const hits = await det.detect(video);
@@ -16826,7 +17000,7 @@
           if ('BarcodeDetector' in window) {
             const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'itf', 'upc_a', 'upc_e', 'qr_code'] });
             svTimer = setInterval(async () => {
-              if (!svStream || mySess !== svSession || vid.readyState < 2) return;
+              if (document.hidden || !svStream || mySess !== svSession || vid.readyState < 2) return;
               try {
                 const codes = await det.detect(vid);
                 if (codes && codes.length > 0 && mySess === svSession) {
@@ -16860,7 +17034,7 @@
           const angs = [0, -8, 8];
           let tick = 0;
           svZxingTimer = setInterval(() => {
-            if (!svStream || mySess !== svSession || vid.readyState < 2) return;
+            if (document.hidden || !svStream || mySess !== svSession || vid.readyState < 2) return;
             try {
               drawEnhancedBarcodeCrop(vid, zxCnv, angs[tick % angs.length], tick % 2 === 1);
               tick++;
@@ -19489,7 +19663,7 @@
           const zxReader = createQrOnlyZxingReader();
           const cnv = document.createElement('canvas'); let busy = false;
           adminKeyCamTimer = setInterval(async () => {
-            if (!adminKeyCamStream || busy || video.readyState < 2) return;
+            if (document.hidden || !adminKeyCamStream || busy || video.readyState < 2) return;
             busy = true;
             try {
               let txt = '';
@@ -20421,7 +20595,7 @@
           const det = ('BarcodeDetector' in window) ? new BarcodeDetector() : null;
           let lastCode = ''; let lastAt = 0; let busy = false;
           imhaCamTimer = setInterval(async () => {
-            if (!imhaCamStream || busy || vid.readyState < 2) return;
+            if (document.hidden || !imhaCamStream || busy || vid.readyState < 2) return;
             busy = true;
             try {
               if (det) {
@@ -22203,7 +22377,7 @@
       // v39: ANA EKRAN HIZLI KISAYOLLAR (MAX 5 — TEK KOD + BAŞLIK/KLASÖR AÇMA DESTEKLİ!)
       // =========================================================
       const QS_STORAGE_KEY = 'et_v2_quick_shortcuts_v31';
-      const QS_MAX_COUNT = 5;
+      const QS_MAX_COUNT = 10;
       const DEFAULT_QUICK_SHORTCUTS = [
         { type: 'item', name: 'MasayaSor', code: 'MasayaSor', format: 'QR', group: 'Raf', desc: '' },
         { type: 'item', name: 'Alışveriş Poşeti', code: '19051905111192', format: 'QR', group: 'Kasa', desc: '' }
@@ -22244,7 +22418,7 @@
         }
         if (quickShortcuts.length >= QS_MAX_COUNT) {
           playSound('hata');
-          return showToast('En fazla 5 kısayol ekleyebilirsin — önce birini kaldır.');
+          return showToast('En fazla 10 kısayol ekleyebilirsin — önce birini kaldır.');
         }
         quickShortcuts.push({
           type: 'group',
@@ -22273,7 +22447,7 @@
         }
         if (quickShortcuts.length >= QS_MAX_COUNT) {
           playSound('hata');
-          return showToast('En fazla 5 kısayol ekleyebilirsin — önce birini kaldır.');
+          return showToast('En fazla 10 kısayol ekleyebilirsin — önce birini kaldır.');
         }
         quickShortcuts.push({
           type: 'item',
@@ -22290,7 +22464,7 @@
 
       function renderQuickShortcutsBar() {
         if (window.AndroidBridge && typeof window.AndroidBridge.syncQuickShortcuts === 'function') {
-          try { window.AndroidBridge.syncQuickShortcuts(JSON.stringify((quickShortcuts || []).slice(0, 5))); } catch (_) {}
+          try { window.AndroidBridge.syncQuickShortcuts(JSON.stringify((quickShortcuts || []).slice(0, QS_MAX_COUNT))); } catch (_) {}
         }
         const bar = $('quickShortcutsBar');
         if (!bar) return;
@@ -22331,7 +22505,7 @@
         addBtn.type = 'button';
         addBtn.id = 'btnManageShortcuts';
         addBtn.className = 'qs-chip qs-add';
-        addBtn.textContent = quickShortcuts.length < QS_MAX_COUNT ? ('+ Kısayol (' + quickShortcuts.length + '/5)') : 'Kısayollar (5/5)';
+        addBtn.textContent = quickShortcuts.length < QS_MAX_COUNT ? ('+ Kısayol (' + quickShortcuts.length + '/' + QS_MAX_COUNT + ')') : ('Kısayollar (' + QS_MAX_COUNT + '/' + QS_MAX_COUNT + ')');
         addBtn.addEventListener('click', openShortcutsModal);
         bar.appendChild(addBtn);
       }
@@ -22352,7 +22526,7 @@
 
         curBox.innerHTML = '';
         if (!quickShortcuts.length) {
-          curBox.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">Henüz kısayol yok — aşağıdan en fazla 5 tane ekleyebilirsin.</div>';
+          curBox.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">Henüz kısayol yok — aşağıdan en fazla 10 tane ekleyebilirsin.</div>';
         } else {
           quickShortcuts.forEach((sc, idx) => {
             const isGrp = (sc && sc.type === 'group');
@@ -29223,6 +29397,658 @@
           }
         });
       }
+
+
+      // =========================================================================
+      // v76 KAPSAMLI DÜZELTME & OPTİMİZASYON MODÜLÜ (16 Madde Tam Uyum)
+      // =========================================================================
+
+      // --- MADDE 5: Ana Aramada & Mikrofonda Raf / Dolap Akıllı Arama ---
+      function normalizeRafVoiceQueryV76(raw) {
+        let s = normTr(String(raw || '')).replace(/[.,;:!?/\\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+        const wordNums = [
+          ['yirmi', '20'], ['on dokuz', '19'], ['on sekiz', '18'], ['on yedi', '17'],
+          ['on alti', '16'], ['on bes', '15'], ['on dort', '14'], ['on uc', '13'],
+          ['on iki', '12'], ['on bir', '11'], ['on', '10'], ['dokuz', '9'],
+          ['sekiz', '8'], ['yedi', '7'], ['alti', '6'], ['bes', '5'],
+          ['dort', '4'], ['uc', '3'], ['iki', '2'], ['bir', '1'], ['sifir', '0']
+        ];
+        for (const [w, d] of wordNums) {
+          s = s.replace(new RegExp('\\b' + w + '\\b', 'g'), d);
+        }
+        // "raf6" -> "raf 6", "dolap2" -> "dolap 2"
+        s = s.replace(/\b(raf|dolap|donuk|firin|kasa|koridor)(\d+)\b/g, '$1 $2');
+        return s.replace(/\s+/g, ' ').trim();
+      }
+
+      function findStoreBarcodesSmartV76(queryNorm, limit = 8) {
+        const q = String(queryNorm || '').trim();
+        if (!q) return [];
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const list = Array.isArray(storeBarcodes) ? storeBarcodes : [];
+        const scored = [];
+        for (const sb of list) {
+          if (!sb) continue;
+          const nName = normTr(sb.name || '');
+          const nGrp = normTr(sb.group || '');
+          const nCode = normTr(sb.code || '');
+          const nDesc = normTr(sb.desc || '');
+          const hay = (nGrp + ' ' + nName + ' ' + nCode + ' ' + nDesc).replace(/\s+/g, ' ').trim();
+          const hayCompact = hay.replace(/\s+/g, '');
+          const qCompact = q.replace(/\s+/g, '');
+          let score = 0;
+          if (nName === q || (nGrp + ' ' + nName).trim() === q || (nName + ' ' + nGrp).trim() === q || nCode === q) {
+            score = 100;
+          } else if (hayCompact === qCompact) {
+            score = 95;
+          } else if (tokens.length > 0 && tokens.every(t => hay.includes(t))) {
+            score = 75;
+            // Sayı tokenı tam kelime eşleşiyorsa (ör: "6", "16" içinde değil tam "6") yüksek öncelik ver!
+            const numToks = tokens.filter(t => /^\d+$/.test(t));
+            if (numToks.length) {
+              const allExactNum = numToks.every(nt => new RegExp('(^|\\s|-)' + nt + '($|\\s|-)').test(hay));
+              score = allExactNum ? 92 : 45;
+            }
+          } else if (hay.includes(q)) {
+            score = 60;
+          }
+          if (score > 0) scored.push({ sb, score });
+        }
+        scored.sort((a, b) => b.score - a.score);
+        return scored.slice(0, limit).map(x => x.sb);
+      }
+
+      function findExactStoreBarcodeMatchV76(raw) {
+        const q = normalizeRafVoiceQueryV76(raw);
+        if (!q) return null;
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const list = Array.isArray(storeBarcodes) ? storeBarcodes : [];
+        // Kesin eşleşme: "raf 6", "dolap 2", "masayasor", "damacana" vb.
+        for (const sb of list) {
+          if (!sb) continue;
+          const nName = normTr(sb.name || '');
+          const nGrp = normTr(sb.group || '');
+          const nCode = normTr(sb.code || '');
+          const c1 = (nGrp + ' ' + nName).replace(/\s+/g, ' ').trim();
+          const c2 = (nName + ' ' + nGrp).replace(/\s+/g, ' ').trim();
+          if (q === c1 || q === c2 || q === nName || q === nCode) return sb;
+          if (tokens.length === 2 && ((tokens[0] === nGrp && tokens[1] === nName) || (tokens[1] === nGrp && tokens[0] === nName))) {
+            return sb;
+          }
+        }
+        return null;
+      }
+
+      // Mikrofon sonucunu Raf/Dolap kesin eşleşmesiyle güçlendir (ör: "raf 6" deyince doğrudan aç!)
+      const _origOnNativeVoiceV76 = window.__onNativeVoiceResult;
+      window.__onNativeVoiceResult = function(targetId, spokenText) {
+        if (targetId === 'searchInput' && spokenText) {
+          const cleanedQ = normalizeRafVoiceQueryV76(spokenText);
+          const exactSb = findExactStoreBarcodeMatchV76(cleanedQ);
+          if (exactSb) {
+            const el = $('searchInput');
+            if (el) {
+              el.value = (exactSb.group ? (exactSb.group + ' ') : '') + exactSb.name;
+              $('btnClearSearch') && $('btnClearSearch').classList.add('show');
+              try { el.blur(); } catch (_) {}
+            }
+            if ($('searchResults')) $('searchResults').classList.remove('show');
+            haptic('ok');
+            openFsBarcode(
+              exactSb.code,
+              exactSb.name + ' (' + (exactSb.group || 'Raf') + ')' + (exactSb.desc ? (' • ' + exactSb.desc) : ''),
+              (exactSb.format || 'CODE128') !== 'QR',
+              exactSb.format || 'CODE128'
+            );
+            showToast('Raf / Dolap açıldı: ' + exactSb.name);
+            return;
+          }
+          // Kesin eşleşme değilse sayıları düzeltilmiş metinle normal aramayı aç
+          if (typeof _origOnNativeVoiceV76 === 'function') {
+            return _origOnNativeVoiceV76(targetId, cleanedQ || spokenText);
+          }
+        }
+        if (typeof _origOnNativeVoiceV76 === 'function') {
+          return _origOnNativeVoiceV76(targetId, spokenText);
+        }
+      };
+
+      // --- MADDE 4: Admin Paneli Son Girişler — Her Kullanıcı İçin Tek 1 Satır + Doğru Tarih/Saat ---
+      function parseTrDateMsV76(atStr, isoStr, tsMs) {
+        if (tsMs && !isNaN(Number(tsMs))) return Number(tsMs);
+        if (isoStr) {
+          const t = Date.parse(String(isoStr));
+          if (!isNaN(t)) return t;
+        }
+        const s = String(atStr || '').replace(/^'/, '').trim();
+        const m = s.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
+        if (m) {
+          return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0) - 3, Number(m[5] || 0), 0);
+        }
+        const p = Date.parse(s);
+        return isNaN(p) ? 0 : p;
+      }
+
+      function renderAdminLastLoginsListV76() {
+        const box = $('admLastLoginsList');
+        if (!box || !session || session.role !== 'admin') return;
+        const srvLogs = safeJsonParse(localStorage.getItem('et_v2_server_login_logs'), []);
+        const localLogs = safeJsonParse(localStorage.getItem('et_v2_login_logs_v28'), []);
+        const byUser = new Map();
+        const ingest = (uName, role, atStr, isoStr, tsMs) => {
+          const cleanU = String(uName || '').trim();
+          const k = normCompact(cleanU);
+          if (!k) return;
+          const cleanAt = isoStr ? fmtTrDateTime(isoStr) : String(atStr || '').replace(/^'/, '').trim();
+          if (!cleanAt || cleanAt === '-') return;
+          const ms = parseTrDateMsV76(cleanAt, isoStr, tsMs);
+          const prev = byUser.get(k);
+          if (!prev || ms > prev.ms) {
+            byUser.set(k, { username: cleanU, role: role || 'user', at: cleanAt, ms });
+          }
+        };
+        (Array.isArray(srvLogs) ? srvLogs : []).forEach(l => l && ingest(l.username, l.role, l.at, l.iso, l.tsMs));
+        (Array.isArray(cachedAdminUsers) ? cachedAdminUsers : []).forEach(u => u && u.lastLogin && ingest(u.username, u.role, u.lastLogin, '', 0));
+        if (byUser.size === 0) {
+          (Array.isArray(localLogs) ? localLogs : []).forEach(l => l && ingest(l.username, l.role, l.at, l.iso, l.tsMs));
+        }
+        const rows = Array.from(byUser.values()).sort((a, b) => (b.ms || 0) - (a.ms || 0));
+        if ($('admLoginLogCount')) $('admLoginLogCount').textContent = String(rows.length);
+        if (!rows.length) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px;text-align:center;">Henüz giriş kaydı yok.</div>';
+          return;
+        }
+        box.innerHTML = rows.map(l =>
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--border);font-size:12.5px;">' +
+            '<span style="font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(l.username) +
+              (l.role === 'admin' ? ' <span class="badge badge-ok" style="font-size:9px;padding:1px 5px;">Admin</span>' : '') +
+            '</span>' +
+            '<span style="color:var(--accent);font-weight:700;white-space:nowrap;flex-shrink:0;">' + escHtml(l.at) + '</span>' +
+          '</div>'
+        ).join('');
+      }
+      renderAdminLastLoginsList = renderAdminLastLoginsListV76;
+      try { renderAdminLastLoginsListV76(); } catch (_) {}
+
+      // --- MADDE 7: Bildirim Panelinden Tek Tuş Sesli / Titreşim / Sessiz ---
+      function applyNotifAlertModeUI(mode) {
+        const clean = (mode === 'vibrate' || mode === 'silent') ? mode : 'sound';
+        if (localRksNotifCfg) localRksNotifCfg.alertMode = clean;
+        localStorage.setItem('et_v2_notif_alert_mode', clean);
+        localStorage.setItem('et_v2_local_rks_notif', JSON.stringify(localRksNotifCfg || {}));
+        const bar = $('notifAlertModeBar');
+        if (bar) {
+          bar.querySelectorAll('.alert-mode-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.amode === clean);
+          });
+        }
+        if ($('setupSoundSelect')) {
+          $('setupSoundSelect').disabled = (clean !== 'sound');
+          $('setupSoundSelect').style.opacity = (clean === 'sound') ? '1' : '0.5';
+        }
+        if (window.AndroidBridge && typeof window.AndroidBridge.setNotifAlertMode === 'function') {
+          try { window.AndroidBridge.setNotifAlertMode(clean); } catch (_) {}
+        }
+      }
+      if ($('notifAlertModeBar')) {
+        $('notifAlertModeBar').addEventListener('click', (e) => {
+          const btn = e.target.closest('.alert-mode-btn');
+          if (!btn || !btn.dataset.amode) return;
+          const m = btn.dataset.amode;
+          applyNotifAlertModeUI(m);
+          if (m === 'vibrate') { haptic('warn'); showToast('Bildirimler Titreşim moduna alındı.'); }
+          else if (m === 'silent') { showToast('Bildirimler Sessiz moda alındı.'); }
+          else { playSound(($('setupSoundSelect') && $('setupSoundSelect').value) || 'bildirim-yumusak'); showToast('Bildirimler Sesli moda alındı.'); }
+        });
+      }
+      applyNotifAlertModeUI(getAppNotifAlertMode());
+
+      // --- MADDE 12: Barkod / QR Oluştururken Otomatik Açıklama (Elle Düzenlenebilir) ---
+      let bcGenDescManuallyEdited = false;
+      function syncBcGenAutoDescV76() {
+        const descEl = $('bcGenDesc');
+        if (!descEl || bcGenDescManuallyEdited) return;
+        const lbl = ($('bcGenLabel') && $('bcGenLabel').value || '').trim();
+        const val = ($('bcGenValue') && $('bcGenValue').value || '').trim();
+        descEl.value = lbl || val || '';
+      }
+      if ($('bcGenDesc')) {
+        $('bcGenDesc').addEventListener('input', () => {
+          const cur = $('bcGenDesc').value.trim();
+          const autoVal = (($('bcGenLabel') && $('bcGenLabel').value || '').trim()) || (($('bcGenValue') && $('bcGenValue').value || '').trim());
+          bcGenDescManuallyEdited = (cur !== '' && cur !== autoVal);
+        });
+      }
+      if ($('bcGenValue')) $('bcGenValue').addEventListener('input', syncBcGenAutoDescV76);
+      if ($('bcGenLabel')) $('bcGenLabel').addEventListener('input', syncBcGenAutoDescV76);
+      if ($('btnBcGenClearForm')) {
+        $('btnBcGenClearForm').addEventListener('click', () => {
+          bcGenDescManuallyEdited = false;
+          if ($('bcGenDesc')) $('bcGenDesc').value = '';
+        });
+      }
+      const _origOpenBcGenV76 = openBarcodeGenModal;
+      openBarcodeGenModal = function(prefillVal = '', prefillLabel = '', prefillFmt = '', prefillGroup = '') {
+        bcGenDescManuallyEdited = false;
+        _origOpenBcGenV76(prefillVal, prefillLabel, prefillFmt, prefillGroup);
+        syncBcGenAutoDescV76();
+      };
+
+      // --- MADDE 11 & 14: Üst Çentik Hizası, Ekrana Sığma & Takılmayan Tekil Yüzen Gezinme ---
+      function syncTopbarHeightVarV76() {
+        const tb = document.querySelector('.topbar');
+        const h = tb ? Math.round(tb.getBoundingClientRect().height) : 52;
+        document.documentElement.style.setProperty('--topbar-h', h + 'px');
+      }
+      syncTopbarHeightVarV76();
+      window.addEventListener('resize', syncTopbarHeightVarV76, { passive: true });
+
+      function getStickyTopOffsetV76() {
+        const tb = document.querySelector('.topbar');
+        const tbH = tb ? Math.round(tb.getBoundingClientRect().height) : 52;
+        const dl = ($('downloadPathBar') && $('downloadPathBar').classList.contains('show')) ? $('downloadPathBar').offsetHeight : 0;
+        if (document.body.classList.contains('panel-open-v76')) {
+          return tbH + dl + 4;
+        }
+        const qd = document.querySelector('.quick-dock');
+        const qdH = qd ? Math.round(qd.getBoundingClientRect().height) : 0;
+        return tbH + qdH + dl + 6;
+      }
+      getStickyTopOffsetUnified = getStickyTopOffsetV76;
+
+      // Tekil, takılmayan floatDock yöneticisi (çift scroll dinleyicisi çakışmasını giderir)
+      let _floatDockRaf = 0;
+      function updateFloatDockUnifiedV76() {
+        if (_floatDockRaf) return;
+        _floatDockRaf = requestAnimationFrame(() => {
+          _floatDockRaf = 0;
+          const dock = $('floatDock');
+          if (!dock) return;
+          if (!session) {
+            dock.classList.remove('show');
+            document.body.classList.remove('panel-open-v76');
+            return;
+          }
+          const act = document.querySelector('.section.active');
+          const hasOpenPanel = !!(act && isSectionActuallyOpenV69(act.id));
+          document.body.classList.toggle('panel-open-v76', hasOpenPanel);
+          const docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+          const scrollY = window.scrollY || window.pageYOffset || 0;
+          const vpH = window.innerHeight || 640;
+          const canGoUp = scrollY > 110;
+          const canGoDown = (scrollY + vpH) < (docH - 95);
+
+          if (!hasOpenPanel && !canGoUp) {
+            dock.classList.remove('show');
+            return;
+          }
+          dock.classList.add('show');
+          if ($('btnFloatTop')) $('btnFloatTop').style.display = canGoUp ? 'inline-flex' : 'none';
+          if ($('btnFloatCollapse')) {
+            $('btnFloatCollapse').style.display = hasOpenPanel ? 'inline-flex' : 'none';
+            const spec = (act && SECTION_FLOAT_MAP[act.id]) ? SECTION_FLOAT_MAP[act.id] : null;
+            $('btnFloatCollapse').innerHTML = '<svg class="ic ic-sm"><use href="#ic-x"/></svg>' + ((spec && spec.label) ? spec.label : 'Paneli Kapat');
+          }
+          if ($('btnFloatBottom')) $('btnFloatBottom').style.display = (hasOpenPanel && canGoDown) ? 'inline-flex' : 'none';
+        });
+      }
+      updateFloatDock = updateFloatDockUnifiedV76;
+      window.removeEventListener('scroll', updateFloatDockV69);
+      window.addEventListener('scroll', updateFloatDockUnifiedV76, { passive: true });
+      window.addEventListener('resize', updateFloatDockUnifiedV76, { passive: true });
+      window.addEventListener('touchend', () => setTimeout(updateFloatDockUnifiedV76, 120), { passive: true });
+
+      // Paneli açarken hemen panel-open-v76 moduna geçip tam üst çubuğun altına sıfırla
+      const _origSwitchMenuV76 = switchMenu;
+      switchMenu = function(secId, skipScroll = false) {
+        if (!$(secId)) return;
+        document.body.classList.add('panel-open-v76');
+        syncTopbarHeightVarV76();
+        _origSwitchMenuV76(secId, true);
+        if (!skipScroll) {
+          const secEl = $(secId);
+          const card = (secEl && secEl.querySelector('.card')) || secEl;
+          scrollElementBelowSticky(card, { instant: false });
+        }
+        updateFloatDockUnifiedV76();
+        setTimeout(updateFloatDockUnifiedV76, 260);
+      };
+
+      const _origClosePanelV76 = closeCurrentPanelToTopV69;
+      closeCurrentPanelToTopV69 = function(secId) {
+        document.body.classList.remove('panel-open-v76');
+        _origClosePanelV76(secId);
+        // Tüm açık section kalıntılarını kesin kapat
+        document.querySelectorAll('.section.active').forEach(s => s.classList.remove('active'));
+        if ($('floatDock')) $('floatDock').classList.remove('show');
+        updateFloatDockUnifiedV76();
+        setTimeout(updateFloatDockUnifiedV76, 280);
+      };
+
+      // btnFloatCollapse ve btnFloatBottom güvenilir bağlama
+      if ($('btnFloatCollapse')) {
+        const bC = $('btnFloatCollapse');
+        const cClone = bC.cloneNode(true);
+        bC.parentNode.replaceChild(cClone, bC);
+        cClone.addEventListener('click', () => {
+          haptic('tick');
+          closeCurrentPanelToTopV69();
+        });
+      }
+      if ($('btnFloatBottom')) {
+        const bB = $('btnFloatBottom');
+        const bClone = bB.cloneNode(true);
+        bB.parentNode.replaceChild(bClone, bB);
+        bClone.addEventListener('click', () => {
+          haptic('tick');
+          const docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+          window.scrollTo({ top: docH, behavior: 'smooth' });
+          setTimeout(updateFloatDockUnifiedV76, 350);
+        });
+      }
+
+      // --- MADDE 10: Ekran Kapalı / Arka Plan Pil & Kaynak Koruması ---
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          try { if (typeof stopAllCameras === 'function') stopAllCameras('Arka plan pil koruması'); } catch (_) {}
+          try { if (typeof stopExtraToolCameras === 'function') stopExtraToolCameras(); } catch (_) {}
+          try { if (typeof wakeLockSentinel !== 'undefined' && wakeLockSentinel) { wakeLockSentinel.release().catch(() => {}); wakeLockSentinel = null; } } catch (_) {}
+        } else {
+          syncTopbarHeightVarV76();
+          updateFloatDockUnifiedV76();
+        }
+      });
+
+      // --- MADDE 1: A4 Basılı Excel Fotoğrafından Temiz Satır/Sütun Excel Tablosu Çıkarma ---
+      function detectRealTableLinesV76(cnv) {
+        const W = cnv.width, H = cnv.height;
+        const ctx = cnv.getContext('2d', { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, W, H).data;
+        const lum = new Uint8Array(W * H);
+        for (let i = 0, p = 0; i < imgData.length; i += 4, p++) {
+          lum[p] = (0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2]) | 0;
+        }
+        // 1) Flat-field zemin normalizasyonu: gölge/ışık farkını ortadan kaldır (sadece gerçek koyu mürekkep ve çizgi kalır!)
+        const bg = estimateSmoothPaperBg(lum, W, H, Math.max(16, Math.round(Math.min(W, H) / 28)));
+        const ink = new Uint8Array(W * H);
+        for (let y = 0; y < H; y++) {
+          const rowOff = y * W;
+          for (let x = 0; x < W; x++) {
+            const bgVal = sampleBgBilinear(bg, x, y);
+            const diff = bgVal - lum[rowOff + x];
+            // Gerçek çizgi/yazı: yerel kağıt zemininden en az 18 ton koyu
+            ink[rowOff + x] = diff >= 18 ? 1 : 0;
+          }
+        }
+        // 2) Kesintisiz uzunluk (Run-Length) bazlı çizgi algılama:
+        //    Yazı satırları kısa parçalardan oluşur; gerçek Excel tablo çizgileri uzun kesintisiz şeritlerdir!
+        const hScore = new Float32Array(H);
+        const vScore = new Float32Array(W);
+        const minHRun = Math.max(36, Math.round(W * 0.18));
+        const minVRun = Math.max(36, Math.round(H * 0.14));
+
+        for (let y = 2; y < H - 2; y++) {
+          let run = 0, gap = 0, longInk = 0;
+          for (let x = 0; x < W; x++) {
+            const hit = ink[y * W + x] || ink[(y - 1) * W + x] || ink[(y + 1) * W + x];
+            if (hit) { run++; gap = 0; }
+            else {
+              gap++;
+              if (gap > 3) {
+                if (run >= minHRun) longInk += run;
+                run = 0;
+              }
+            }
+          }
+          if (run >= minHRun) longInk += run;
+          hScore[y] = longInk / W;
+        }
+        for (let x = 2; x < W - 2; x++) {
+          let run = 0, gap = 0, longInk = 0;
+          for (let y = 0; y < H; y++) {
+            const hit = ink[y * W + x] || ink[y * W + (x - 1)] || ink[y * W + (x + 1)];
+            if (hit) { run++; gap = 0; }
+            else {
+              gap++;
+              if (gap > 3) {
+                if (run >= minVRun) longInk += run;
+                run = 0;
+              }
+            }
+          }
+          if (run >= minVRun) longInk += run;
+          vScore[x] = longInk / H;
+        }
+
+        const pickPeaks = (arr, thr, minGap) => {
+          const peaks = [];
+          for (let i = 4; i < arr.length - 4; i++) {
+            if (arr[i] < thr) continue;
+            let best = true;
+            for (let k = -3; k <= 3; k++) {
+              if (arr[i + k] > arr[i]) { best = false; break; }
+            }
+            if (!best) continue;
+            if (!peaks.length || (i - peaks[peaks.length - 1]) >= minGap) peaks.push(i);
+            else if (arr[i] > arr[peaks[peaks.length - 1]]) peaks[peaks.length - 1] = i;
+          }
+          return peaks;
+        };
+
+        const hLines = pickPeaks(hScore, 0.42, Math.max(18, Math.round(H * 0.018)));
+        const vLines = pickPeaks(vScore, 0.36, Math.max(26, Math.round(W * 0.025)));
+        return { hLines, vLines, lum, W, H };
+      }
+
+      function buildBorderlessTableFromWordsV76(items) {
+        if (!items || !items.length) return [];
+        const heights = items.map(i => i.h).sort((a, b) => a - b);
+        const medH = heights[Math.floor(heights.length / 2)] || 18;
+        const rowTol = Math.max(8, medH * 0.55);
+
+        // 1) Y ekseninde satır kümeleme (eğime karşı dayanıklı)
+        const sortedY = items.slice().sort((a, b) => a.cy - b.cy || a.x0 - b.x0);
+        const rowClusters = [];
+        for (const it of sortedY) {
+          let best = null, bestDiff = Infinity;
+          for (const rc of rowClusters) {
+            const d = Math.abs(it.cy - rc.cy);
+            if (d <= rowTol && d < bestDiff) { best = rc; bestDiff = d; }
+          }
+          if (!best) rowClusters.push({ cy: it.cy, words: [it] });
+          else {
+            best.words.push(it);
+            best.cy = (best.cy * (best.words.length - 1) + it.cy) / best.words.length;
+          }
+        }
+        rowClusters.sort((a, b) => a.cy - b.cy);
+
+        // 2) Her satır içindeki komşu kelimeleri hücre segmentlerine birleştir
+        const colGapThr = Math.max(18, medH * 1.45);
+        const rowSegs = rowClusters.map(rc => {
+          rc.words.sort((a, b) => a.x0 - b.x0);
+          const segs = [];
+          for (const w of rc.words) {
+            const last = segs[segs.length - 1];
+            const isNum = /^[-+]?\d{1,14}([.,]\d+)?%?$/.test(w.text);
+            const lastIsNum = last ? /^[-+]?\d{1,14}([.,]\d+)?%?$/.test(last.text) : false;
+            const gapLim = (isNum !== lastIsNum) ? Math.max(11, medH * 0.9) : colGapThr;
+            if (last && (w.x0 - last.x1) <= gapLim) {
+              last.text += ' ' + w.text;
+              last.x1 = Math.max(last.x1, w.x1);
+            } else {
+              segs.push({ text: w.text, x0: w.x0, x1: w.x1, cx: (w.x0 + w.x1) / 2 });
+            }
+          }
+          return segs;
+        });
+
+        // 3) Sütun koridorlarını tüm satırlardaki X projeksiyon boşluklarından çıkar
+        const allSegs = [];
+        rowSegs.forEach(r => r.forEach(s => allSegs.push(s)));
+        if (!allSegs.length) return [];
+        const minX = Math.min(...allSegs.map(s => s.x0));
+        const maxX = Math.max(...allSegs.map(s => s.x1));
+        const span = Math.max(1, maxX - minX);
+        const bins = 240;
+        const occ = new Int32Array(bins);
+        for (const s of allSegs) {
+          const b0 = Math.max(0, Math.min(bins - 1, Math.floor(((s.x0 - minX) / span) * (bins - 1))));
+          const b1 = Math.max(0, Math.min(bins - 1, Math.ceil(((s.x1 - minX) / span) * (bins - 1))));
+          for (let b = b0; b <= b1; b++) occ[b]++;
+        }
+        // Boşluk vadilerinden sütun aralıklarını çıkar
+        const colRanges = [];
+        let inCol = false, cStart = 0;
+        for (let b = 0; b < bins; b++) {
+          if (occ[b] > 0 && !inCol) { inCol = true; cStart = b; }
+          else if (occ[b] === 0 && inCol) {
+            inCol = false;
+            colRanges.push({
+              x0: minX + (cStart / (bins - 1)) * span,
+              x1: minX + ((b - 1) / (bins - 1)) * span
+            });
+          }
+        }
+        if (inCol) {
+          colRanges.push({ x0: minX + (cStart / (bins - 1)) * span, x1: maxX });
+        }
+        if (!colRanges.length) return rowSegs.map(r => r.map(s => s.text));
+
+        // Çok yakın sütunları birleştir
+        const mergedCols = [colRanges[0]];
+        for (let i = 1; i < colRanges.length; i++) {
+          const prev = mergedCols[mergedCols.length - 1];
+          if ((colRanges[i].x0 - prev.x1) < Math.max(8, medH * 0.45)) {
+            prev.x1 = Math.max(prev.x1, colRanges[i].x1);
+          } else {
+            mergedCols.push(colRanges[i]);
+          }
+        }
+
+        // 4) Her satır segmentini en çok örtüşen sütuna yerleştir
+        const out = [];
+        for (const r of rowSegs) {
+          const rowArr = new Array(mergedCols.length).fill('');
+          for (const s of r) {
+            let bestCi = 0, bestOverlap = -1, bestDist = Infinity;
+            const scx = (s.x0 + s.x1) / 2;
+            for (let ci = 0; ci < mergedCols.length; ci++) {
+              const col = mergedCols[ci];
+              const ov = Math.min(s.x1, col.x1) - Math.max(s.x0, col.x0);
+              const ccx = (col.x0 + col.x1) / 2;
+              const dist = Math.abs(scx - ccx);
+              if (ov > bestOverlap || (ov === bestOverlap && dist < bestDist)) {
+                bestOverlap = ov; bestDist = dist; bestCi = ci;
+              }
+            }
+            rowArr[bestCi] = rowArr[bestCi] ? (rowArr[bestCi] + ' ' + s.text) : s.text;
+          }
+          if (rowArr.some(v => v.trim() !== '')) out.push(rowArr);
+        }
+        return out;
+      }
+
+      const _origExtractExcelV70 = extractExcelGridV70;
+      extractExcelGridV70 = async function(firstOcrRes, rawCnv) {
+        try {
+          const deskewed = rawCnv ? deskewTableCanvasV70(rawCnv) : null;
+          let ocrRes = firstOcrRes;
+          if (deskewed && deskewed !== rawCnv) {
+            try {
+              const reRes = await runSafeOcrRecognize(deskewed, 'tur', { tessedit_pageseg_mode: '6' });
+              if (reRes && reRes.data) ocrRes = reRes;
+            } catch (_) {}
+          }
+          const activeCnv = deskewed || rawCnv;
+          const words = (typeof extractWordsFromOcrRes === 'function' ? extractWordsFromOcrRes(ocrRes) : []) || [];
+          const W = activeCnv ? activeCnv.width : 1000;
+          const H = activeCnv ? activeCnv.height : 1000;
+
+          const items = words.map(w => {
+            const b = w.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
+            return {
+              text: cleanReadableTextTr(String(w.text || '').trim()),
+              x0: Number(b.x0 || 0), x1: Number(b.x1 || 0),
+              y0: Number(b.y0 || 0), y1: Number(b.y1 || 0),
+              cx: (Number(b.x0 || 0) + Number(b.x1 || 0)) / 2,
+              cy: (Number(b.y0 || 0) + Number(b.y1 || 0)) / 2,
+              h: Math.max(8, Number(b.y1 || 0) - Number(b.y0 || 0))
+            };
+          }).filter(it => it.text);
+
+          // Önce gerçek kesintisiz Excel çizgilerini ara (gölge/yazı filtreli!)
+          if (activeCnv && items.length) {
+            const grid = detectRealTableLinesV76(activeCnv);
+            if (grid.hLines.length >= 3 && grid.vLines.length >= 2) {
+              const rB = grid.hLines.slice();
+              if (rB[0] > 30) rB.unshift(0);
+              if (H - rB[rB.length - 1] > 30) rB.push(H);
+              const cB = grid.vLines.slice();
+              if (cB[0] > 26) cB.unshift(0);
+              if (W - cB[cB.length - 1] > 26) cB.push(W);
+
+              const nR = rB.length - 1, nC = cB.length - 1;
+              const cells = Array.from({ length: nR }, () => Array.from({ length: nC }, () => []));
+              for (const it of items) {
+                let ri = -1, ci = -1;
+                for (let r = 0; r < nR; r++) { if (it.cy >= rB[r] && it.cy < rB[r + 1]) { ri = r; break; } }
+                for (let c = 0; c < nC; c++) { if (it.cx >= cB[c] && it.cx < cB[c + 1]) { ci = c; break; } }
+                if (ri >= 0 && ci >= 0) cells[ri][ci].push(it);
+              }
+              const outRows = [];
+              let rescueBudget = 32;
+              for (let r = 0; r < nR; r++) {
+                const rowVals = [];
+                let nonEmpty = false;
+                for (let c = 0; c < nC; c++) {
+                  const list = cells[r][c];
+                  list.sort((a, b) => (Math.abs(a.cy - b.cy) > a.h * 0.55 ? a.cy - b.cy : a.x0 - b.x0));
+                  let val = list.map(x => x.text).join(' ').trim();
+                  if (!val && rescueBudget > 0 && cellHasAdaptiveInkV70(grid.lum, W, H, cB[c], rB[r], cB[c + 1], rB[r + 1])) {
+                    rescueBudget--;
+                    try {
+                      const cw = Math.max(8, cB[c + 1] - cB[c] - 8);
+                      const ch = Math.max(8, rB[r + 1] - rB[r] - 8);
+                      const sub = document.createElement('canvas');
+                      const sc = 3;
+                      sub.width = Math.round(cw * sc) + 56;
+                      sub.height = Math.round(ch * sc) + 56;
+                      const sctx = sub.getContext('2d');
+                      sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, sub.width, sub.height);
+                      sctx.drawImage(activeCnv, cB[c] + 4, rB[r] + 4, cw, ch, 28, 28, Math.round(cw * sc), Math.round(ch * sc));
+                      const mRes = await runSafeOcrRecognize(sub, 'eng', { tessedit_pageseg_mode: '7' });
+                      val = cleanReadableTextTr((mRes && mRes.data && mRes.data.text) || '').trim();
+                    } catch (_) {}
+                  }
+                  if (val) nonEmpty = true;
+                  rowVals.push(val);
+                }
+                if (nonEmpty) outRows.push(rowVals);
+              }
+              if (outRows.length >= 2) {
+                const keepCols = [];
+                for (let c = 0; c < nC; c++) {
+                  if (outRows.some(rw => String(rw[c] || '').trim() !== '')) keepCols.push(c);
+                }
+                if (keepCols.length > 0) return outRows.map(rw => keepCols.map(ci => rw[ci] || ''));
+                return outRows;
+              }
+            }
+          }
+
+          // Çizgisiz / silik çizgili A4 Excel çıktıları için 2B X-koridor hizalama motoru
+          if (items.length) {
+            const borderless = buildBorderlessTableFromWordsV76(items);
+            if (borderless.length >= 1) return borderless;
+          }
+        } catch (_) {}
+        return await _origExtractExcelV70(firstOcrRes, rawCnv);
+      };
+
+      // İlk yüklemede 10 kısayol ve yüzen menüyü tazele
+      try { renderQuickShortcutsBar(); } catch (_) {}
+      try { updateFloatDockUnifiedV76(); } catch (_) {}
 
     })();
   </script>

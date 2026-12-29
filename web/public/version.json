@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.27.75",
-  "shortVer": "v75",
-  "notes": "v75: Merkezi iptal edilebilir ekran kaydırma düzeltmesi — mikrofon sonrası ürün seçince doğrudan ürün ve barkod alanına net kayar, üst bar (topbar + arama) yüksekliği tüm panellerde doğru hesaplanır, klavye/focus kaydırma çakışmaları giderildi."
+  "build": "2026.12.29.76",
+  "shortVer": "v76",
+  "notes": "v76: 16 maddelik toplu güncelleme — Fotoğraftan temiz Excel tablosu, RKS Kaldırıldı ses/kasma düzeltmesi, Admin tek satır güncel son girişler, Raf/Dolap sesli & yazılı arama, hızlı online işlemler, tek tuş Sesli/Titreşim/Sessiz bildirim modu, 10'lu büyük ve düzenli kısayollar, ekran kapalı pil koruması, üst çentik/panel hizası, otomatik Barkod/QR açıklaması, kavisli çizgi temizliği, takılmayan yan menü, sade mikrofon ikonu ve kilit ekranı çubuğuna Mikrofon eklendi."
 }

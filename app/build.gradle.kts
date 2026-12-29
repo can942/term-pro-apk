@@ -3,8 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 311
-val autoVersionName = project.findProperty("versionName")?.toString() ?: "3.0.1"
+val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 312
+val autoVersionName = project.findProperty("versionName")?.toString() ?: "3.0.2"
 
 android {
     namespace = "com.elterminali.v2"

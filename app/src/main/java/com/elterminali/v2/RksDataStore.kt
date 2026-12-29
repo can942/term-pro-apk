@@ -37,6 +37,7 @@ object RksDataStore {
     private const val KEY_LOCK_BAR_ON = "lock_bar_on"
     private const val KEY_LOCK_BAR_MODE = "lock_bar_mode"
     private const val KEY_BADGE_ENABLED = "badge_icon_enabled"
+    private const val KEY_ALERT_MODE = "notif_alert_mode"
     private const val KEY_SERVER_OFFSET_MS = "server_offset_ms"
     private const val KEY_LAST_FIRED_SLOT = "last_fired_alarm_slot"
     private const val KEY_PERMS_PROMPTED = "startup_perms_prompted_v70"
@@ -101,6 +102,16 @@ object RksDataStore {
     }
 
     fun isBadgeEnabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_BADGE_ENABLED, true)
+
+    fun setAlertMode(ctx: Context, mode: String) {
+        val clean = when (mode.lowercase()) {
+            "vibrate", "silent" -> mode.lowercase()
+            else -> "sound"
+        }
+        prefs(ctx).edit().putString(KEY_ALERT_MODE, clean).apply()
+    }
+
+    fun getAlertMode(ctx: Context): String = prefs(ctx).getString(KEY_ALERT_MODE, "sound") ?: "sound"
 
     fun saveServerTimeOffset(ctx: Context, offsetMs: Long) {
         // Makul sınırlar içinde (±24 saat) sunucu saat farkını sakla

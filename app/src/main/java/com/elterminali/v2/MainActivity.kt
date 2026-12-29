@@ -280,8 +280,29 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        try {
+            webView.onResume()
+            webView.resumeTimers()
+        } catch (_: Exception) {}
         notifyWebPermissionsChanged()
-        refreshNativeBadgeAndWidgets()
+        Thread { refreshNativeBadgeAndWidgets() }.start()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        try {
+            speechRecognizer?.cancel()
+            webView.onPause()
+            webView.pauseTimers()
+        } catch (_: Exception) {}
+    }
+
+    override fun onStop() {
+        super.onStop()
+        try {
+            webView.onPause()
+            webView.pauseTimers()
+        } catch (_: Exception) {}
     }
 
     private fun refreshNativeBadgeAndWidgets() {
@@ -709,7 +730,7 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 73)
+                put("bridgeVer", 76)
                 put("hasUpdater", true)
                 put("hasVoice", true)
                 put("hasHybridOcr", true)
@@ -753,25 +774,39 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun syncLocalRksSnapshot(jsonStr: String) {
-            RksDataStore.saveRksSnapshot(this@MainActivity, jsonStr)
-            val sum = RksDataStore.computeLiveSummary(this@MainActivity, daysBefore = 0, onlyReturnable = false)
-            val top = sum.urgentItems.take(2).joinToString(", ") { it.name }
-            BadgeHelper.updateIconRksBadge(this@MainActivity, sum.urgentCount, top)
-            RksWidgetProvider.refreshAllWidgets(this@MainActivity)
+            Thread {
+                try {
+                    RksDataStore.saveRksSnapshot(this@MainActivity, jsonStr)
+                    val sum = RksDataStore.computeLiveSummary(this@MainActivity, daysBefore = 0, onlyReturnable = false)
+                    val top = sum.urgentItems.take(2).joinToString(", ") { it.name }
+                    BadgeHelper.updateIconRksBadge(this@MainActivity, sum.urgentCount, top)
+                    RksWidgetProvider.refreshAllWidgets(this@MainActivity)
+                } catch (_: Exception) {}
+            }.start()
         }
 
         @JavascriptInterface
         fun syncWidgetAndLockData(jsonStr: String) {
-            RksDataStore.saveWidgetPayload(this@MainActivity, jsonStr)
-            try {
-                val obj = JSONObject(jsonStr)
-                val urg = obj.optInt("urgentCount", 0)
-                val arr = obj.optJSONArray("items")
-                val top = if (arr != null && arr.length() > 0) arr.optJSONObject(0)?.optString("name", "").orEmpty() else ""
-                BadgeHelper.updateIconRksBadge(this@MainActivity, urg, top)
-            } catch (_: Exception) {}
-            RksWidgetProvider.refreshAllWidgets(this@MainActivity)
+            Thread {
+                try {
+                    RksDataStore.saveWidgetPayload(this@MainActivity, jsonStr)
+                    val obj = JSONObject(jsonStr)
+                    val urg = obj.optInt("urgentCount", 0)
+                    val arr = obj.optJSONArray("items")
+                    val top = if (arr != null && arr.length() > 0) arr.optJSONObject(0)?.optString("name", "").orEmpty() else ""
+                    BadgeHelper.updateIconRksBadge(this@MainActivity, urg, top)
+                    RksWidgetProvider.refreshAllWidgets(this@MainActivity)
+                } catch (_: Exception) {}
+            }.start()
         }
+
+        @JavascriptInterface
+        fun setNotifAlertMode(mode: String) {
+            RksDataStore.setAlertMode(this@MainActivity, mode)
+        }
+
+        @JavascriptInterface
+        fun getNotifAlertMode(): String = RksDataStore.getAlertMode(this@MainActivity)
 
         @JavascriptInterface
         fun scheduleLocalRksNotifications(timesCsv: String, daysBefore: Int, enabled: Boolean, onlyRet: Boolean) {
@@ -1113,6 +1148,9 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun playSystemSound(key: String) {
+            val mode = RksDataStore.getAlertMode(this@MainActivity)
+            if (mode == "silent") return
+            if (mode == "vibrate" && (key.startsWith("alarm") || key.startsWith("bildirim"))) return
             val rawId = when (key) {
                 "barkod" -> R.raw.barkod
                 "kaydet" -> R.raw.kaydet
