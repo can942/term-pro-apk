@@ -3,8 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 316
-val autoVersionName = project.findProperty("versionName")?.toString() ?: "3.0.6"
+val autoVersionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 317
+val autoVersionName = project.findProperty("versionName")?.toString() ?: "3.0.7"
 
 android {
     namespace = "com.elterminali.v2"
@@ -16,6 +16,10 @@ android {
         targetSdk = 34
         versionCode = autoVersionCode
         versionName = autoVersionName
+
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
 
         // İleride ana domain'e geçerken SADECE bu satırı değiştirip kaydetmen yeterli!
         buildConfigField("String", "APP_URL", "\"https://holy-forest-432e.canyarar58.workers.dev\"")
@@ -46,6 +50,10 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        noCompress += listOf("onnx", "traineddata")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -67,6 +75,9 @@ dependencies {
 
     // Native C++ Tesseract OCR (Sayı / Tablo Hücrelerinde Rakam Kilidi — %100 Çevrimdışı)
     implementation("cz.adaptech.android:tesseract4android:4.7.0")
+
+    // Microsoft ONNX Runtime Android (PaddleOCR PP-OCRv4 Derin Öğrenme Motoru — %100 Çevrimdışı)
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
 
     // CameraX (Hızlı El Terminali Barkod + Ekran OCR Okuyucu)
     val cameraxVersion = "1.3.4"

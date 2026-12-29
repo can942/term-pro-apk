@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.29.84",
-  "shortVer": "v84",
-  "notes": "v84: İmha Tutanağı manuel ekleme, sabit fırın, katalog arama, depo sorumlusu ve mağaza müdürü alanlarına mikrofon eklendi; çakışan scroll/resize dinleyicileri ve eski karşılıksız API çağrıları temizlendi; Android ML Kit/Tesseract bellek sızıntıları, cacheDir önbellek temizliği, dosya adı/origin/APK host güvenlik kontrolleri ve arka plan eşitleme optimizasyonu yapıldı."
+  "build": "2026.12.29.85",
+  "shortVer": "v85",
+  "notes": "v85 (Aşama 2): Microsoft ONNX Runtime Android + PaddleOCR PP-OCRv4 derin öğrenme OCR motoru eklendi (%100 çevrimdışı); sayı/tarih/SKU hücrelerinde nöral logit kilidi + Excel Sihirbazı, Fotoğraftan Metin, Taranmış PDF ve Fotoğraftan Sayım entegrasyonu + metin çıktılarında tek tık Kopyala butonu (kamera/QR/barkod %100 korundu)."
 }

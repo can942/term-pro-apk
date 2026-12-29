@@ -25,7 +25,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
-  <script src="./sync-config.js?v=2026122984"></script>
+  <script src="./sync-config.js?v=2026122985"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -7116,7 +7116,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.29.84');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.29.85');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -25750,11 +25750,24 @@
             '<div style="font-size:11px; color:var(--ok); font-weight:700;">Hazır • ' + sizeTxt + '</div>' +
           '</div>' +
           '<div class="row" style="gap:5px; flex-shrink:0;">' +
+            (previewKind === 'text' && previewData ? '<button type="button" class="btn btn-sm" data-ccopy="1" style="min-height:32px; padding:2px 9px; font-size:11.5px;">Kopyala</button>' : '') +
             (previewKind ? '<button type="button" class="btn btn-sm btn-purple" data-cprev="1" style="min-height:32px; padding:2px 9px; font-size:11.5px;">Önizle</button>' : '') +
             '<button type="button" class="btn btn-sm btn-ok" data-cdl="1" style="min-height:32px; padding:2px 9px; font-size:11.5px;">İndir</button>' +
             (navigator.share ? '<button type="button" class="btn btn-sm btn-primary" data-csh="1" style="min-height:32px; padding:2px 9px; font-size:11.5px;">Paylaş</button>' : '') +
           '</div>';
         card.querySelector('[data-cdl="1"]').addEventListener('click', () => downloadPersonalToolBlob(filename, blob));
+        const bCopy = card.querySelector('[data-ccopy="1"]');
+        if (bCopy) {
+          bCopy.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(String(previewData || ''));
+              showToast('Metin panoya kopyalandı ✓');
+              haptic('ok');
+            } catch (_) {
+              showToast('Kopyalama için Önizle ekranından seçebilirsin.');
+            }
+          });
+        }
         const bPrev = card.querySelector('[data-cprev="1"]');
         if (bPrev) {
           bPrev.addEventListener('click', () => {
@@ -35082,6 +35095,675 @@
           return _origOnNativeVoiceV84(targetId, spokenText);
         }
       };
+
+      // =========================================================================
+      // v85: PADDLEOCR PP-OCRv4 (ONNX RUNTIME) ENTEGRASYONU
+      // (Excel Sihirbazı + Fotoğraftan Metin + Taranmış PDF OCR + Fotoğraftan Sayım)
+      // =========================================================================
+      const _nativePaddlePending = new Map();
+      window.__nativePaddleCallback = function(cbId, jsonStr) {
+        const p = _nativePaddlePending.get(String(cbId));
+        if (!p) return;
+        _nativePaddlePending.delete(String(cbId));
+        clearTimeout(p.timer);
+        try {
+          p.resolve(JSON.parse(String(jsonStr || '{}')));
+        } catch (e) {
+          p.resolve({ ok: false, fallback: true, error: String(e) });
+        }
+      };
+
+      function hasNativePaddleOcrV85() {
+        return !!(window.AndroidBridge && typeof window.AndroidBridge.ocrPaddleCellsBatchJson === 'function');
+      }
+
+      function runNativePaddleCellsBatchV85(itemsArr) {
+        return new Promise((resolve) => {
+          if (!hasNativePaddleOcrV85() || !Array.isArray(itemsArr) || !itemsArr.length) {
+            resolve({ ok: false, fallback: true });
+            return;
+          }
+          const cbId = 'padc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          const timer = setTimeout(() => {
+            _nativePaddlePending.delete(cbId);
+            resolve({ ok: false, fallback: true, error: 'PaddleOCR zaman aşımı' });
+          }, 35000);
+          _nativePaddlePending.set(cbId, { resolve, timer });
+          try {
+            window.AndroidBridge.ocrPaddleCellsBatchJson(JSON.stringify(itemsArr), cbId);
+          } catch (e) {
+            clearTimeout(timer);
+            _nativePaddlePending.delete(cbId);
+            resolve({ ok: false, fallback: true, error: String(e) });
+          }
+        });
+      }
+
+      function runNativePaddleFullImageV85(canvasOrDataUrl, preferLatin = true) {
+        return new Promise((resolve) => {
+          if (!(window.AndroidBridge && typeof window.AndroidBridge.ocrPaddleFullImageBase64 === 'function')) {
+            resolve({ ok: false, fallback: true });
+            return;
+          }
+          let dataUrl = '';
+          try {
+            dataUrl = (canvasOrDataUrl && typeof canvasOrDataUrl.toDataURL === 'function')
+              ? canvasOrDataUrl.toDataURL('image/jpeg', 0.90)
+              : String(canvasOrDataUrl || '');
+          } catch (_) {}
+          const b64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+          if (!b64) { resolve({ ok: false, fallback: true }); return; }
+          const cbId = 'padf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          const timer = setTimeout(() => {
+            _nativePaddlePending.delete(cbId);
+            resolve({ ok: false, fallback: true, error: 'PaddleOCR tam sayfa zaman aşımı' });
+          }, 38000);
+          _nativePaddlePending.set(cbId, { resolve, timer });
+          try {
+            window.AndroidBridge.ocrPaddleFullImageBase64(b64, !!preferLatin, cbId);
+          } catch (e) {
+            clearTimeout(timer);
+            _nativePaddlePending.delete(cbId);
+            resolve({ ok: false, fallback: true, error: String(e) });
+          }
+        });
+      }
+
+      // Hücre kırpıntısını PaddleOCR PP-OCRv4 için temiz ve net (doğal gri tonlama + hafif keskinleştirme) base64 olarak hazırla
+      function buildCleanPaddleCellBase64V85(rectCnv, y0, y1, binarize = false) {
+        const w = rectCnv.width, h = rectCnv.height;
+        const ya = Math.max(0, Math.round(y0) + 1);
+        const yb = Math.min(h, Math.round(y1) - 1);
+        const sh = Math.max(10, yb - ya);
+        const sx = Math.min(w - 4, 2);
+        const sw = Math.max(8, w - sx * 2);
+        // PP-OCRv4 height=48 için hedef yükseklik ~72-96px optimumdur (aşırı büyütme bulanıklık yapmaz!)
+        const sc = Math.max(1.0, Math.min(2.4, 78 / Math.max(12, sh)));
+        const dw = Math.min(820, Math.max(28, Math.round(sw * sc)));
+        const dh = Math.min(140, Math.max(36, Math.round(sh * sc)));
+        const pad = 10;
+
+        const c = document.createElement('canvas');
+        c.width = dw + pad * 2;
+        c.height = dh + pad * 2;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(rectCnv, sx, ya, sw, sh, pad, pad, dw, dh);
+
+        if (binarize) {
+          const img = ctx.getImageData(pad, pad, dw, dh);
+          const d = img.data;
+          let minL = 255, maxL = 0;
+          const lums = new Uint8Array(dw * dh);
+          for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+            const l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0;
+            lums[p] = l;
+            if (l < minL) minL = l;
+            if (l > maxL) maxL = l;
+          }
+          const span = Math.max(24, maxL - minL);
+          for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+            const t = (lums[p] - minL) / span;
+            let v = Math.max(0, Math.min(255, Math.round(((t - 0.5) * 1.65 + 0.5) * 255)));
+            v = v < 168 ? 0 : 255;
+            d[i] = d[i + 1] = d[i + 2] = v;
+            d[i + 3] = 255;
+          }
+          ctx.putImageData(img, pad, pad);
+        }
+        const dataUrl = c.toDataURL('image/jpeg', 0.92);
+        c.width = 0; c.height = 0;
+        return dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      }
+
+      // 1) FOTOĞRAFTAN METİN & TARANMIŞ PDF OCR: PaddleOCR PP-OCRv4 tam sayfa desteği (ML Kit yedekli!)
+      const _origRunSafeOcrV85 = runSafeOcrRecognize;
+      runSafeOcrRecognize = function(canvasOrImg, lang = 'eng', params = null) {
+        // Dosya Dönüştürücü tam sayfa belge/PDF OCR çağrılarında (psm 3) PaddleOCR PP-OCRv4'ü dene!
+        const isFullDocReq = !!(params && String(params.tessedit_pageseg_mode || '') === '3' && hasNativePaddleOcrV85());
+        if (isFullDocReq) {
+          return (async () => {
+            try {
+              const pRes = await runNativePaddleFullImageV85(canvasOrImg, true);
+              if (pRes && pRes.ok && pRes.hasLatin && String(pRes.text || '').trim().length >= 8) {
+                return {
+                  data: {
+                    text: pRes.text || '',
+                    lines: Array.isArray(pRes.lines) ? pRes.lines : [],
+                    words: Array.isArray(pRes.words) ? pRes.words : [],
+                    confidence: Number(pRes.confidence || 90)
+                  }
+                };
+              }
+              // Latin/Türkçe rec modeli yoksa ML Kit Türkçe karakterlerde daha güçlü -> ML Kit'e düş, o boşsa Paddle sonucunu kullan!
+              const mlRes = await _origRunSafeOcrV85(canvasOrImg, lang, params);
+              const mlTxt = String((mlRes && mlRes.data && mlRes.data.text) || '').trim();
+              if (mlTxt.length >= 6) return mlRes;
+              if (pRes && pRes.ok && String(pRes.text || '').trim()) {
+                return {
+                  data: {
+                    text: pRes.text || '',
+                    lines: Array.isArray(pRes.lines) ? pRes.lines : [],
+                    words: Array.isArray(pRes.words) ? pRes.words : [],
+                    confidence: Number(pRes.confidence || 86)
+                  }
+                };
+              }
+              return mlRes;
+            } catch (_) {
+              return await _origRunSafeOcrV85(canvasOrImg, lang, params);
+            }
+          })();
+        }
+        return _origRunSafeOcrV85(canvasOrImg, lang, params);
+      };
+
+      // 2) FOTOĞRAFTAN SAYIM: Tek/çift haneli stok rakamlarında PaddleOCR PP-OCRv4 öncelikli doğrulama!
+      const _origDeepVerifyV85 = deepVerifyStockCell;
+      deepVerifyStockCell = async function(tableCnvOrCell, bxOrNull, seedStock, seedConf, exhaustive = false) {
+        const rawCell = bxOrNull ? captureStockCellCanvas(tableCnvOrCell, bxOrNull) : tableCnvOrCell;
+        if (rawCell && hasNativePaddleOcrV85()) {
+          try {
+            const c1 = buildEnhancedDigitCrop(rawCell, 2.6, 1.35, 1.0, false);
+            const c2 = buildEnhancedDigitCrop(rawCell, 3.0, 1.65, 1.05, true);
+            const b1 = c1.toDataURL('image/jpeg', 0.92).split(',')[1];
+            const b2 = c2.toDataURL('image/jpeg', 0.92).split(',')[1];
+            c1.width = 0; c1.height = 0; c2.width = 0; c2.height = 0;
+            const pRes = await runNativePaddleCellsBatchV85([
+              { id: '1', b64: b1, whitelist: '0123456789', preferLatin: false },
+              { id: '2', b64: b2, whitelist: '0123456789', preferLatin: false }
+            ]);
+            if (pRes && pRes.ok && Array.isArray(pRes.results) && pRes.results.length >= 2) {
+              const v1 = String(pRes.results[0].text || '').replace(/\D/g, '');
+              const v2 = String(pRes.results[1].text || '').replace(/\D/g, '');
+              const cf1 = Number(pRes.results[0].conf || 0);
+              const cf2 = Number(pRes.results[1].conf || 0);
+              if (/^\d{1,4}$/.test(v1) && v1 === v2 && Math.max(cf1, cf2) >= 70) {
+                return { stock: Number(v1), conf: 0.98, uncertain: false };
+              }
+              if (/^\d{1,4}$/.test(v1) && cf1 >= 88 && (v2 === '' || String(seedStock) === v1)) {
+                return { stock: Number(v1), conf: 0.95, uncertain: false };
+              }
+              if (/^\d{1,4}$/.test(v2) && cf2 >= 88 && String(seedStock) === v2) {
+                return { stock: Number(v2), conf: 0.95, uncertain: false };
+              }
+            }
+          } catch (_) {}
+        }
+        return await _origDeepVerifyV85(rawCell, null, seedStock, seedConf, exhaustive);
+      };
+
+      // 3) EXCEL SİHİRBAZI v85: PADDLEOCR PP-OCRv4 (ONNX) + TESSERACT + KARE BLOK ML KİT HİBRİT MOTORU!
+      //    (v83'ün tüm boş kutu / çift bölünme / atla alanı / büyüteç özelliklerini %100 korur!)
+      async function runExwExtractionV85() {
+        const rawWarped = exwState.warpedCanvas;
+        if (!rawWarped) return;
+        const pgCur = exwState.pages[exwState.pageIdx];
+        const snipSrcCnv = (pgCur && pgCur.rawColorCanvas) ? pgCur.rawColorCanvas : rawWarped;
+        exwState.drawSkipMode = false;
+        updateExwSkipButtonsUI_V82();
+        setExwStepUI(3);
+        const setProg = (msg, pct) => {
+          if ($('exwReadStatus')) $('exwReadStatus').textContent = msg;
+          if ($('exwReadFill')) $('exwReadFill').style.width = Math.round(pct) + '%';
+        };
+        const usePaddle = hasNativePaddleOcrV85();
+        const useNativeTess = hasNativeTesseractV81();
+        const skipEmptyOn = $('chkExwSkipEmptyRows') ? !!$('chkExwSkipEmptyRows').checked : true;
+        exwState.skipEmptyRows = skipEmptyOn;
+        if ($('exwReadSub')) {
+          $('exwReadSub').textContent = (usePaddle ? 'PaddleOCR PP-OCRv4 (ONNX)' : (useNativeTess ? 'Native Tesseract' : 'Kare Blok OCR')) +
+            ' • Boş kutu & çift bölünme koruması aktif' +
+            (exwState.skipZones.length ? (' • ' + exwState.skipZones.length + ' atla alanı') : '');
+        }
+        setProg('Atla alanları maskeleniyor...', 5);
+
+        const maskedObj = buildMaskedCanvasForOcrV82(rawWarped);
+        const cnv = maskedObj.canvas;
+
+        const W = cnv.width, H = cnv.height;
+        const topPx = Math.max(0, Math.round(exwState.topY * H));
+        const botPx = Math.min(H, Math.round(exwState.botY * H));
+        const areaH = Math.max(50, botPx - topPx);
+        const lines = exwState.colLines;
+        const nCols = Math.max(1, lines.length - 1);
+        syncExwColTypesArrayV78();
+        exwState.useCatalog = !!($('chkExwUseCatalog') && $('chkExwUseCatalog').checked);
+
+        const activeColIdxs = [];
+        for (let c = 0; c < nCols; c++) {
+          if (exwState.colTypes[c] !== 'skip') activeColIdxs.push(c);
+        }
+        if (!activeColIdxs.length) {
+          if (maskedObj.isTemp) { cnv.width = 0; cnv.height = 0; }
+          setExwStepUI(2);
+          return showToast('Tüm sütunlar "Atla" seçili — en az 1 aktif sütun bırakmalısın.');
+        }
+
+        // 1) Aktif sütun şeritleri (eğim düzeltmeli + 3-bant çizgi temizlikli)
+        const colStrips = new Array(nCols).fill(null);
+        for (const c of activeColIdxs) {
+          const st = buildSlantStraightenedColumnStripV83(cnv, lines[c], lines[c + 1], topPx, botPx, exwState.colTypes[c]);
+          if (st.ocrCanvas) { st.ocrCanvas.width = 0; st.ocrCanvas.height = 0; }
+          colStrips[c] = st;
+        }
+
+        // 2) Satır sınırları (P70 katı çizgi bulucu)
+        setProg('Satır sınırları tespit ediliyor...', 12);
+        const dLum = cnv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+        const lumArr = new Uint8Array(W * H);
+        for (let i = 0, p = 0; i < dLum.length; i += 4, p++) {
+          lumArr[p] = (0.299 * dLum[i] + 0.587 * dLum[i + 1] + 0.114 * dLum[i + 2]) | 0;
+        }
+        const rowMode = ($('exwRowModeSel') && $('exwRowModeSel').value) || 'auto';
+        exwState.detectedRowYs = detectRowsP70StrictV83(lumArr, W, H, exwState.topY * H, exwState.botY * H, exwState.colLines, rowMode);
+
+        let rowBounds = [];
+        const validGridYs = (exwState.detectedRowYs || [])
+          .map(y => Math.round(y * H) - topPx)
+          .filter(py => py >= -10 && py <= areaH + 10)
+          .sort((a, b) => a - b);
+
+        if (rowMode !== 'text' && validGridYs.length >= 3) {
+          rowBounds = validGridYs.map(py => Math.max(0, Math.min(areaH, py)));
+          if (rowBounds[0] > 26) rowBounds.unshift(0);
+          if (areaH - rowBounds[rowBounds.length - 1] > 26) rowBounds.push(areaH);
+          const minRowPx = Math.max(22, Math.round(H * (rowMode === 'sparse' ? 0.022 : 0.012)));
+          const dedup = [rowBounds[0]];
+          for (let i = 1; i < rowBounds.length; i++) {
+            if ((rowBounds[i] - dedup[dedup.length - 1]) >= minRowPx) dedup.push(rowBounds[i]);
+          }
+          rowBounds = dedup;
+        }
+
+        const preReadWords = {};
+        if (rowBounds.length < 3) {
+          let anchorC = activeColIdxs[0], bestW = 0;
+          for (const c of activeColIdxs) {
+            if (colStrips[c].rectCanvas.width > bestW) { bestW = colStrips[c].rectCanvas.width; anchorC = c; }
+          }
+          setProg('Çizgisiz satırlar kare blokla okunuyor...', 18);
+          const aw = await ocrColumnInBalancedChunksV81(colStrips[anchorC].rectCanvas, null, 'tur');
+          preReadWords[anchorC] = aw;
+          if (aw.length) {
+            const hs = aw.map(w => w.h).sort((a, b) => a - b);
+            const medH = hs[Math.floor(hs.length / 2)] || 26;
+            const tol = Math.max(14, medH * 0.72);
+            const clusters = [];
+            aw.slice().sort((a, b) => a.cy - b.cy).forEach(w => {
+              const hit = clusters.find(cl => Math.abs(w.cy - cl.cy) <= tol);
+              if (!hit) clusters.push({ cy: w.cy, n: 1 });
+              else { hit.cy = (hit.cy * hit.n + w.cy) / (hit.n + 1); hit.n++; }
+            });
+            clusters.sort((a, b) => a.cy - b.cy);
+            rowBounds = [0];
+            for (let i = 0; i < clusters.length - 1; i++) rowBounds.push(Math.round((clusters[i].cy + clusters[i + 1].cy) / 2));
+            rowBounds.push(areaH);
+          } else {
+            rowBounds = [0, areaH];
+          }
+        }
+
+        const nRows = Math.max(0, rowBounds.length - 1);
+        const colTexts = Array.from({ length: nCols }, () => new Array(nRows).fill(''));
+        const colInkMeta = Array.from({ length: nCols }, () => new Array(nRows));
+        const rowSkipFlag = new Uint8Array(nRows);
+        let skippedEmptyRowsPre = 0;
+
+        // 3) ÖN-ELEME: Gerçek karakter çekirdeği ile boş satırları atla!
+        setProg('Boş kutular ve satırlar eleniyor...', 20);
+        for (let r = 0; r < nRows; r++) {
+          const y0 = rowBounds[r], y1 = rowBounds[r + 1];
+          if ((y1 - y0) < 16 || isRowCoveredBySkipBandV82(topPx + y0, topPx + y1, H)) {
+            rowSkipFlag[r] = 1;
+            skippedEmptyRowsPre++;
+            continue;
+          }
+          const yMidFrac = ((y0 + y1) / 2) / Math.max(1, areaH);
+          let rowHasAnyInk = false;
+          for (const c of activeColIdxs) {
+            const xL = Math.max(0, Math.round(getColLineXAtV78(lines[c], yMidFrac) * W));
+            const xR = Math.min(W, Math.round(getColLineXAtV78(lines[c + 1], yMidFrac) * W));
+            const box = { x0: xL, y0: topPx + y0, x1: xR, y1: topPx + y1 };
+            if (isCellCoveredBySkipZoneV82(box, W, H)) {
+              colInkMeta[c][r] = { hasInk: false, strongInk: false, inkCount: 0, masked: true };
+              continue;
+            }
+            const info = measureCellRealInkV83(colStrips[c].rectCanvas, y0, y1);
+            colInkMeta[c][r] = info;
+            if (info.hasInk) rowHasAnyInk = true;
+          }
+          if (skipEmptyOn && !rowHasAnyInk) {
+            rowSkipFlag[r] = 1;
+            skippedEmptyRowsPre++;
+          }
+        }
+
+        // 4) SÜTUN OKUMA:
+        //    - Sayı/RKS/Tarih/SKU/El Yazısı -> PADDLEOCR PP-OCRv4 (Nöral Logit Kilitli) -> Binarize 2. Geçiş -> Tesseract Yedek!
+        //    - Metin/Ürün Adı -> Kare Blok ML Kit (Türkçe karakter garantisi) + Boş kalan güçlü hücrelerde PaddleOCR PP-OCRv4 kurtarma!
+        let paddleAlive = usePaddle;
+        let paddleHasLatin = false;
+
+        for (let ai = 0; ai < activeColIdxs.length; ai++) {
+          const c = activeColIdxs[ai];
+          const cType = exwState.colTypes[c];
+          const rectCnv = colStrips[c].rectCanvas;
+          const isStructCellCol = (cType === 'num' || cType === 'rks' || cType === 'date' || cType === 'sku' || cType === 'hand');
+
+          const inkRows = [];
+          for (let r = 0; r < nRows; r++) {
+            if (rowSkipFlag[r]) continue;
+            if (colInkMeta[c][r] && colInkMeta[c][r].hasInk) inkRows.push(r);
+          }
+          if (!inkRows.length && skipEmptyOn) continue;
+
+          if (isStructCellCol && inkRows.length > 0) {
+            const wlMap = {
+              num:  '0123456789.,-%',
+              rks:  '0123456789',
+              date: '0123456789/.-:',
+              sku:  'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_',
+              hand: '0123456789/.-YokYOK '
+            };
+            const whitelist = wlMap[cType] || '__LATIN__';
+            const batchLen = 24;
+            const retryRows = [];
+
+            // PASS A: PaddleOCR PP-OCRv4 (Nöral Logit Whitelist!)
+            if (paddleAlive) {
+              for (let b0 = 0; b0 < inkRows.length; b0 += batchLen) {
+                const subRows = inkRows.slice(b0, b0 + batchLen);
+                setProg('Sütun ' + (ai + 1) + '/' + activeColIdxs.length + ' (PaddleOCR PP-OCRv4 • ' + Math.min(b0 + subRows.length, inkRows.length) + '/' + inkRows.length + ')', 24 + ((ai + (b0 / Math.max(1, inkRows.length))) / activeColIdxs.length) * 62);
+                const payload = subRows.map(rIdx => ({
+                  id: String(rIdx),
+                  b64: buildCleanPaddleCellBase64V85(rectCnv, rowBounds[rIdx], rowBounds[rIdx + 1], false),
+                  whitelist: (rIdx === 0) ? '__LATIN__' : whitelist,
+                  preferLatin: (rIdx === 0)
+                }));
+                const resp = await runNativePaddleCellsBatchV85(payload);
+                if (resp && resp.ok && Array.isArray(resp.results)) {
+                  if (resp.hasLatin) paddleHasLatin = true;
+                  for (const item of resp.results) {
+                    const rIdx = Number(item.id);
+                    const txt = cleanReadableTextTr(String(item.text || '').trim());
+                    const cf = Number(item.conf || 0);
+                    if (txt && cf >= 60) colTexts[c][rIdx] = txt;
+                    else {
+                      if (txt) colTexts[c][rIdx] = txt;
+                      retryRows.push(rIdx);
+                    }
+                  }
+                } else {
+                  paddleAlive = false;
+                  subRows.forEach(rIdx => retryRows.push(rIdx));
+                }
+              }
+
+              // PASS B: Boş veya düşük güvenli hücreler için Binarize PaddleOCR 2. Geçiş
+              if (paddleAlive && retryRows.length > 0 && retryRows.length <= 40) {
+                const retryPayload = retryRows.map(rIdx => ({
+                  id: String(rIdx),
+                  b64: buildCleanPaddleCellBase64V85(rectCnv, rowBounds[rIdx], rowBounds[rIdx + 1], true),
+                  whitelist: (rIdx === 0) ? '__LATIN__' : whitelist,
+                  preferLatin: (rIdx === 0)
+                }));
+                const rResp = await runNativePaddleCellsBatchV85(retryPayload);
+                if (rResp && rResp.ok && Array.isArray(rResp.results)) {
+                  for (const item of rResp.results) {
+                    const rIdx = Number(item.id);
+                    const txt = cleanReadableTextTr(String(item.text || '').trim());
+                    const cf = Number(item.conf || 0);
+                    if (txt && (!colTexts[c][rIdx] || cf >= 75)) colTexts[c][rIdx] = txt;
+                  }
+                }
+              }
+            }
+
+            // PASS C: Hâlâ boş kalan hücreler (veya PaddleOCR yüklü değilse tüm sütun) -> Native Tesseract + Kare Izgara!
+            const needFallback = inkRows.filter(rIdx => !colTexts[c][rIdx]);
+            if (needFallback.length > 0) {
+              if (useNativeTess) {
+                const primaryPsm = (cType === 'num' || cType === 'rks') ? 8 : 7;
+                for (let b0 = 0; b0 < needFallback.length; b0 += 25) {
+                  const subRows = needFallback.slice(b0, b0 + 25);
+                  setProg('Sütun ' + (ai + 1) + '/' + activeColIdxs.length + ' (Tesseract destek • ' + Math.min(b0 + subRows.length, needFallback.length) + '/' + needFallback.length + ')', 24 + ((ai + 0.7) / activeColIdxs.length) * 62);
+                  const payload = subRows.map(rIdx => ({
+                    id: String(rIdx),
+                    b64: buildCleanTesseractCellBase64V81(rectCnv, rowBounds[rIdx], rowBounds[rIdx + 1], (cType === 'num' || cType === 'rks') ? 2.8 : 2.3, false),
+                    whitelist: (rIdx === 0) ? '' : whitelist.replace(/\s+/g, ''),
+                    psm: (rIdx === 0) ? 7 : primaryPsm
+                  }));
+                  const tResp = await runNativeTesseractBatchV81(payload);
+                  if (tResp && tResp.ok && Array.isArray(tResp.results)) {
+                    for (const item of tResp.results) {
+                      const rIdx = Number(item.id);
+                      const txt = cleanReadableTextTr(String(item.text || '').trim());
+                      if (txt) colTexts[c][rIdx] = txt;
+                    }
+                  }
+                }
+              }
+              const stillEmpty = inkRows.filter(rIdx => !colTexts[c][rIdx] && colInkMeta[c][rIdx] && colInkMeta[c][rIdx].strongInk);
+              if (stillEmpty.length > 0) {
+                const fb2 = await ocrCellsViaSquareGridFallbackV81(rectCnv, rowBounds, stillEmpty, 'eng');
+                fb2.forEach((v, rIdx) => { if (v) colTexts[c][rIdx] = v; });
+              }
+            }
+          } else {
+            // METİN / ÜRÜN ADI SÜTUNLARI:
+            // Eğer PaddleOCR Türkçe Latin modeli aktifse doğrudan hücre bazlı PaddleOCR kullan (sıfır satır kayması!);
+            // değilse Kare Blok ML Kit (tam Türkçe karakter desteği) + eksik kalan güçlü hücrelerde PaddleOCR kurtarma!
+            setProg('Sütun ' + (ai + 1) + '/' + activeColIdxs.length + (paddleAlive && paddleHasLatin ? ' (PaddleOCR Türkçe)...' : ' (Kare Blok + Paddle)...'), 24 + (ai / activeColIdxs.length) * 62);
+            const lang = (cType === 'text' || cType === 'name') ? 'tur' : 'eng';
+            const words = preReadWords[c] || await ocrColumnInBalancedChunksV81(rectCnv, rowBounds, lang);
+            const rowBuckets = Array.from({ length: nRows }, () => []);
+            for (const w of words) {
+              for (let r = 0; r < nRows; r++) {
+                if (w.cy >= rowBounds[r] && w.cy < rowBounds[r + 1]) {
+                  if (!rowSkipFlag[r] && !(colInkMeta[c][r] && colInkMeta[c][r].masked)) {
+                    rowBuckets[r].push(w);
+                  }
+                  break;
+                }
+              }
+            }
+            const missed = [];
+            for (let r = 0; r < nRows; r++) {
+              if (rowSkipFlag[r]) continue;
+              const list = rowBuckets[r];
+              if (list.length) {
+                list.sort((a, b) => (Math.abs(a.cy - b.cy) > a.h * 0.55 ? a.cy - b.cy : a.x0 - b.x0));
+                colTexts[c][r] = list.map(w => w.text).join(' ').trim();
+              } else if (colInkMeta[c][r] && colInkMeta[c][r].strongInk) {
+                missed.push(r);
+              }
+            }
+            if (missed.length > 0 && paddleAlive) {
+              for (let b0 = 0; b0 < missed.length; b0 += 20) {
+                const subM = missed.slice(b0, b0 + 20);
+                const pResp = await runNativePaddleCellsBatchV85(subM.map(rIdx => ({
+                  id: String(rIdx),
+                  b64: buildCleanPaddleCellBase64V85(rectCnv, rowBounds[rIdx], rowBounds[rIdx + 1], false),
+                  whitelist: '__LATIN__',
+                  preferLatin: true
+                })));
+                if (pResp && pResp.ok && Array.isArray(pResp.results)) {
+                  for (const item of pResp.results) {
+                    const rIdx = Number(item.id);
+                    const txt = cleanReadableTextTr(String(item.text || '').trim());
+                    if (txt) colTexts[c][rIdx] = txt;
+                  }
+                }
+              }
+            }
+            const stillMissed = missed.filter(rIdx => !colTexts[c][rIdx]);
+            if (stillMissed.length > 0) {
+              const rescued = await ocrCellsViaSquareGridFallbackV81(rectCnv, rowBounds, stillMissed, lang);
+              rescued.forEach((val, rIdx) => { if (val) colTexts[c][rIdx] = val; });
+            }
+          }
+        }
+
+        // Geçici tuvalleri serbest bırak
+        colStrips.forEach(st => { if (st && st.rectCanvas) { st.rectCanvas.width = 0; st.rectCanvas.height = 0; } });
+        if (maskedObj.isTemp) { cnv.width = 0; cnv.height = 0; }
+
+        // 5) Satırları topla (Sıfır hayalet / boş kutu kilidi!)
+        setProg('Kontrol ekranı ve büyüteç hazırlanıyor...', 92);
+        const skuColIdx = exwState.useCatalog ? exwState.colTypes.indexOf('sku') : -1;
+        const nameColIdx = exwState.useCatalog ? exwState.colTypes.indexOf('name') : -1;
+        const rksColIdx = exwState.useCatalog ? exwState.colTypes.indexOf('rks') : -1;
+        const pageRows = [];
+        let capturedHeader = false;
+        let skippedPost = 0;
+        const otherPageRowsCnt = exwState.accumulatedRows.filter(r => r.pageIdx !== exwState.pageIdx).length;
+
+        for (let r = 0; r < nRows; r++) {
+          if (rowSkipFlag[r]) continue;
+          const y0 = rowBounds[r], y1 = rowBounds[r + 1];
+          if ((y1 - y0) < 16) continue;
+          const yMidFrac = ((y0 + y1) / 2) / Math.max(1, areaH);
+          const cells = new Array(nCols).fill('');
+          const snips = {};
+          const warnCols = new Set();
+          const colBoxes = [];
+          let anyActiveText = false;
+          let anyStrongUnreadableInk = false;
+
+          for (let c = 0; c < nCols; c++) {
+            const cType = exwState.colTypes[c];
+            const xL = Math.max(0, Math.round(getColLineXAtV78(lines[c], yMidFrac) * W));
+            const xR = Math.min(W, Math.round(getColLineXAtV78(lines[c + 1], yMidFrac) * W));
+            const box = { x0: xL, y0: topPx + y0, x1: xR, y1: topPx + y1 };
+            colBoxes.push(box);
+
+            if (cType === 'skip') { cells[c] = ''; continue; }
+            const inkInfo = colInkMeta[c][r] || { hasInk: false, strongInk: false, inkCount: 0, masked: false };
+            if (inkInfo.masked) { cells[c] = ''; continue; }
+
+            let val = String(colTexts[c][r] || '').trim();
+            if (cType === 'num' || cType === 'rks') {
+              const cleanedNum = cleanOcrDigitCellV78(val);
+              if (r === 0 && !cleanedNum && /[a-zA-ZçğıöşüÇĞİÖŞÜ]{2,}/.test(val)) {
+                // başlık satırı
+              } else {
+                val = cleanedNum;
+                if (!val && inkInfo.strongInk) {
+                  warnCols.add(c); anyStrongUnreadableInk = true;
+                  snips[c] = cropCellSnippetDataUrlV79(snipSrcCnv, box.x0, box.y0, box.x1, box.y1);
+                }
+              }
+            } else if (cType === 'date') {
+              if (!(r === 0 && /[a-zA-ZçğıöşüÇĞİÖŞÜ]{3,}/.test(val) && !/\d/.test(val))) {
+                const cd = cleanDateOrHandwrittenV78(val, false);
+                val = cd.val;
+                if (!cd.ok && inkInfo.strongInk) {
+                  warnCols.add(c); anyStrongUnreadableInk = true;
+                  snips[c] = cropCellSnippetDataUrlV79(snipSrcCnv, box.x0, box.y0, box.x1, box.y1);
+                }
+              }
+            } else if (cType === 'hand') {
+              if (inkInfo.hasInk || val) {
+                snips[c] = cropCellSnippetDataUrlV79(snipSrcCnv, box.x0, box.y0, box.x1, box.y1);
+              }
+              if (!(r === 0 && /^(skt|tarih|not|imza|aciklama)$/i.test(normTr(val)))) {
+                const ch = cleanDateOrHandwrittenV78(val, true);
+                val = ch.val;
+                if (!ch.ok && inkInfo.strongInk) { warnCols.add(c); anyStrongUnreadableInk = true; }
+              }
+            } else {
+              if (!val && inkInfo.strongInk) {
+                warnCols.add(c); anyStrongUnreadableInk = true;
+                snips[c] = cropCellSnippetDataUrlV79(snipSrcCnv, box.x0, box.y0, box.x1, box.y1);
+              }
+            }
+            if (val) anyActiveText = true;
+            cells[c] = val;
+          }
+
+          if (skipEmptyOn && !anyActiveText && !anyStrongUnreadableInk) {
+            skippedPost++;
+            continue;
+          }
+
+          const activeVals = activeColIdxs.map(ci => cells[ci]).filter(Boolean);
+          const digitOnlyCells = activeVals.filter(v => /^\d+([.,]\d+)?$/.test(v)).length;
+          const rowLow = normTr(activeVals.join(' '));
+          const looksLikeHeader = !capturedHeader && pageRows.length === 0 && otherPageRowsCnt === 0 && (
+            rowLow.includes('urun kodu') || rowLow.includes('urun adi') ||
+            rowLow.includes('aciklama') || rowLow.includes('tutar') || rowLow.includes('fiyat') ||
+            (activeVals.length >= Math.max(2, Math.floor(activeColIdxs.length * 0.6)) && digitOnlyCells === 0 && r <= 1)
+          );
+          if (looksLikeHeader) {
+            capturedHeader = true;
+            for (const ci of activeColIdxs) {
+              if (cells[ci]) exwState.colHeaders[ci] = cells[ci];
+            }
+            continue;
+          }
+
+          let catMatched = false;
+          if (exwState.useCatalog) {
+            let matchedProd = null;
+            if (skuColIdx >= 0 && cells[skuColIdx]) matchedProd = lookupCatalogByOcrSkuV78(cells[skuColIdx]);
+            if (!matchedProd && nameColIdx >= 0 && cells[nameColIdx]) matchedProd = lookupCatalogByOcrNameV78(cells[nameColIdx]);
+            if (matchedProd) {
+              catMatched = true;
+              if (skuColIdx >= 0) { cells[skuColIdx] = matchedProd.sku; warnCols.delete(skuColIdx); }
+              if (nameColIdx >= 0) { cells[nameColIdx] = matchedProd.name; warnCols.delete(nameColIdx); }
+              if (rksColIdx >= 0 && (!cells[rksColIdx] || !/^\d+$/.test(cells[rksColIdx]))) {
+                cells[rksColIdx] = String(matchedProd.rksDays || 0);
+                warnCols.delete(rksColIdx);
+              }
+            }
+          }
+
+          if (pageRows.length > 0 && activeVals.length > 0) {
+            const prev = pageRows[pageRows.length - 1];
+            const prevSig = activeColIdxs.map(ci => String(prev.cells[ci] || '').trim()).join('|');
+            const curSig = activeColIdxs.map(ci => String(cells[ci] || '').trim()).join('|');
+            if (curSig && prevSig === curSig && (topPx + y0 - prev.rowY1) <= 10) {
+              skippedPost++;
+              continue;
+            }
+          }
+
+          pageRows.push({
+            cells, snips, warnCols, catMatched,
+            pageIdx: exwState.pageIdx,
+            rowY0: topPx + y0,
+            rowY1: topPx + y1,
+            colBoxes
+          });
+        }
+
+        exwState.skippedEmptyCount = skippedEmptyRowsPre + skippedPost;
+        exwState.accumulatedRows = exwState.accumulatedRows.filter(r => r.pageIdx !== exwState.pageIdx).concat(pageRows);
+        exwState.onlyCheckFilter = false;
+        exwState.magActiveRowIdx = -1;
+        exwState.magActiveColIdx = -1;
+        setProg('Tamamlandı!', 100);
+        setExwStepUI(4);
+        renderExwReviewTableV78();
+        jumpToWarnCellV79(0);
+        playSound('kaydet');
+      }
+
+      // Tüm okuma giriş noktalarını v85 PaddleOCR PP-OCRv4 hibrit motoruna bağla!
+      runExwExtractionV78 = runExwExtractionV85;
+      runExwExtractionV81 = runExwExtractionV85;
+      runExwExtractionV82 = runExwExtractionV85;
+      runExwExtractionV83 = runExwExtractionV85;
+      if ($('btnExwRunOcr')) {
+        const oldRun85 = $('btnExwRunOcr');
+        const newRun85 = oldRun85.cloneNode(true);
+        oldRun85.parentNode.replaceChild(newRun85, oldRun85);
+        newRun85.addEventListener('click', runExwExtractionV85);
+      }
     })();
   </script>
 </body>

@@ -27,6 +27,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Python 3.11 Kur (Model Hazırlama)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Gradle 8.7 Hazırla
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -48,6 +53,110 @@ jobs:
             https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata
           ls -lh app/src/main/assets/tessdata/eng.traineddata
 
+      - name: PaddleOCR PP-OCRv4 ONNX Modellerini Hazırla ve Doğrula
+        run: |
+          python -m pip install --upgrade --quiet pip
+          pip install --quiet rapidocr-onnxruntime onnxruntime numpy
+          python - <<'PYEOF'
+          import os, glob, json, shutil, urllib.request
+          import numpy as np
+          import onnxruntime as ort
+          import rapidocr_onnxruntime
+
+          out_dir = "app/src/main/assets/paddleocr"
+          os.makedirs(out_dir, exist_ok=True)
+
+          pkg_dir = os.path.dirname(rapidocr_onnxruntime.__file__)
+          det_cands = sorted(glob.glob(os.path.join(pkg_dir, "**", "*det*.onnx"), recursive=True))
+          rec_cands = sorted(glob.glob(os.path.join(pkg_dir, "**", "*rec*.onnx"), recursive=True))
+          assert det_cands, f"det model not found in {pkg_dir}"
+          assert rec_cands, f"rec model not found in {pkg_dir}"
+
+          det_dst = os.path.join(out_dir, "det.onnx")
+          rec_dst = os.path.join(out_dir, "rec.onnx")
+          shutil.copy2(det_cands[0], det_dst)
+          shutil.copy2(rec_cands[0], rec_dst)
+
+          def inspect_and_extract_rec(onnx_path, dict_dst):
+              sess = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
+              inp = sess.get_inputs()[0]
+              in_name = inp.name
+              h_dim = inp.shape[2] if len(inp.shape) >= 3 and isinstance(inp.shape[2], int) else 48
+              meta = sess.get_modelmeta().custom_metadata_map or {}
+              chars = meta.get("character", "")
+              lines = [c for c in chars.splitlines()]
+              if not lines:
+                  raise RuntimeError(f"Empty character metadata in {onnx_path}")
+              with open(dict_dst, "w", encoding="utf-8", newline="\n") as f:
+                  f.write("\n".join(lines) + "\n")
+              dummy = np.zeros((1, 3, h_dim, 320), dtype=np.float32)
+              out = sess.run(None, {in_name: dummy})[0]
+              print(f"Verified REC {os.path.basename(onnx_path)}: in={in_name}, H={h_dim}, out={out.shape}, dict={len(lines)}")
+              return in_name, int(h_dim), int(out.shape[-1]), lines
+
+          # Verify DET
+          det_sess = ort.InferenceSession(det_dst, providers=["CPUExecutionProvider"])
+          det_in = det_sess.get_inputs()[0].name
+          det_out = det_sess.run(None, {det_in: np.zeros((1, 3, 320, 320), dtype=np.float32)})[0]
+          print(f"Verified DET det.onnx: in={det_in}, out={det_out.shape}")
+
+          # Verify primary PP-OCRv4 REC
+          rec_in, rec_h, rec_c, rec_lines = inspect_and_extract_rec(rec_dst, os.path.join(out_dir, "dict.txt"))
+
+          # Optional Latin/Turkish PP-OCRv3 rec model for native Turkish diacritics (ç, ğ, ı, İ, ö, ş, ü)
+          has_latin = False
+          lat_in = ""
+          lat_h = 48
+          latin_urls = [
+              "https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv3/latin_PP-OCRv3_rec_infer.onnx",
+              "https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv3/rec/latin_PP-OCRv3_rec_infer.onnx",
+              "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv3/rec/latin_PP-OCRv3_rec_infer.onnx",
+          ]
+          lat_dst = os.path.join(out_dir, "rec_latin.onnx")
+          lat_dict_dst = os.path.join(out_dir, "dict_latin.txt")
+          for u in latin_urls:
+              try:
+                  print(f"Trying optional Latin/Turkish model: {u}")
+                  req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(req, timeout=25) as resp, open(lat_dst, "wb") as out_f:
+                      shutil.copyfileobj(resp, out_f)
+                  if os.path.getsize(lat_dst) < 500_000:
+                      os.remove(lat_dst)
+                      continue
+                  li, lh, lc, llines = inspect_and_extract_rec(lat_dst, lat_dict_dst)
+                  joined = "".join(llines)
+                  if ("ş" in joined or "ç" in joined) and "0" in joined:
+                      has_latin = True
+                      lat_in = li
+                      lat_h = lh
+                      print("Latin/Turkish PP-OCRv3 model verified & enabled!")
+                      break
+                  else:
+                      os.remove(lat_dst)
+                      if os.path.exists(lat_dict_dst): os.remove(lat_dict_dst)
+              except Exception as ex:
+                  print(f"Optional Latin mirror skipped ({ex})")
+                  if os.path.exists(lat_dst): os.remove(lat_dst)
+
+          manifest = {
+              "detFile": "det.onnx",
+              "detInputName": det_in,
+              "recFile": "rec.onnx",
+              "dictFile": "dict.txt",
+              "recInputName": rec_in,
+              "recHeight": rec_h,
+              "hasLatin": has_latin,
+              "recLatinFile": "rec_latin.onnx" if has_latin else "",
+              "dictLatinFile": "dict_latin.txt" if has_latin else "",
+              "recLatinInputName": lat_in,
+              "recLatinHeight": lat_h,
+          }
+          with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as mf:
+              json.dump(manifest, mf, indent=2)
+          print("PaddleOCR manifest:", json.dumps(manifest))
+          PYEOF
+          ls -lh app/src/main/assets/paddleocr/
+
       - name: Release APK Derle
         run: gradle assembleRelease -PversionCode=${{ steps.ver.outputs.code }} -PversionName=${{ steps.ver.outputs.name }} --no-daemon --stacktrace
 
@@ -60,7 +169,8 @@ jobs:
           {
             "versionCode": ${{ steps.ver.outputs.code }},
             "versionName": "${{ steps.ver.outputs.name }}",
-            "bridgeVer": 84,
+            "bridgeVer": 85,
+            "hasNativePaddle": true,
             "apkUrl": "https://github.com/${{ github.repository }}/releases/download/v2-latest/El_Terminali_v2.apk"
           }
           EOF
@@ -83,8 +193,8 @@ jobs:
           tag_name: v2-latest
           name: El Terminali v2 (Android APK v${{ steps.ver.outputs.name }})
           body: |
-            Otomatik derlenen güncel Android APK (v${{ steps.ver.outputs.name }} - Kod: ${{ steps.ver.outputs.code }} / Çekirdek v84).
-            Özel Sesler + 4 Widget + Kilit Ekranı Kontrolü + Hibrit ML Kit Zebra/Barkod Okuyucu + Mikrofon + İkon RKS Rozeti + İndirilenler/ElTerminali.
+            Otomatik derlenen güncel Android APK (v${{ steps.ver.outputs.name }} - Kod: ${{ steps.ver.outputs.code }} / Çekirdek v85).
+            PaddleOCR PP-OCRv4 (ONNX Runtime) + Native C++ Tesseract + Hibrit ML Kit Barkod/QR + 4 Widget + Kilit Ekranı + İkon RKS Rozeti.
           files: |
             dist/El_Terminali_v2.apk
             dist/El_Terminali_v${{ steps.ver.outputs.name }}.apk

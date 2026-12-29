@@ -328,6 +328,7 @@ class MainActivity : AppCompatActivity() {
             mlKitTextRecognizer = null
         } catch (_: Exception) {}
         try { NativeTesseractHelper.release() } catch (_: Exception) {}
+        try { NativePaddleOcrHelper.release() } catch (_: Exception) {}
         super.onDestroy()
     }
 
@@ -823,8 +824,9 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 84)
+                put("bridgeVer", 85)
                 put("hasNativeTesseract", true)
+                put("hasNativePaddle", true)
                 put("hasUpdater", true)
                 put("hasVoice", true)
                 put("hasHybridOcr", true)
@@ -1140,6 +1142,47 @@ class MainActivity : AppCompatActivity() {
                     val qId = JSONObject.quote(callbackId)
                     val qJson = JSONObject.quote(respStr)
                     webView.evaluateJavascript("if(window.__nativeTessCallback) window.__nativeTessCallback($qId, $qJson);", null)
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun ocrPaddleCellsBatchJson(itemsJson: String, callbackId: String) {
+            Thread {
+                val respStr = try {
+                    val arr = JSONArray(itemsJson)
+                    NativePaddleOcrHelper.recognizeCellsBatch(this@MainActivity, arr).toString()
+                } catch (e: Throwable) {
+                    JSONObject().apply {
+                        put("ok", false)
+                        put("fallback", true)
+                        put("error", e.message ?: "PaddleOCR batch hata")
+                    }.toString()
+                }
+                runOnUiThread {
+                    val qId = JSONObject.quote(callbackId)
+                    val qJson = JSONObject.quote(respStr)
+                    webView.evaluateJavascript("if(window.__nativePaddleCallback) window.__nativePaddleCallback($qId, $qJson);", null)
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun ocrPaddleFullImageBase64(base64Str: String, preferLatin: Boolean, callbackId: String) {
+            Thread {
+                val respStr = try {
+                    NativePaddleOcrHelper.recognizeFullImage(this@MainActivity, base64Str, preferLatin).toString()
+                } catch (e: Throwable) {
+                    JSONObject().apply {
+                        put("ok", false)
+                        put("fallback", true)
+                        put("error", e.message ?: "PaddleOCR tam sayfa hata")
+                    }.toString()
+                }
+                runOnUiThread {
+                    val qId = JSONObject.quote(callbackId)
+                    val qJson = JSONObject.quote(respStr)
+                    webView.evaluateJavascript("if(window.__nativePaddleCallback) window.__nativePaddleCallback($qId, $qJson);", null)
                 }
             }.start()
         }
