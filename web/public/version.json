@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.29.77",
-  "shortVer": "v77",
-  "notes": "v77: 4 adımlı çevrimdışı Fotoğraftan Excel Sihirbazı (4 köşe düzleştirme + sürüklenebilir sütun çizgileri + 19.129 ürünlük katalog kilidi + el yazısı kırpıntı önizleme), A4 Tarayıcı'dan Excel'e Aktar, kilit ekranı çubuğunda dar/geniş görünümde kesilmeyen Okut/Mikrofon/RKS/Yenile, 4 widget'ta vektör mikrofon ikonu ve APK derleme düzeltmesi."
+  "build": "2026.12.29.78",
+  "shortVer": "v78",
+  "notes": "v78: Evrensel 4 adımlı Fotoğraftan Excel Sihirbazı (günlük hayat + opsiyonel Depo Kataloğu), üst/alt bağımsız noktalı eğimli sütun ayarı + İnce Açı Düzelt, P60 yüksek geçişli satır bulma, vuruş korumalı çizgi silme, tek haneli sayıları kaybetmeyen çapalı büyütülmüş hücre okuma, A4 Tarayıcı sayfa kartlarına tek tık Excel butonu ve modal HTML yapı düzeltmesi."
 }

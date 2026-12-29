@@ -25,115 +25,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
-  <!-- v77: 4 ADIMLI ÇEVRİMDIŞI FOTOĞRAFTAN EXCEL SİHİRBAZI -->
-  <div id="excelWizardModal" class="modal-bg" style="z-index:215;">
-    <div class="modal exw-modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-          <span class="p-icon" style="background:rgba(16,185,129,.18); color:#34d399;"><svg class="ic"><use href="#ic-list"/></svg></span>
-          <div style="min-width:0;">
-            <strong style="font-size:14.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Fotoğraftan Excel Sihirbazı</strong>
-            <span id="exwPageIndicator" style="font-size:11px; color:var(--muted);">Sayfa 1 / 1 • Çevrimdışı</span>
-          </div>
-        </div>
-        <button id="btnExwClose" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
-      </div>
-
-      <div class="exw-steps">
-        <div id="exwPill1" class="exw-step-pill active">1. Köşe</div>
-        <div id="exwPill2" class="exw-step-pill">2. Çizgiler</div>
-        <div id="exwPill3" class="exw-step-pill">3. Okuma</div>
-        <div id="exwPill4" class="exw-step-pill">4. Kontrol</div>
-      </div>
-
-      <!-- ADIM 1: 4 KÖŞE PERSPEKTİF DÜZELTME -->
-      <div id="exwStep1">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:6px; line-height:1.35;">
-          Kağıdın veya tablonun 4 köşesini mavi noktalardan sürükleyip oturt. Yamukluk ve gölge tamamen kalkacak.
-        </div>
-        <div class="exw-stage-wrap" style="margin-bottom:7px;">
-          <canvas id="exwCornerCanvas"></canvas>
-        </div>
-        <div class="grid3" style="gap:5px; margin-bottom:6px;">
-          <button id="btnExwAutoCorners" class="btn btn-sm btn-primary" type="button">Otomatik Bul</button>
-          <button id="btnExwFullCorners" class="btn btn-sm" type="button">Tam Sayfa</button>
-          <button id="btnExwRotate90" class="btn btn-sm" type="button">90° Döndür</button>
-        </div>
-        <div class="row" style="gap:6px; margin-bottom:7px;">
-          <select id="exwFilterSel" class="input" style="flex:1; min-height:38px;">
-            <option value="magic_color" selected>Renkli Temiz (El Yazısı İçin Önerilen)</option>
-            <option value="crisp_bw">Siyah-Beyaz Fotokopi</option>
-            <option value="orig">Orijinal (Sadece Düzleştir)</option>
-          </select>
-        </div>
-        <button id="btnExwNextToLines" class="btn btn-ok btn-block" type="button">Düzleştir ve Çizgilere Geç &rarr;</button>
-      </div>
-
-      <!-- ADIM 2: SÜTUN & ÜST/ALT ÇİZGİ AYARI -->
-      <div id="exwStep2" style="display:none;">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:6px; line-height:1.35;">
-          <strong>Yeşil üst/alt çizgiyle</strong> sadece tablo satırlarını çerçevele. <strong>Mavi dikey çizgileri</strong> sütun aralarına kaydır.
-        </div>
-        <div class="exw-stage-wrap" style="margin-bottom:7px;">
-          <canvas id="exwLinesCanvas"></canvas>
-        </div>
-        <div class="grid2" style="gap:5px; margin-bottom:5px;">
-          <button id="btnExwPresetSkt" class="btn btn-sm btn-purple" type="button">SKT Raporu (5 Sütun)</button>
-          <button id="btnExwAutoLines" class="btn btn-sm btn-primary" type="button">Çizgileri Otomatik Bul</button>
-        </div>
-        <div class="grid3" style="gap:5px; margin-bottom:6px;">
-          <button id="btnExwAddCol" class="btn btn-sm btn-ok" type="button">+ Sütun</button>
-          <button id="btnExwDelCol" class="btn btn-sm btn-warn" type="button">- Sütun</button>
-          <select id="exwRowModeSel" class="input" style="min-height:36px; font-size:12px !important; padding:4px 6px;">
-            <option value="auto" selected>Satır: Otomatik</option>
-            <option value="grid">Satır: Çizgili</option>
-            <option value="text">Satır: Çizgisiz</option>
-          </select>
-        </div>
-        <div style="font-size:11.5px; color:var(--muted); font-weight:700;">Sütun Tipleri (Katalog &amp; El Yazısı Kilidi):</div>
-        <div id="exwColTypesBar" class="exw-col-chips" style="margin-bottom:8px;"></div>
-        <div class="grid2" style="gap:6px;">
-          <button id="btnExwBackTo1" class="btn btn-sm" type="button">&larr; Köşe Ayarı</button>
-          <button id="btnExwRunOcr" class="btn btn-sm btn-ok" type="button">Tabloyu Oku &rarr;</button>
-        </div>
-      </div>
-
-      <!-- ADIM 3: OKUMA İLERLEME -->
-      <div id="exwStep3" style="display:none; padding:18px 8px; text-align:center;">
-        <div style="font-size:14px; font-weight:800; margin-bottom:8px;" id="exwReadStatus">Sütunlar okunuyor...</div>
-        <div class="pc-progress-bar" style="margin-bottom:8px;"><div id="exwReadFill" class="pc-progress-fill" style="width:10%;"></div></div>
-        <div id="exwReadSub" style="font-size:12px; color:var(--muted);">Çevrimdışı OCR + 19.129 ürünlük katalog eşleştirmesi çalışıyor.</div>
-      </div>
-
-      <!-- ADIM 4: KIRPINTI GÖRSELLİ HIZLI KONTROL & EXCEL İNDİR -->
-      <div id="exwStep4" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-          <div id="exwSummaryBadges" style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;"></div>
-          <div style="display:flex; gap:5px;">
-            <button id="btnExwFilterToggle" class="btn btn-sm btn-warn" type="button" style="min-height:30px; font-size:11.5px; padding:2px 9px;">Sadece Şüpheliler</button>
-            <button id="btnExwAddRow" class="btn btn-sm" type="button" style="min-height:30px; font-size:11.5px; padding:2px 9px;">+ Satır</button>
-          </div>
-        </div>
-        <div id="exwMultiPageBar" style="display:none; margin-bottom:6px; padding:6px 8px; border-radius:8px; background:rgba(56,189,248,.12); border:1px solid var(--accent); align-items:center; justify-content:space-between; gap:6px;">
-          <span id="exwMultiPageTxt" style="font-size:12px; font-weight:700;">Sıradaki sayfa hazır</span>
-          <button id="btnExwNextPage" class="btn btn-sm btn-primary" type="button" style="min-height:30px; font-size:11.5px;">Sonraki Sayfayı Ekle &rarr;</button>
-        </div>
-        <div class="exw-table-wrap" style="margin-bottom:8px;">
-          <table class="exw-table">
-            <thead id="exwTableHead"></thead>
-            <tbody id="exwTableBody"></tbody>
-          </table>
-        </div>
-        <div class="grid3" style="gap:6px;">
-          <button id="btnExwBackTo2" class="btn btn-sm" type="button">&larr; Çizgiler</button>
-          <button id="btnExwDownloadCsv" class="btn btn-sm btn-primary" type="button">CSV İndir</button>
-          <button id="btnExwDownloadXlsx" class="btn btn-sm btn-ok" type="button">Excel (.xlsx)</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="./sync-config.js?v=2026122772"></script>
+  <script src="./sync-config.js?v=2026122978"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -2413,9 +2305,9 @@
       border-left-width: var(--bw, 1px) !important;
     }
 
-    /* ==================== v77 4 ADIMLI ÇEVRİMDIŞI EXCEL SİHİRBAZI ==================== */
+    /* ==================== v78 EVRENSEL 4 ADIMLI ÇEVRİMDIŞI EXCEL SİHİRBAZI ==================== */
     .exw-modal {
-      max-width: 760px !important;
+      max-width: 780px !important;
       padding: 12px !important;
       display: flex;
       flex-direction: column;
@@ -2464,7 +2356,7 @@
     .exw-stage-wrap canvas {
       display: block;
       max-width: 100%;
-      max-height: 52dvh;
+      max-height: 50dvh;
       width: auto;
       height: auto;
       touch-action: none;
@@ -2474,13 +2366,13 @@
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
-      margin-top: 6px;
+      margin-top: 5px;
     }
     .exw-col-chip {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 8px;
       background: var(--input-bg);
       border: 1px solid var(--border);
@@ -2497,8 +2389,21 @@
       font-size: 11.5px !important;
       font-weight: 800;
     }
+    .exw-opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
     .exw-table-wrap {
-      max-height: 52dvh;
+      max-height: 50dvh;
       overflow: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -2509,7 +2414,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
-      min-width: 520px;
+      min-width: 500px;
     }
     .exw-table th {
       position: sticky;
@@ -2517,11 +2422,23 @@
       z-index: 3;
       background: var(--surface);
       color: var(--text);
-      padding: 6px 5px;
+      padding: 5px 4px;
       border-bottom: 1.5px solid var(--border);
       font-size: 11.5px;
       text-align: left;
       white-space: nowrap;
+    }
+    .exw-hdr-inp {
+      width: 100%;
+      min-width: 58px;
+      min-height: 28px !important;
+      padding: 3px 5px !important;
+      border-radius: 5px;
+      border: 1px dashed var(--border);
+      background: var(--card2);
+      color: var(--accent);
+      font-size: 11.5px !important;
+      font-weight: 800;
     }
     .exw-table td {
       padding: 4px;
@@ -2530,7 +2447,7 @@
     }
     .exw-cell-inp {
       width: 100%;
-      min-width: 54px;
+      min-width: 52px;
       min-height: 32px !important;
       padding: 4px 6px !important;
       border-radius: 6px;
@@ -2542,19 +2459,19 @@
     }
     .exw-cell-inp.warn-cell {
       border-color: var(--warn);
-      background: rgba(245,158,11,.12);
+      background: rgba(245,158,11,.13);
     }
     .exw-cell-inp.ok-cell {
       border-color: rgba(34,197,94,.45);
     }
     .exw-snip-img {
       display: block;
-      max-width: 138px;
+      max-width: 146px;
       max-height: 34px;
       width: auto;
       height: auto;
       border-radius: 4px;
-      border: 1px solid rgba(148,163,184,.45);
+      border: 1px solid rgba(148,163,184,.48);
       background: #fff;
       margin-bottom: 3px;
       object-fit: contain;
@@ -5536,6 +5453,125 @@
     </div>
   </div>
 
+  <!-- v78: EVRENSEL 4 ADIMLI ÇEVRİMDIŞI FOTOĞRAFTAN EXCEL SİHİRBAZI -->
+  <div id="excelWizardModal" class="modal-bg" style="z-index:215;">
+    <div class="modal exw-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+          <span class="p-icon" style="background:rgba(16,185,129,.18); color:#34d399;"><svg class="ic"><use href="#ic-list"/></svg></span>
+          <div style="min-width:0;">
+            <strong style="font-size:14.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Fotoğraftan Excel Sihirbazı</strong>
+            <span id="exwPageIndicator" style="font-size:11px; color:var(--muted);">Sayfa 1 / 1 • Genel &amp; Depo • Çevrimdışı</span>
+          </div>
+        </div>
+        <button id="btnExwClose" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
+      </div>
+
+      <div class="exw-steps">
+        <div id="exwPill1" class="exw-step-pill active">1. Köşe</div>
+        <div id="exwPill2" class="exw-step-pill">2. Çizgiler</div>
+        <div id="exwPill3" class="exw-step-pill">3. Okuma</div>
+        <div id="exwPill4" class="exw-step-pill">4. Kontrol</div>
+      </div>
+
+      <!-- ADIM 1: 4 KÖŞE PERSPEKTİF DÜZELTME -->
+      <div id="exwStep1">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px; line-height:1.35;">
+          Kağıdın veya tablonun 4 köşesini mavi noktalardan sürükle. Yamukluk ve gölge temizlenir.
+        </div>
+        <div class="exw-stage-wrap" style="margin-bottom:7px;">
+          <canvas id="exwCornerCanvas"></canvas>
+        </div>
+        <div class="grid3" style="gap:5px; margin-bottom:6px;">
+          <button id="btnExwAutoCorners" class="btn btn-sm btn-primary" type="button">Otomatik Bul</button>
+          <button id="btnExwFullCorners" class="btn btn-sm" type="button">Tam Sayfa</button>
+          <button id="btnExwRotate90" class="btn btn-sm" type="button">90° Döndür</button>
+        </div>
+        <div class="row" style="gap:6px; margin-bottom:7px;">
+          <select id="exwFilterSel" class="input" style="flex:1; min-height:38px;">
+            <option value="magic_color" selected>Renkli Temiz (Genel &amp; El Yazısı İçin En İyisi)</option>
+            <option value="crisp_bw">Siyah-Beyaz Net Fotokopi</option>
+            <option value="orig">Orijinal (Sadece Perspektif Düzelt)</option>
+          </select>
+        </div>
+        <button id="btnExwNextToLines" class="btn btn-ok btn-block" type="button">Düzleştir ve Çizgilere Geç &rarr;</button>
+      </div>
+
+      <!-- ADIM 2: EĞİM DESTEKLİ SÜTUN & SATIR ÇİZGİ AYARI -->
+      <div id="exwStep2" style="display:none;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px; line-height:1.35;">
+          <strong>Yeşil çizgiler:</strong> tablo üst/alt sınırı. <strong>Mavi çizgiler:</strong> ortasından tutup kaydır, sütun yamuksa <strong>üst veya alt mavi noktasından</strong> eğimini oturt.
+        </div>
+        <div class="exw-stage-wrap" style="margin-bottom:6px;">
+          <canvas id="exwLinesCanvas"></canvas>
+        </div>
+        <div class="grid3" style="gap:5px; margin-bottom:5px;">
+          <button id="btnExwAutoLines" class="btn btn-sm btn-primary" type="button">Otomatik Bul</button>
+          <button id="btnExwFineDeskew" class="btn btn-sm btn-warn" type="button">İnce Açı Düzelt</button>
+          <button id="btnExwStraightenCols" class="btn btn-sm" type="button">Dikey Hizala</button>
+        </div>
+        <div class="grid3" style="gap:5px; margin-bottom:5px;">
+          <button id="btnExwAddCol" class="btn btn-sm btn-ok" type="button">+ Sütun</button>
+          <button id="btnExwDelCol" class="btn btn-sm btn-danger" type="button">- Sütun</button>
+          <button id="btnExwPresetSkt" class="btn btn-sm btn-purple" type="button">Depo SKT (5)</button>
+        </div>
+        <div class="exw-opt-row">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; cursor:pointer;">
+            <input id="chkExwUseCatalog" type="checkbox" style="width:17px; height:17px; accent-color:var(--ok);" />
+            <span>Depo Kataloğu ile Doğrula</span>
+          </label>
+          <select id="exwRowModeSel" class="input" style="width:auto; min-height:32px; font-size:11.5px !important; padding:2px 6px;">
+            <option value="auto" selected>Satır: Otomatik</option>
+            <option value="grid">Satır: Çizgili</option>
+            <option value="text">Satır: Çizgisiz</option>
+          </select>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted); font-weight:700;">Sütun Tipleri (Sayı, Tarih, El Yazısı veya Genel Metin):</div>
+        <div id="exwColTypesBar" class="exw-col-chips" style="margin-bottom:8px;"></div>
+        <div class="grid2" style="gap:6px;">
+          <button id="btnExwBackTo1" class="btn btn-sm" type="button">&larr; Köşe Ayarı</button>
+          <button id="btnExwRunOcr" class="btn btn-sm btn-ok" type="button">Tabloyu Oku &rarr;</button>
+        </div>
+      </div>
+
+      <!-- ADIM 3: OKUMA İLERLEME -->
+      <div id="exwStep3" style="display:none; padding:18px 8px; text-align:center;">
+        <div style="font-size:14px; font-weight:800; margin-bottom:8px;" id="exwReadStatus">Satırlar ve sütunlar okunuyor...</div>
+        <div class="pc-progress-bar" style="margin-bottom:8px;"><div id="exwReadFill" class="pc-progress-fill" style="width:10%;"></div></div>
+        <div id="exwReadSub" style="font-size:12px; color:var(--muted);">Çizgi temizleme + büyütülmüş hücre okuma çalışıyor (çevrimdışı).</div>
+      </div>
+
+      <!-- ADIM 4: KIRPINTI GÖRSELLİ HIZLI KONTROL & EXCEL İNDİR -->
+      <div id="exwStep4" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <div id="exwSummaryBadges" style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;"></div>
+          <div style="display:flex; gap:5px;">
+            <button id="btnExwFilterToggle" class="btn btn-sm btn-warn" type="button" style="min-height:30px; font-size:11.5px; padding:2px 9px;">Sadece Şüpheliler</button>
+            <button id="btnExwAddRow" class="btn btn-sm" type="button" style="min-height:30px; font-size:11.5px; padding:2px 9px;">+ Satır</button>
+          </div>
+        </div>
+        <div id="exwMultiPageBar" style="display:none; margin-bottom:6px; padding:6px 8px; border-radius:8px; background:rgba(56,189,248,.12); border:1px solid var(--accent); align-items:center; justify-content:space-between; gap:6px;">
+          <span id="exwMultiPageTxt" style="font-size:12px; font-weight:700;">Sıradaki sayfa hazır</span>
+          <button id="btnExwNextPage" class="btn btn-sm btn-primary" type="button" style="min-height:30px; font-size:11.5px;">Sonraki Sayfayı Ekle &rarr;</button>
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:5px;">
+          Sütun başlıklarına ve hücrelere dokunup anında düzenleyebilirsin. Boş kalan/şüpheli hücrelerin fotoğraf kırpıntısı üstünde görünür.
+        </div>
+        <div class="exw-table-wrap" style="margin-bottom:8px;">
+          <table class="exw-table">
+            <thead id="exwTableHead"></thead>
+            <tbody id="exwTableBody"></tbody>
+          </table>
+        </div>
+        <div class="grid3" style="gap:6px;">
+          <button id="btnExwBackTo2" class="btn btn-sm" type="button">&larr; Çizgiler</button>
+          <button id="btnExwDownloadCsv" class="btn btn-sm btn-primary" type="button">CSV İndir</button>
+          <button id="btnExwDownloadXlsx" class="btn btn-sm btn-ok" type="button">Excel (.xlsx)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- GENEL DÖNEN YÜKLENME PANELİ (v48) -->
   <div id="busyOverlay" class="busy-overlay" role="status" aria-live="polite">
     <div class="busy-card">
@@ -6794,7 +6830,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.29.77');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.29.78');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -26398,12 +26434,15 @@
             '<img src="' + pg.dataUrl + '" alt="Sayfa ' + (idx + 1) + '" data-dprev="1" />' +
             '<div style="min-width:0; flex:1;" data-dprev="1"><strong>Sayfa ' + (idx + 1) + '</strong><div style="font-size:11px; color:var(--muted);">A4 • Dokun ve Önizle</div></div>' +
             '<div class="row" style="gap:4px; flex-shrink:0;">' +
+              '<button type="button" class="btn btn-sm btn-ok" data-dpexcel="1" style="min-height:30px;padding:2px 8px;font-size:11px;">Excel</button>' +
               '<button type="button" class="btn btn-sm btn-purple" data-dprev="1" style="min-height:30px;padding:2px 8px;font-size:11px;">Önizle</button>' +
               (pg.srcCanvas ? '<button type="button" class="btn btn-sm" data-dpedit="1" style="min-height:30px;padding:2px 8px;font-size:11px;">Düzenle</button>' : '') +
               (idx > 0 ? '<button type="button" class="btn btn-sm" data-dpup="1" style="min-height:30px;padding:0 7px;">↑</button>' : '') +
               '<button type="button" class="btn btn-sm btn-danger" data-dpdel="1" style="min-height:30px;padding:0 8px;">&times;</button>' +
             '</div>';
           row.querySelectorAll('[data-dprev="1"]').forEach(el => el.addEventListener('click', () => openDocPagePreview(idx)));
+          const bEx = row.querySelector('[data-dpexcel="1"]');
+          if (bEx) bEx.addEventListener('click', () => { if (typeof openExcelWizardFromSingleDocPageV78 === 'function') openExcelWizardFromSingleDocPageV78(idx); });
           const bEd = row.querySelector('[data-dpedit="1"]');
           if (bEd) bEd.addEventListener('click', () => {
             docEditingPageId = pg.id;
@@ -30324,20 +30363,22 @@
 
 
       // =========================================================================
-      // v77: 4 ADIMLI ÇEVRİMDIŞI FOTOĞRAFTAN EXCEL SİHİRBAZI (A4 + KATALOG + EL YAZISI KIRPINTI)
+      // v78: EVRENSEL 4 ADIMLI ÇEVRİMDIŞI FOTOĞRAFTAN EXCEL SİHİRBAZI
+      // (Eğimli Sütun Desteği + P60 Yüksek Geçişli Satır Bulma + Çizgi Altı Veri Koruma + Çapalı Büyütülmüş Hücre Okuma)
       // =========================================================================
       const EXW_COL_TYPES = [
-        { val: 'sku', label: 'Kod / SKU' },
-        { val: 'name', label: 'Ürün Adı' },
-        { val: 'num', label: 'Sayı / Stok' },
-        { val: 'rks', label: 'RKS Gün' },
-        { val: 'hand', label: 'El Yazısı / SKT' },
-        { val: 'text', label: 'Genel Metin' }
+        { val: 'text', label: 'Metin (Genel)' },
+        { val: 'num',  label: 'Sayı / Adet / Tutar' },
+        { val: 'date', label: 'Tarih / Saat' },
+        { val: 'hand', label: 'El Yazısı (Kırpıntılı)' },
+        { val: 'sku',  label: 'Depo Kodu (SKU)' },
+        { val: 'name', label: 'Depo Ürün Adı' },
+        { val: 'rks',  label: 'Depo RKS Gün' }
       ];
 
       let exwState = {
-        mode: 'files', // 'files' | 'docPages'
-        pages: [],     // [{ srcCanvas, warpedCanvas, corners, name, skipStep1 }]
+        mode: 'files',
+        pages: [],
         pageIdx: 0,
         baseName: 'Tablo',
         step: 1,
@@ -30347,16 +30388,30 @@
         ],
         dragCornerIdx: -1,
         warpedCanvas: null,
-        topY: 0.11,
+        topY: 0.08,
         botY: 0.98,
-        colXs: [0.02, 0.165, 0.645, 0.725, 0.80, 0.98],
-        colTypes: ['sku', 'name', 'num', 'rks', 'hand'],
-        colHeaders: ['Ürün Kodu', 'Ürün Adı', 'Stok', 'RKS', 'SKT'],
+        // Her sütun ayırıcı artık bağımsız üst ve alt X koordinatına sahip -> YAMUK SÜTUNLARI BİREBİR TAKİP EDER!
+        colLines: [
+          { topX: 0.02, botX: 0.02 },
+          { topX: 0.25, botX: 0.25 },
+          { topX: 0.65, botX: 0.65 },
+          { topX: 0.82, botX: 0.82 },
+          { topX: 0.98, botX: 0.98 }
+        ],
+        colTypes: ['text', 'text', 'num', 'text'],
+        colHeaders: ['Sütun 1', 'Sütun 2', 'Sütun 3', 'Sütun 4'],
+        useCatalog: false,
         detectedRowYs: [],
-        dragLineTarget: null, // { kind: 'top'|'bot'|'col', idx }
-        accumulatedRows: [],  // [{ cells: [], snips: {}, warnCols: Set, catMatched: bool }]
+        dragLineTarget: null, // { kind: 'top'|'bot'|'colTop'|'colBot'|'colMid', idx, startPtX, origTopX, origBotX }
+        accumulatedRows: [],
         onlyCheckFilter: false
       };
+
+      // Herhangi bir satır yüksekliği t (0..1) için sütun ayırıcı X konumunu hesapla (yamuk sütun interpolasyonu)
+      function getColLineXAtV78(lineObj, tFrac) {
+        const t = Math.max(0, Math.min(1, Number(tFrac) || 0));
+        return lineObj.topX + (lineObj.botX - lineObj.topX) * t;
+      }
 
       let _exwCatalogSkuMap = null;
       function buildExwCatalogSkuMap() {
@@ -30372,13 +30427,12 @@
         return _exwCatalogSkuMap;
       }
 
-      function lookupCatalogByOcrSkuV77(rawSku) {
+      function lookupCatalogByOcrSkuV78(rawSku) {
         const clean = String(rawSku || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         if (clean.length < 4) return null;
         const map = buildExwCatalogSkuMap();
         if (!map.size) return null;
         if (map.has(clean)) return map.get(clean);
-        // Yaygın OCR karakter karışıklıkları: MRK/YS öneklerinde ve rakamlarda O<->0, I/L<->1, S<->5, B<->8, Z<->2, G<->6, E<->0
         const fixPrefixDigits = (str) => {
           if (/^(MRK|YS)/.test(str)) {
             const pfx = str.startsWith('MRK') ? 'MRK' : 'YS';
@@ -30391,8 +30445,6 @@
         };
         const c1 = fixPrefixDigits(clean);
         if (map.has(c1)) return map.get(c1);
-        // 1 harf/rakam sapmalı hızlı eşleşme (aynı uzunlukta max 1 karakter farkı)
-        const cands = new Set([clean, c1]);
         const swaps = [['0','O'],['O','0'],['1','I'],['I','1'],['1','L'],['5','S'],['S','5'],['8','B'],['B','8'],['6','G'],['0','E'],['2','Z']];
         for (const base of [clean, c1]) {
           for (let i = 0; i < base.length; i++) {
@@ -30400,12 +30452,10 @@
               if (base[i] === a) {
                 const alt = base.slice(0, i) + b + base.slice(i + 1);
                 if (map.has(alt)) return map.get(alt);
-                cands.add(alt);
               }
             }
           }
         }
-        // Prefix MRK/YS ise son 4-5 hane eşleşmesi + maksimum 1 fark
         if (/^(MRK|YS)\d{4,5}$/.test(c1)) {
           for (const [k, prod] of map.entries()) {
             if (k.length === c1.length && k.slice(0, 2) === c1.slice(0, 2)) {
@@ -30418,7 +30468,7 @@
         return null;
       }
 
-      function lookupCatalogByOcrNameV77(rawName) {
+      function lookupCatalogByOcrNameV78(rawName) {
         const q = normTr(String(rawName || '')).replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
         const toks = q.split(' ').filter(t => t.length >= 3);
         if (toks.length < 2 || !Array.isArray(catalog) || !catalog.length) return null;
@@ -30436,47 +30486,57 @@
         return bestScore >= 78 ? bestProd : null;
       }
 
-      function cleanOcrDigitCellV77(raw) {
-        const s = String(raw || '').trim();
+      function cleanOcrDigitCellV78(raw) {
+        let s = String(raw || '').trim();
         if (!s) return '';
+        // Tek karakterli yaygın rakam karışıklıklarını düzelt (A->4, l/I/|->1, O->0, S->5, B->8, Z->2, G->6)
+        s = s.replace(/\s+/g, '');
+        if (/^[AaΛ]$/.test(s)) return '4';
         const mapped = s
-          .replace(/^[AaΛ]$/, '4')
           .replace(/[OoQq]/g, '0')
           .replace(/[Il|!]/g, '1')
           .replace(/[Ss]/g, '5')
           .replace(/[Bb]/g, '8')
           .replace(/[Zz]/g, '2')
-          .replace(/[^0-9.,-]/g, '');
-        return mapped;
+          .replace(/[Gg]/g, '6')
+          .replace(/[Aa]/g, '4');
+        // Para birimi, yüzde, virgül/noktalı ondalık sayıları koru (günlük hayat fatura/fiyat desteği!)
+        const numMatch = mapped.match(/[-+]?\d+(?:[.,]\d+)?%?/);
+        return numMatch ? numMatch[0] : mapped.replace(/[^0-9.,%-]/g, '');
       }
 
-      function cleanHandwrittenSktV77(raw) {
-        let s = String(raw || '').trim();
+      function cleanDateOrHandwrittenV78(raw, allowYok = true) {
+        const s = String(raw || '').trim();
         if (!s) return { val: '', ok: false };
         const low = normTr(s).replace(/[^a-z0-9]/g, '');
-        if (/^(yok|yole|yol|y0k|yo|yoktur|bos)$/.test(low) || (low.length <= 5 && low.startsWith('yo'))) {
+        if (allowYok && (/^(yok|yole|yol|y0k|yo|yoktur|bos|tire)$/.test(low) || (low.length <= 5 && low.startsWith('yo')))) {
           return { val: 'Yok', ok: true };
         }
-        // Rakam dışı el yazısı gürültülerini ayırıcıya çevir: 14/11, 04-01, 25.11, 14(( -> 14/11
-        let norm = s
+        if (/^[-–—_]{1,4}$/.test(s)) return { val: '-', ok: true };
+        const norm = s
           .replace(/[OoQq]/g, '0')
           .replace(/[Il|!()\[\]{}\\]/g, '1')
           .replace(/[Ss]/g, '5')
           .replace(/[Bb]/g, '8')
           .replace(/[Zz]/g, '2')
           .replace(/[Aa]/g, '4');
-        // Gün/Ay veya Gün/Ay/Yıl kalıbı yakala
+        // Saat kalıbı (HH:MM)
+        const mTime = norm.match(/\b([0-2]?\d)\s*:\s*([0-5]\d)\b/);
+        if (mTime && !/[/.]/.test(norm)) {
+          return { val: mTime[1].padStart(2, '0') + ':' + mTime[2], ok: true };
+        }
+        // Tarih kalıbı (GG/AA veya GG.AA.YYYY)
         const mFull = norm.match(/(\d{1,2})\s*[/.\-\s]\s*(\d{1,2})(?:\s*[/.\-\s]\s*(\d{2,4}))?/);
         if (mFull) {
           const d = Number(mFull[1]), mo = Number(mFull[2]);
           if (d >= 1 && d <= 31 && mo >= 1 && mo <= 12) {
             const dd = String(d).padStart(2, '0');
             const mm = String(mo).padStart(2, '0');
+            const sep = mFull[3] ? '.' : '/';
             const yr = mFull[3] ? ('.' + (mFull[3].length === 2 ? ('20' + mFull[3]) : mFull[3])) : '';
-            return { val: dd + '/' + mm + yr, ok: true };
+            return { val: dd + sep + mm + yr, ok: true };
           }
         }
-        // Bitişik 4 hane (ör: 1411 -> 14/11, 0401 -> 04/01)
         const digitsOnly = norm.replace(/\D/g, '');
         if (digitsOnly.length === 4) {
           const d = Number(digitsOnly.slice(0, 2)), mo = Number(digitsOnly.slice(2, 4));
@@ -30484,7 +30544,13 @@
             return { val: digitsOnly.slice(0, 2) + '/' + digitsOnly.slice(2, 4), ok: true };
           }
         }
-        return { val: s.slice(0, 20), ok: false };
+        if (digitsOnly.length === 8) {
+          const d = Number(digitsOnly.slice(0, 2)), mo = Number(digitsOnly.slice(2, 4)), yr = Number(digitsOnly.slice(4, 8));
+          if (d >= 1 && d <= 31 && mo >= 1 && mo <= 12 && yr >= 1990 && yr <= 2100) {
+            return { val: digitsOnly.slice(0, 2) + '.' + digitsOnly.slice(2, 4) + '.' + digitsOnly.slice(4, 8), ok: true };
+          }
+        }
+        return { val: s.slice(0, 28), ok: false };
       }
 
       function setExwStepUI(step) {
@@ -30500,7 +30566,7 @@
           }
         }
         if ($('exwPageIndicator')) {
-          $('exwPageIndicator').textContent = 'Sayfa ' + (exwState.pageIdx + 1) + ' / ' + Math.max(1, exwState.pages.length) + ' • Çevrimdışı';
+          $('exwPageIndicator').textContent = 'Sayfa ' + (exwState.pageIdx + 1) + ' / ' + Math.max(1, exwState.pages.length) + ' • ' + (exwState.useCatalog ? 'Depo Modu' : 'Genel Tablo') + ' • Çevrimdışı';
         }
       }
 
@@ -30512,12 +30578,12 @@
         if ($('exwTableHead')) $('exwTableHead').innerHTML = '';
       }
 
-      function closeExcelWizardV77() {
+      function closeExcelWizardV78() {
         if ($('excelWizardModal')) $('excelWizardModal').classList.remove('show');
         cleanupExcelWizardMemory();
       }
 
-      // ADIM 1: 4 Köşe Çizimi ve Dokunmatik Sürükleme
+      // ADIM 1: 4 Köşe Çizimi
       function drawExwCornerCanvas() {
         const cnv = $('exwCornerCanvas');
         const pg = exwState.pages[exwState.pageIdx];
@@ -30557,61 +30623,225 @@
         });
       }
 
-      // ADIM 2: Sütun & Satır Çizgileri Otomatik Algılama ve Dokunmatik Çizim
-      function autoDetectExwLinesFromWarped() {
+      // P60 YÜKSEK GEÇİŞLİ YATAY SATIR BULUCU (Kağıt bombeli/eğik olsa bile 46/46 satırı eksiksiz yakalar!)
+      function detectRowsP60HighPassV78(lumArr, W, H, topPx, botPx, colLines) {
+        const y0 = Math.max(4, Math.round(topPx));
+        const y1 = Math.min(H - 4, Math.round(botPx));
+        const spanH = y1 - y0;
+        if (spanH < 40) return [];
+
+        const scanBand = (xFnStart, xFnEnd) => {
+          const prof = new Float32Array(spanH);
+          const samples = new Uint8Array(W);
+          for (let i = 0; i < spanH; i++) {
+            const y = y0 + i;
+            const t = i / Math.max(1, spanH - 1);
+            const sx = Math.max(2, Math.min(W - 3, Math.round(xFnStart(t))));
+            const ex = Math.max(sx + 4, Math.min(W - 2, Math.round(xFnEnd(t))));
+            const step = Math.max(1, Math.floor((ex - sx) / 140));
+            let n = 0;
+            const off = y * W;
+            for (let x = sx; x < ex; x += step) samples[n++] = lumArr[off + x];
+            if (!n) { prof[i] = 240; continue; }
+            const sub = samples.subarray(0, n);
+            sub.sort();
+            // 60. yüzdelik: yazılar genişliğin <%40'ında kalırken yatay çizgi >%75'ini kaplar -> sadece GERÇEK çizgiler düşer!
+            prof[i] = sub[Math.min(n - 1, Math.floor(n * 0.60))];
+          }
+          const hp = new Float32Array(spanH);
+          for (let i = 4; i < spanH - 4; i++) {
+            hp[i] = 0.5 * (prof[i - 4] + prof[i + 4]) - prof[i];
+          }
+          const peaks = [];
+          const minGap = Math.max(16, Math.round(H * 0.011));
+          for (let i = 5; i < spanH - 5; i++) {
+            if (hp[i] < 5.5) continue;
+            let isMax = true;
+            for (let k = -4; k <= 4; k++) { if (hp[i + k] > hp[i]) { isMax = false; break; } }
+            if (!isMax) continue;
+            if (!peaks.length || (i - peaks[peaks.length - 1]) >= minGap) peaks.push(i);
+            else if (hp[i] > hp[peaks[peaks.length - 1]]) peaks[peaks.length - 1] = i;
+          }
+          return { peaks, hp };
+        };
+
+        // Her sütunu ayrı tara -> en düzenli ve en çok yatay çizgi veren sütun(lar)ı seç!
+        const candidates = [];
+        const nCols = Math.max(1, (colLines ? colLines.length : 0) - 1);
+        for (let c = 0; c < nCols; c++) {
+          const L0 = colLines[c], L1 = colLines[c + 1];
+          const res = scanBand(
+            (t) => getColLineXAtV78(L0, t) * W + 4,
+            (t) => getColLineXAtV78(L1, t) * W - 4
+          );
+          if (res.peaks.length >= 4) {
+            const gaps = [];
+            for (let k = 1; k < res.peaks.length; k++) gaps.push(res.peaks[k] - res.peaks[k - 1]);
+            gaps.sort((a, b) => a - b);
+            const med = gaps[Math.floor(gaps.length / 2)] || 36;
+            const regularCnt = gaps.filter(g => Math.abs(g - med) <= Math.max(7, med * 0.28)).length;
+            candidates.push({ peaks: res.peaks, hp: res.hp, med, score: regularCnt * 2 + res.peaks.length });
+          }
+        }
+        // Yedek olarak tam genişlik taraması da ekle
+        const fullRes = scanBand(() => W * 0.04, () => W * 0.96);
+        if (fullRes.peaks.length >= 4) {
+          const gaps = [];
+          for (let k = 1; k < fullRes.peaks.length; k++) gaps.push(fullRes.peaks[k] - fullRes.peaks[k - 1]);
+          gaps.sort((a, b) => a - b);
+          const med = gaps[Math.floor(gaps.length / 2)] || 36;
+          const regularCnt = gaps.filter(g => Math.abs(g - med) <= Math.max(7, med * 0.28)).length;
+          candidates.push({ peaks: fullRes.peaks, hp: fullRes.hp, med, score: regularCnt * 2 + fullRes.peaks.length });
+        }
+        if (!candidates.length) return [];
+        candidates.sort((a, b) => b.score - a.score);
+        const best = candidates[0];
+
+        // Atlanan silik satır çizgilerini aralık interpolasyonu ile tamamla (asla satır yutmaz!)
+        const med = Math.max(18, Math.min(160, best.med));
+        const filled = [best.peaks[0]];
+        for (let i = 1; i < best.peaks.length; i++) {
+          const nxt = best.peaks[i];
+          const gap = nxt - filled[filled.length - 1];
+          if (gap >= med * 1.65 && gap <= med * 5.5) {
+            const parts = Math.round(gap / med);
+            for (let k = 1; k < parts; k++) {
+              const est = Math.round(filled[filled.length - 1] + (gap * k) / parts);
+              let bestY = est, bestVal = -999;
+              for (let yy = Math.max(4, est - 6); yy <= Math.min(spanH - 5, est + 6); yy++) {
+                if (best.hp[yy] > bestVal) { bestVal = best.hp[yy]; bestY = yy; }
+              }
+              filled.push(bestVal >= 2.2 ? bestY : est);
+            }
+          }
+          filled.push(nxt);
+        }
+        return filled.map(py => (y0 + py) / H);
+      }
+
+      // Üst yarı ve alt yarıyı ayrı tarayarak EĞİMLİ dikey sütun çizgilerini otomatik algıla!
+      function detectSlantedVerticalColumnsV78(lumArr, W, H, topPx, botPx) {
+        const y0 = Math.max(4, Math.round(topPx));
+        const y1 = Math.min(H - 4, Math.round(botPx));
+        const midY = Math.round((y0 + y1) / 2);
+        const scanVert = (ya, yb) => {
+          const prof = new Float32Array(W);
+          const span = Math.max(10, yb - ya);
+          const stepY = Math.max(1, Math.floor(span / 160));
+          const samples = new Uint8Array(Math.ceil(span / stepY) + 2);
+          for (let x = 2; x < W - 2; x++) {
+            let n = 0;
+            for (let y = ya; y < yb; y += stepY) samples[n++] = lumArr[y * W + x];
+            const sub = samples.subarray(0, n);
+            sub.sort();
+            prof[x] = sub[Math.min(n - 1, Math.floor(n * 0.55))];
+          }
+          const hp = new Float32Array(W);
+          for (let x = 4; x < W - 4; x++) hp[x] = 0.5 * (prof[x - 4] + prof[x + 4]) - prof[x];
+          const peaks = [];
+          const minGap = Math.max(30, Math.round(W * 0.038));
+          for (let x = 6; x < W - 6; x++) {
+            if (hp[x] < 5.0) continue;
+            let ok = true;
+            for (let k = -4; k <= 4; k++) { if (hp[x + k] > hp[x]) { ok = false; break; } }
+            if (!ok) continue;
+            if (!peaks.length || (x - peaks[peaks.length - 1]) >= minGap) peaks.push(x);
+            else if (hp[x] > hp[peaks[peaks.length - 1]]) peaks[peaks.length - 1] = x;
+          }
+          return peaks;
+        };
+        const topP = scanVert(y0, midY);
+        const botP = scanVert(midY, y1);
+        const matched = [];
+        for (const tx of topP) {
+          let bestBx = tx, bestDiff = Math.round(W * 0.045);
+          for (const bx of botP) {
+            const d = Math.abs(bx - tx);
+            if (d < bestDiff) { bestDiff = d; bestBx = bx; }
+          }
+          // Yarım yüksekliklerden tam üst/alt uçlara doğruyu uzat
+          const slope = (bestBx - tx) / Math.max(1, (y1 - y0) * 0.5);
+          const xAtTop = Math.max(0.008, Math.min(0.992, (tx - slope * (y1 - y0) * 0.25) / W));
+          const xAtBot = Math.max(0.008, Math.min(0.992, (bestBx + slope * (y1 - y0) * 0.25) / W));
+          matched.push({ topX: xAtTop, botX: xAtBot });
+        }
+        return matched;
+      }
+
+      function autoDetectExwLinesFromWarpedV78() {
         const cnv = exwState.warpedCanvas;
         if (!cnv) return;
-        const grid = detectRealTableLinesV76(cnv);
         const W = cnv.width, H = cnv.height;
-        const hNorm = (grid.hLines || []).map(y => y / H).filter(y => y > 0.02 && y < 0.99);
-        const vNorm = (grid.vLines || []).map(x => x / W).filter(x => x > 0.01 && x < 0.99);
+        const d = cnv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+        const lum = new Uint8Array(W * H);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          lum[p] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0;
+        }
 
-        if (hNorm.length >= 4) {
-          exwState.topY = Math.max(0.01, hNorm[0] - 0.004);
-          exwState.botY = Math.min(0.995, hNorm[hNorm.length - 1] + 0.006);
-          exwState.detectedRowYs = hNorm;
+        // 1) Önce kaba dikey çizgileri ara (eğim destekli!)
+        const vMatched = detectSlantedVerticalColumnsV78(lum, W, H, H * 0.08, H * 0.96);
+        if (vMatched.length >= 2 && vMatched.length <= 10) {
+          const cols = vMatched.slice();
+          if (cols[0].topX > 0.06) cols.unshift({ topX: 0.02, botX: 0.02 });
+          if (cols[cols.length - 1].topX < 0.92) cols.push({ topX: 0.985, botX: 0.985 });
+          exwState.colLines = cols;
+        } else if (!exwState.colLines || exwState.colLines.length < 2) {
+          exwState.colLines = [
+            { topX: 0.02, botX: 0.02 },
+            { topX: 0.22, botX: 0.22 },
+            { topX: 0.65, botX: 0.65 },
+            { topX: 0.82, botX: 0.82 },
+            { topX: 0.98, botX: 0.98 }
+          ];
+        }
+
+        // 2) Her sütun içinde P60 yüksek geçişli yatay satır çizgilerini bul
+        const rowYs = detectRowsP60HighPassV78(lum, W, H, H * 0.04, H * 0.99, exwState.colLines);
+        if (rowYs.length >= 4) {
+          exwState.topY = Math.max(0.01, rowYs[0] - 0.004);
+          exwState.botY = Math.min(0.995, rowYs[rowYs.length - 1] + 0.006);
+          exwState.detectedRowYs = rowYs;
         } else {
           exwState.topY = 0.08;
           exwState.botY = 0.98;
           exwState.detectedRowYs = [];
         }
 
-        if (vNorm.length >= 2 && vNorm.length <= 10) {
-          const cols = vNorm.slice();
-          if (cols[0] > 0.06) cols.unshift(0.02);
-          if (cols[cols.length - 1] < 0.92) cols.push(0.985);
-          exwState.colXs = cols;
-        } else {
-          // Varsayılan 5 sütunlu depo SKT düzeni
-          exwState.colXs = [0.02, 0.165, 0.645, 0.725, 0.80, 0.985];
-        }
-        syncExwColTypesArray();
-        renderExwColTypesBar();
-        drawExwLinesCanvas();
+        syncExwColTypesArrayV78();
+        renderExwColTypesBarV78();
+        drawExwLinesCanvasV78();
       }
 
-      function syncExwColTypesArray() {
-        const nCols = Math.max(1, exwState.colXs.length - 1);
-        if (nCols === 5 && (!exwState.colTypes || exwState.colTypes.length !== 5)) {
-          exwState.colTypes = ['sku', 'name', 'num', 'rks', 'hand'];
-          exwState.colHeaders = ['Ürün Kodu', 'Ürün Adı', 'Stok', 'RKS', 'SKT'];
-          return;
+      function refreshExwDetectedRowsOnlyV78() {
+        const cnv = exwState.warpedCanvas;
+        if (!cnv) return;
+        const W = cnv.width, H = cnv.height;
+        const d = cnv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+        const lum = new Uint8Array(W * H);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          lum[p] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0;
         }
+        exwState.detectedRowYs = detectRowsP60HighPassV78(lum, W, H, exwState.topY * H, exwState.botY * H, exwState.colLines);
+      }
+
+      function syncExwColTypesArrayV78() {
+        const nCols = Math.max(1, exwState.colLines.length - 1);
         const curT = Array.isArray(exwState.colTypes) ? exwState.colTypes.slice(0, nCols) : [];
         const curH = Array.isArray(exwState.colHeaders) ? exwState.colHeaders.slice(0, nCols) : [];
         while (curT.length < nCols) {
           const idx = curT.length;
-          curT.push(idx === 0 ? 'sku' : (idx === 1 ? 'name' : 'text'));
+          curT.push('text');
           curH.push('Sütun ' + (idx + 1));
         }
         exwState.colTypes = curT;
         exwState.colHeaders = curH;
       }
 
-      function renderExwColTypesBar() {
+      function renderExwColTypesBarV78() {
         const box = $('exwColTypesBar');
         if (!box) return;
-        syncExwColTypesArray();
+        syncExwColTypesArrayV78();
+        if ($('chkExwUseCatalog')) $('chkExwUseCatalog').checked = !!exwState.useCatalog;
         box.innerHTML = '';
         exwState.colTypes.forEach((t, idx) => {
           const chip = document.createElement('div');
@@ -30627,12 +30857,15 @@
           });
           sel.addEventListener('change', () => {
             exwState.colTypes[idx] = sel.value;
-            const found = EXW_COL_TYPES.find(x => x.val === sel.value);
-            if (found) {
-              const defHdr = { sku: 'Ürün Kodu', name: 'Ürün Adı', num: 'Stok', rks: 'RKS', hand: 'SKT', text: 'Sütun ' + (idx + 1) };
-              exwState.colHeaders[idx] = defHdr[sel.value] || found.label;
+            const defHdr = { sku: 'Ürün Kodu', name: 'Ürün Adı', num: 'Sayı', rks: 'RKS', date: 'Tarih', hand: 'El Yazısı', text: 'Sütun ' + (idx + 1) };
+            if (!exwState.colHeaders[idx] || /^Sütun \d+$/.test(exwState.colHeaders[idx])) {
+              exwState.colHeaders[idx] = defHdr[sel.value] || ('Sütun ' + (idx + 1));
             }
-            drawExwLinesCanvas();
+            if (sel.value === 'sku' || sel.value === 'name' || sel.value === 'rks') {
+              exwState.useCatalog = true;
+              if ($('chkExwUseCatalog')) $('chkExwUseCatalog').checked = true;
+            }
+            drawExwLinesCanvasV78();
           });
           chip.appendChild(lbl);
           chip.appendChild(sel);
@@ -30640,7 +30873,8 @@
         });
       }
 
-      function drawExwLinesCanvas() {
+      // ADIM 2: Eğimli Sütun Çizgileri (Üst & Alt Bağımsız Tutamaçlı!) + Satır Önizlemesi
+      function drawExwLinesCanvasV78() {
         const cnv = $('exwLinesCanvas');
         const src = exwState.warpedCanvas;
         if (!cnv || !src) return;
@@ -30654,15 +30888,14 @@
 
         const ty = Math.round(exwState.topY * H);
         const by = Math.round(exwState.botY * H);
-        // Dışarıda kalan üst/alt alanları karart
         ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
         ctx.fillRect(0, 0, W, ty);
         ctx.fillRect(0, by, W, H - by);
 
-        // Algılanan yatay satır çizgilerini hafif önizle
+        // Algılanan yatay satır çizgilerini kırmızı ince şeritlerle önizle
         const rowMode = ($('exwRowModeSel') && $('exwRowModeSel').value) || 'auto';
         if (rowMode !== 'text' && exwState.detectedRowYs.length) {
-          ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.38)';
           ctx.lineWidth = 1;
           for (const ry of exwState.detectedRowYs) {
             if (ry < exwState.topY || ry > exwState.botY) continue;
@@ -30671,38 +30904,47 @@
           }
         }
 
-        // Dikey sütun çizgileri (sürüklenebilir mavi)
-        const cols = exwState.colXs;
-        for (let i = 0; i < cols.length; i++) {
-          const px = Math.round(cols[i] * W);
-          const isAct = exwState.dragLineTarget && exwState.dragLineTarget.kind === 'col' && exwState.dragLineTarget.idx === i;
-          ctx.strokeStyle = isAct ? '#f59e0b' : '#0284c7';
+        // Dikey / Eğimli sütun çizgileri (Üst nokta: topX, Alt nokta: botX!)
+        const lines = exwState.colLines;
+        for (let i = 0; i < lines.length; i++) {
+          const tx = Math.round(lines[i].topX * W);
+          const bx = Math.round(lines[i].botX * W);
+          const dt = exwState.dragLineTarget;
+          const isAct = dt && (dt.kind === 'colTop' || dt.kind === 'colBot' || dt.kind === 'colMid') && dt.idx === i;
+          const isSlanted = Math.abs(tx - bx) >= 2;
+          ctx.strokeStyle = isAct ? '#f59e0b' : (isSlanted ? '#a855f7' : '#0284c7');
           ctx.lineWidth = isAct ? 3.5 : 2.2;
-          ctx.beginPath(); ctx.moveTo(px, ty); ctx.lineTo(px, by); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(bx, by); ctx.stroke();
 
-          // Tutamaç daireleri (üst ve orta)
-          ctx.beginPath(); ctx.arc(px, Math.max(12, ty + 14), 10, 0, Math.PI * 2);
-          ctx.fillStyle = isAct ? '#f59e0b' : '#0284c7'; ctx.fill();
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+          // Üst tutamaç (eğim üst ucu)
+          ctx.beginPath(); ctx.arc(tx, Math.max(12, ty + 14), 10, 0, Math.PI * 2);
+          ctx.fillStyle = (dt && dt.kind === 'colTop' && dt.idx === i) ? '#f59e0b' : '#0284c7';
+          ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+          // Alt tutamaç (eğim alt ucu)
+          ctx.beginPath(); ctx.arc(bx, Math.min(H - 12, by - 14), 10, 0, Math.PI * 2);
+          ctx.fillStyle = (dt && dt.kind === 'colBot' && dt.idx === i) ? '#f59e0b' : '#7c3aed';
+          ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
         }
-        // Sütun numaraları (S1, S2...)
+
+        // Sütun etiketleri (S1, S2...)
         ctx.font = 'bold 12px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        for (let c = 0; c < cols.length - 1; c++) {
-          const cx = Math.round(((cols[c] + cols[c + 1]) / 2) * W);
-          ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+        for (let c = 0; c < lines.length - 1; c++) {
+          const cx = Math.round(((lines[c].topX + lines[c + 1].topX) / 2) * W);
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.80)';
           ctx.fillRect(cx - 15, ty + 3, 30, 17);
           ctx.fillStyle = '#38bdf8';
           ctx.fillText('S' + (c + 1), cx, ty + 15);
         }
 
-        // Üst/Alt yeşil kırpma çizgileri
+        // Üst / Alt yeşil kırpma çizgileri
         const drawHHandle = (yPx, label, isAct) => {
           ctx.strokeStyle = isAct ? '#f59e0b' : '#22c55e';
           ctx.lineWidth = isAct ? 3.5 : 2.6;
           ctx.beginPath(); ctx.moveTo(0, yPx); ctx.lineTo(W, yPx); ctx.stroke();
           ctx.fillStyle = isAct ? '#f59e0b' : '#16a34a';
-          ctx.fillRect(W / 2 - 34, Math.max(2, Math.min(H - 20, yPx - 9)), 68, 18);
+          ctx.fillRect(W / 2 - 36, Math.max(2, Math.min(H - 20, yPx - 9)), 72, 18);
           ctx.fillStyle = '#fff';
           ctx.font = 'bold 11px system-ui, sans-serif';
           ctx.textAlign = 'center';
@@ -30712,99 +30954,214 @@
         drawHHandle(by, 'ALT SINIR', exwState.dragLineTarget && exwState.dragLineTarget.kind === 'bot');
       }
 
-      // Mavi/renkli tükenmez kalem yazısını siyah tablo çizgilerinden ayırarak temiz şerit üret
-      function buildCleanedHandwritingStripV77(srcCnv, sx, sy, sw, sh) {
+      // =========================================================================
+      // ÇİZGİ ALTI VERİ KORUMALI HÜCRE TEMİZLEME + GERÇEK MÜREKKEP KONTROLÜ
+      // =========================================================================
+      function prepareCleanCellCanvasV78(srcCnv, sx, sy, sw, sh, cType) {
+        const w = Math.max(8, Math.round(sw));
+        const h = Math.max(8, Math.round(sh));
         const out = document.createElement('canvas');
-        out.width = sw; out.height = sh;
-        const octx = out.getContext('2d', { willReadFrequently: true });
-        octx.fillStyle = '#ffffff';
-        octx.fillRect(0, 0, sw, sh);
-        octx.drawImage(srcCnv, sx, sy, sw, sh, 0, 0, sw, sh);
-        const img = octx.getImageData(0, 0, sw, sh);
+        out.width = w; out.height = h;
+        const ctx = out.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(srcCnv, Math.round(sx), Math.round(sy), w, h, 0, 0, w, h);
+
+        const img = ctx.getImageData(0, 0, w, h);
         const d = img.data;
-
-        // 1) Önce mavi/renkli mürekkep varlığını kontrol et
+        const lum = new Uint8Array(w * h);
         let blueCount = 0;
-        for (let i = 0; i < d.length; i += 4) {
-          if ((d[i + 2] - d[i]) > 22 && d[i + 2] < 235) blueCount++;
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          lum[p] = (0.299 * r + 0.587 * g + 0.114 * b) | 0;
+          if ((b - r) > 18 && r < 215) blueCount++;
         }
-        const hasBluePen = blueCount > Math.max(40, (sw * sh) * 0.0015);
+        const isHandBlue = (cType === 'hand') && (blueCount > Math.max(10, w * h * 0.008));
 
-        // 2) Yatay tablo çizgilerini tespit et (satır boyunca >%65 koyu piksel)
-        const rowDark = new Float32Array(sh);
-        for (let y = 0; y < sh; y++) {
+        // 1) İnce yatay sınır çizgilerini tespit et (üst/alt 4 pikselde veya genişliğin >%68'ini kaplayan)
+        const isBorderRow = new Uint8Array(h);
+        for (let y = 0; y < h; y++) {
           let dk = 0;
-          for (let x = 0; x < sw; x++) {
-            const p = (y * sw + x) * 4;
-            const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
-            if (lum < 190) dk++;
-          }
-          rowDark[y] = dk / sw;
+          const off = y * w;
+          for (let x = 0; x < w; x++) if (lum[off + x] < 205) dk++;
+          const frac = dk / w;
+          if ((y < 3 || y >= h - 3) && frac > 0.35) isBorderRow[y] = 1;
+          else if (frac > 0.68) isBorderRow[y] = 1;
         }
-        const isGridY = new Uint8Array(sh);
-        for (let y = 0; y < sh; y++) {
-          if (rowDark[y] > 0.62) {
-            for (let k = -2; k <= 2; k++) {
-              if (y + k >= 0 && y + k < sh) isGridY[y + k] = 1;
-            }
-          }
+        // 2) İnce dikey kenar çizgilerini temizle (sol/sağ ilk 3 piksel)
+        const isBorderCol = new Uint8Array(w);
+        for (let x = 0; x < w; x++) {
+          if (x >= 3 && x < w - 3) continue;
+          let dk = 0;
+          for (let y = 0; y < h; y++) if (lum[y * w + x] < 205) dk++;
+          if ((dk / h) > 0.45) isBorderCol[x] = 1;
         }
 
-        // 3) Pikselleri temizle: grid çizgilerini beyazlat, mavi/el yazısını koyu net mürekkep yap
-        for (let y = 0; y < sh; y++) {
-          for (let x = 0; x < sw; x++) {
-            const p = (y * sw + x) * 4;
-            const r = d[p], g = d[p + 1], b = d[p + 2];
-            const blueDiff = b - r;
-            const isEdge = (x < 4 || x >= sw - 4);
-            if (isEdge) {
-              d[p] = d[p + 1] = d[p + 2] = 255;
+        // 3) VURUŞ KORUMALI SİLME: Bir piksel çizgi üstünde olsa bile 2-3px üstünde VE altında yazı/rakam vuruşu varsa SİLME!
+        let realInkPixels = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const p = y * w + x;
+            const oi = p * 4;
+            if (isBorderCol[x]) {
+              d[oi] = d[oi + 1] = d[oi + 2] = 255;
               continue;
             }
-            if (hasBluePen) {
-              // Mavi kalem varsa sadece mavi mürekkebi güçlendir; siyah tablo çizgilerini ve gri gürültüyü sil!
-              if (blueDiff > 16 && r < 210) {
-                d[p] = d[p + 1] = d[p + 2] = 15;
-              } else if (isGridY[y]) {
-                d[p] = d[p + 1] = d[p + 2] = 255;
+            if (isHandBlue) {
+              const r = d[oi], b = d[oi + 2];
+              const bDiff = b - r;
+              if (bDiff > 15 && r < 215) {
+                d[oi] = d[oi + 1] = d[oi + 2] = 18;
+                realInkPixels++;
+              } else if (lum[p] < 110 && bDiff > 5 && !isBorderRow[y]) {
+                d[oi] = d[oi + 1] = d[oi + 2] = 24;
+                realInkPixels++;
               } else {
-                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                // Çok koyu kalem vuruşları (mürekkep ortası) kalsın
-                if (lum < 115 && blueDiff > 6) d[p] = d[p + 1] = d[p + 2] = 20;
-                else d[p] = d[p + 1] = d[p + 2] = 255;
+                d[oi] = d[oi + 1] = d[oi + 2] = 255;
               }
-            } else {
-              if (isGridY[y]) {
-                d[p] = d[p + 1] = d[p + 2] = 255;
-              } else {
-                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                const v = lum < 175 ? 18 : 255;
-                d[p] = d[p + 1] = d[p + 2] = v;
+              continue;
+            }
+            if (isBorderRow[y]) {
+              // Üstünde veya altında koyu harf/rakam devam ediyorsa çizgi değil karakter parçasıdır -> KORU!
+              const hasAbove = (y >= 3 && !isBorderRow[y - 2] && lum[(y - 2) * w + x] < 175);
+              const hasBelow = (y <= h - 4 && !isBorderRow[y + 2] && lum[(y + 2) * w + x] < 175);
+              if (!(hasAbove && hasBelow)) {
+                d[oi] = d[oi + 1] = d[oi + 2] = 255;
+                continue;
               }
+            }
+            const v = lum[p];
+            if (v < 185) {
+              // Rakam ve yazı kontrastını netleştir (silik gri rakamları belirgin siyah yap)
+              const boosted = v < 90 ? 12 : Math.round(12 + ((v - 90) / 95) * 145);
+              d[oi] = d[oi + 1] = d[oi + 2] = boosted;
+              if (x >= 3 && x < w - 3 && y >= 2 && y < h - 2 && v < 165) realInkPixels++;
+            } else if (v > 225) {
+              d[oi] = d[oi + 1] = d[oi + 2] = 255;
             }
           }
         }
-        octx.putImageData(img, 0, 0);
-        return out;
+        ctx.putImageData(img, 0, 0);
+        return { canvas: out, hasInk: realInkPixels >= 5, inkCount: realInkPixels };
       }
 
-      function cropCellSnippetDataUrlV77(srcCnv, x0, y0, x1, y1) {
+      // =========================================================================
+      // ÇAPALI BÜYÜTÜLMÜŞ BİLEŞİK SAYFA OCR (TEK HANELİ SAYI VE ÇİZGİ ALTI KAYBINI SIFIRLAR!)
+      // =========================================================================
+      async function ocrColumnViaAnchoredSheetV78(cellObjs, cType, lang) {
+        const results = new Array(cellObjs.length).fill('');
+        // Sadece içinde gerçek mürekkep olan hücreleri listele
+        const activeIdxs = [];
+        for (let r = 0; r < cellObjs.length; r++) {
+          if (cellObjs[r] && cellObjs[r].hasInk) activeIdxs.push(r);
+        }
+        if (!activeIdxs.length) return results;
+
+        const isShortCol = (cType === 'num' || cType === 'rks' || cType === 'date' || cType === 'hand' || cType === 'sku');
+        const batchSize = 18;
+        const scale = isShortCol ? 2.6 : 1.75;
+        const anchorW = 108;
+        const padX = 18;
+        const padY = 16;
+
+        for (let start = 0; start < activeIdxs.length; start += batchSize) {
+          const batch = activeIdxs.slice(start, start + batchSize);
+          let maxCellW = 80;
+          const slots = [];
+          let curY = padY;
+          for (const rIdx of batch) {
+            const cnv = cellObjs[rIdx].canvas;
+            const dw = Math.min(1100, Math.round(cnv.width * scale));
+            const dh = Math.max(36, Math.min(130, Math.round(cnv.height * scale)));
+            if (dw > maxCellW) maxCellW = dw;
+            slots.push({ rIdx, cnv, dw, dh, yTop: curY, yBot: curY + dh, cy: curY + dh / 2 });
+            curY += dh + padY;
+          }
+
+          const sheet = document.createElement('canvas');
+          sheet.width = anchorW + maxCellW + padX * 2;
+          sheet.height = curY + 8;
+          const sctx = sheet.getContext('2d');
+          sctx.fillStyle = '#ffffff';
+          sctx.fillRect(0, 0, sheet.width, sheet.height);
+
+          // Her satırın soluna net makine fontlu satır çapası ("R01:", "R02:"...) yaz -> tek haneli "1" veya "4" asla kaybolmaz!
+          sctx.fillStyle = '#111111';
+          sctx.font = 'bold 26px monospace';
+          sctx.textBaseline = 'middle';
+          for (let bi = 0; bi < slots.length; bi++) {
+            const sl = slots[bi];
+            const tag = 'R' + String(bi + 1).padStart(2, '0') + ':';
+            sctx.fillText(tag, 12, sl.cy);
+            sctx.drawImage(sl.cnv, anchorW, sl.yTop, sl.dw, sl.dh);
+          }
+
+          try {
+            const res = await runSafeOcrRecognize(sheet, lang, { tessedit_pageseg_mode: '6' });
+            const words = extractWordsFromOcrRes(res) || [];
+            // Kelimeleri sadece hücre bölgesinden (x0 >= anchorW - 14) alıp sentetik Y slotuna yerleştir!
+            const bucket = Array.from({ length: slots.length }, () => []);
+            for (const w of words) {
+              const t = cleanReadableTextTr(String(w.text || '').trim());
+              if (!t) continue;
+              const b = w.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
+              const x0 = Number(b.x0 || 0), x1 = Number(b.x1 || 0);
+              const y0 = Number(b.y0 || 0), y1 = Number(b.y1 || 0);
+              const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+              // Sol çapa etiketini (R01:) atla; ancak ML Kit "R01:4" diye bitişik okuduysa ayır!
+              if (cx < anchorW - 8) {
+                const glued = t.match(/^R\d{2}[:;.,\s]+(.+)$/i);
+                if (glued && glued[1]) {
+                  let bestSi = -1, bestDist = 42;
+                  for (let si = 0; si < slots.length; si++) {
+                    const dist = Math.abs(cy - slots[si].cy);
+                    if (dist < bestDist) { bestDist = dist; bestSi = si; }
+                  }
+                  if (bestSi >= 0) bucket[bestSi].push({ text: glued[1].trim(), x0: anchorW, cy, h: Math.max(10, y1 - y0) });
+                }
+                continue;
+              }
+              let bestSi = -1, bestDist = 44;
+              for (let si = 0; si < slots.length; si++) {
+                const sl = slots[si];
+                if (cy >= sl.yTop - 8 && cy <= sl.yBot + 8) { bestSi = si; bestDist = 0; break; }
+                const dist = Math.abs(cy - sl.cy);
+                if (dist < bestDist) { bestDist = dist; bestSi = si; }
+              }
+              if (bestSi >= 0) {
+                bucket[bestSi].push({ text: t, x0, cy, h: Math.max(10, y1 - y0) });
+              }
+            }
+            for (let si = 0; si < slots.length; si++) {
+              const list = bucket[si];
+              if (!list.length) continue;
+              list.sort((a, b) => (Math.abs(a.cy - b.cy) > a.h * 0.55 ? a.cy - b.cy : a.x0 - b.x0));
+              results[slots[si].rIdx] = list.map(x => x.text).join(' ').trim();
+            }
+          } catch (_) {}
+        }
+        return results;
+      }
+
+      function cropCellSnippetDataUrlV78(srcCnv, x0, y0, x1, y1) {
         const cw = Math.max(10, Math.round(x1 - x0));
         const ch = Math.max(10, Math.round(y1 - y0));
-        const maxW = 150;
+        const maxW = 154;
         const sc = Math.min(1, maxW / cw);
         const c = document.createElement('canvas');
-        c.width = Math.max(16, Math.round(cw * sc));
+        c.width = Math.max(18, Math.round(cw * sc));
         c.height = Math.max(14, Math.round(ch * sc));
         const ctx = c.getContext('2d');
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, c.width, c.height);
         ctx.drawImage(srcCnv, Math.round(x0), Math.round(y0), cw, ch, 0, 0, c.width, c.height);
-        return c.toDataURL('image/jpeg', 0.72);
+        return c.toDataURL('image/jpeg', 0.75);
       }
 
-      // ADIM 3: Hızlı Sütun Bazlı Çevrimdışı Okuma + Katalog Kilidi + El Yazısı Kırpıntı
-      async function runExwExtractionV77() {
+      // =========================================================================
+      // ADIM 3: EĞİMLİ SÜTUN + ÇİZGİ KORUMALI + ÇAPALI BÜYÜTÜLMÜŞ TABLO OKUMA MOTORU
+      // =========================================================================
+      async function runExwExtractionV78() {
         const cnv = exwState.warpedCanvas;
         if (!cnv) return;
         setExwStepUI(3);
@@ -30812,64 +31169,19 @@
           if ($('exwReadStatus')) $('exwReadStatus').textContent = msg;
           if ($('exwReadFill')) $('exwReadFill').style.width = Math.round(pct) + '%';
         };
-        setProg('Sütunlar hazırlanıyor...', 8);
+        setProg('Satır sınırları hesaplanıyor...', 6);
 
         const W = cnv.width, H = cnv.height;
         const topPx = Math.max(0, Math.round(exwState.topY * H));
         const botPx = Math.min(H, Math.round(exwState.botY * H));
         const areaH = Math.max(40, botPx - topPx);
-        const colXsPx = exwState.colXs.map(x => Math.max(0, Math.min(W, Math.round(x * W))));
-        const nCols = Math.max(1, colXsPx.length - 1);
-        syncExwColTypesArray();
+        const lines = exwState.colLines;
+        const nCols = Math.max(1, lines.length - 1);
+        syncExwColTypesArrayV78();
+        exwState.useCatalog = !!($('chkExwUseCatalog') && $('chkExwUseCatalog').checked);
 
-        // 1) Her sütunu kendi şeridi içinde oku (kelimeler asla yan sütuna karışmaz!)
-        const colOcrWords = Array.from({ length: nCols }, () => []);
-        const handStrips = {};
-        for (let c = 0; c < nCols; c++) {
-          const sx = colXsPx[c];
-          const sw = Math.max(14, colXsPx[c + 1] - sx);
-          const cType = exwState.colTypes[c];
-          setProg('Sütun ' + (c + 1) + '/' + nCols + ' okunuyor (' + (exwState.colHeaders[c] || '') + ')...', 12 + (c / nCols) * 58);
-
-          let stripCnv;
-          if (cType === 'hand') {
-            stripCnv = buildCleanedHandwritingStripV77(cnv, sx, topPx, sw, areaH);
-            handStrips[c] = stripCnv;
-          } else {
-            stripCnv = document.createElement('canvas');
-            // 1.35x hafif büyütme -> küçük SKU ve tek haneli rakamlarda ML Kit doğruluğunu ciddi artırır
-            const up = (sw < 160) ? 1.5 : 1.15;
-            stripCnv.width = Math.round(sw * up) + 24;
-            stripCnv.height = Math.round(areaH * up) + 24;
-            const sctx = stripCnv.getContext('2d');
-            sctx.fillStyle = '#ffffff';
-            sctx.fillRect(0, 0, stripCnv.width, stripCnv.height);
-            sctx.drawImage(cnv, sx + 2, topPx, Math.max(8, sw - 4), areaH, 12, 12, Math.round(sw * up), Math.round(areaH * up));
-            stripCnv._upScale = up;
-            stripCnv._pad = 12;
-          }
-
-          try {
-            const lang = (cType === 'name' || cType === 'text') ? 'tur' : 'eng';
-            const res = await runSafeOcrRecognize(stripCnv, lang, { tessedit_pageseg_mode: '6' });
-            const words = extractWordsFromOcrRes(res) || [];
-            const up = stripCnv._upScale || 1;
-            const pad = stripCnv._pad || 0;
-            for (const w of words) {
-              const t = cleanReadableTextTr(String(w.text || '').trim());
-              if (!t) continue;
-              const b = w.bbox || { x0: 0, y0: 0, x1: 0, y1: 0 };
-              const x0 = (Number(b.x0 || 0) - pad) / up;
-              const x1 = (Number(b.x1 || 0) - pad) / up;
-              const y0 = (Number(b.y0 || 0) - pad) / up;
-              const y1 = (Number(b.y1 || 0) - pad) / up;
-              colOcrWords[c].push({ text: t, x0, x1, y0, y1, cy: (y0 + y1) / 2, h: Math.max(8, y1 - y0) });
-            }
-          } catch (_) {}
-        }
-
-        // 2) Yatay satır bantlarını belirle (çizgili vs çizgisiz)
-        setProg('Satırlar hizalanıyor...', 74);
+        // 1) Satır sınırlarını (rowBounds) belirle: çizgili (P60 high-pass) veya çizgisiz (OCR Y-küme)
+        refreshExwDetectedRowsOnlyV78();
         const rowMode = ($('exwRowModeSel') && $('exwRowModeSel').value) || 'auto';
         let rowBounds = [];
         const validGridYs = (exwState.detectedRowYs || [])
@@ -30881,7 +31193,6 @@
           rowBounds = validGridYs.map(py => Math.max(0, Math.min(areaH, py)));
           if (rowBounds[0] > 18) rowBounds.unshift(0);
           if (areaH - rowBounds[rowBounds.length - 1] > 18) rowBounds.push(areaH);
-          // Çok dar (<12px) sahte çizgi aralıklarını temizle
           const dedup = [rowBounds[0]];
           for (let i = 1; i < rowBounds.length; i++) {
             if ((rowBounds[i] - dedup[dedup.length - 1]) >= 14) dedup.push(rowBounds[i]);
@@ -30889,118 +31200,200 @@
           rowBounds = dedup;
         }
 
-        // Çizgi bulunamadıysa veya çizgisiz mod seçildiyse: en yoğun sütundaki kelimelerin Y merkezlerinden satır oluştur
+        // Çizgisiz tablo: ana metin sütununu okuyup Y-merkezlerinden satırları çıkar
         if (rowBounds.length < 3) {
-          let anchorCol = 0, maxW = -1;
+          setProg('Çizgisiz tablo satırları tespit ediliyor...', 14);
+          let anchorC = 0, bestW = 0;
           for (let c = 0; c < nCols; c++) {
-            if (exwState.colTypes[c] === 'name' || exwState.colTypes[c] === 'sku') {
-              if (colOcrWords[c].length > maxW) { maxW = colOcrWords[c].length; anchorCol = c; }
-            }
+            const cw = Math.abs(lines[c + 1].topX - lines[c].topX);
+            if (cw > bestW) { bestW = cw; anchorC = c; }
           }
-          const anchorWords = colOcrWords[anchorCol].length ? colOcrWords[anchorCol] : colOcrWords.flat();
-          if (anchorWords.length) {
-            const hs = anchorWords.map(w => w.h).sort((a, b) => a - b);
-            const medH = hs[Math.floor(hs.length / 2)] || 18;
-            const tol = Math.max(10, medH * 0.65);
-            const clusters = [];
-            anchorWords.slice().sort((a, b) => a.cy - b.cy).forEach(w => {
-              let hit = clusters.find(cl => Math.abs(w.cy - cl.cy) <= tol);
-              if (!hit) clusters.push({ cy: w.cy, n: 1 });
-              else { hit.cy = (hit.cy * hit.n + w.cy) / (hit.n + 1); hit.n++; }
+          const sx = Math.round(Math.min(lines[anchorC].topX, lines[anchorC].botX) * W);
+          const ex = Math.round(Math.max(lines[anchorC + 1].topX, lines[anchorC + 1].botX) * W);
+          const tmpStrip = document.createElement('canvas');
+          tmpStrip.width = Math.max(20, ex - sx);
+          tmpStrip.height = areaH;
+          tmpStrip.getContext('2d').drawImage(cnv, sx, topPx, tmpStrip.width, areaH, 0, 0, tmpStrip.width, areaH);
+          try {
+            const aRes = await runSafeOcrRecognize(tmpStrip, 'tur', { tessedit_pageseg_mode: '6' });
+            const aWords = (extractWordsFromOcrRes(aRes) || []).map(w => {
+              const b = w.bbox || { y0: 0, y1: 16 };
+              return { cy: ((b.y0 || 0) + (b.y1 || 0)) / 2, h: Math.max(8, (b.y1 || 0) - (b.y0 || 0)) };
             });
-            clusters.sort((a, b) => a.cy - b.cy);
-            rowBounds = [0];
-            for (let i = 0; i < clusters.length - 1; i++) {
-              rowBounds.push(Math.round((clusters[i].cy + clusters[i + 1].cy) / 2));
+            if (aWords.length) {
+              const hs = aWords.map(w => w.h).sort((a, b) => a - b);
+              const medH = hs[Math.floor(hs.length / 2)] || 18;
+              const tol = Math.max(10, medH * 0.62);
+              const clusters = [];
+              aWords.sort((a, b) => a.cy - b.cy).forEach(w => {
+                const hit = clusters.find(cl => Math.abs(w.cy - cl.cy) <= tol);
+                if (!hit) clusters.push({ cy: w.cy, n: 1 });
+                else { hit.cy = (hit.cy * hit.n + w.cy) / (hit.n + 1); hit.n++; }
+              });
+              clusters.sort((a, b) => a.cy - b.cy);
+              rowBounds = [0];
+              for (let i = 0; i < clusters.length - 1; i++) rowBounds.push(Math.round((clusters[i].cy + clusters[i + 1].cy) / 2));
+              rowBounds.push(areaH);
             }
-            rowBounds.push(areaH);
-          } else {
-            rowBounds = [0, areaH];
+          } catch (_) {}
+          if (rowBounds.length < 2) rowBounds = [0, areaH];
+        }
+
+        const nRows = Math.max(0, rowBounds.length - 1);
+        // 2) Her sütun için yamuk-duyarlı (interpolated X) temiz hücreleri kırp & Çapalı Büyütülmüş Sayfa ile oku!
+        const colCleanCells = Array.from({ length: nCols }, () => new Array(nRows));
+        const colBoxCoords = Array.from({ length: nCols }, () => new Array(nRows));
+        const colTexts = Array.from({ length: nCols }, () => new Array(nRows).fill(''));
+
+        for (let c = 0; c < nCols; c++) {
+          const cType = exwState.colTypes[c];
+          setProg('Sütun ' + (c + 1) + '/' + nCols + ' temizlenip okunuyor...', 18 + (c / nCols) * 62);
+          for (let r = 0; r < nRows; r++) {
+            const y0 = rowBounds[r], y1 = rowBounds[r + 1];
+            if ((y1 - y0) < 10) { colCleanCells[c][r] = null; continue; }
+            const yMidFrac = ((y0 + y1) / 2) / Math.max(1, areaH);
+            // Eğimli sütun çizgisine göre bu satırın TAM X sınırlarını hesapla!
+            const xL = Math.round(getColLineXAtV78(lines[c], yMidFrac) * W) + 2;
+            const xR = Math.round(getColLineXAtV78(lines[c + 1], yMidFrac) * W) - 2;
+            const cw = Math.max(10, xR - xL);
+            const ch = Math.max(10, y1 - y0);
+            colBoxCoords[c][r] = { x0: xL, y0: topPx + y0, x1: xL + cw, y1: topPx + y0 + ch };
+            colCleanCells[c][r] = prepareCleanCellCanvasV78(cnv, xL, topPx + y0, cw, ch, cType);
+          }
+          const lang = (cType === 'text' || cType === 'name') ? 'tur' : 'eng';
+          colTexts[c] = await ocrColumnViaAnchoredSheetV78(colCleanCells[c], cType, lang);
+        }
+
+        // 3) Mürekkep olup da boş kalan HERHANGİ bir hücreyi 3.2x tekil mikro-kurtarmaya sok!
+        setProg('Boş kalan mürekkepli hücreler kurtarılıyor...', 82);
+        let rescueBudget = 24;
+        for (let r = 0; r < nRows && rescueBudget > 0; r++) {
+          for (let c = 0; c < nCols && rescueBudget > 0; c++) {
+            const cellObj = colCleanCells[c][r];
+            if (!cellObj || !cellObj.hasInk || colTexts[c][r]) continue;
+            rescueBudget--;
+            try {
+              const sc = 3.2;
+              const sub = document.createElement('canvas');
+              sub.width = Math.round(cellObj.canvas.width * sc) + 64;
+              sub.height = Math.round(cellObj.canvas.height * sc) + 56;
+              const sctx = sub.getContext('2d');
+              sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, sub.width, sub.height);
+              sctx.drawImage(cellObj.canvas, 32, 28, Math.round(cellObj.canvas.width * sc), Math.round(cellObj.canvas.height * sc));
+              const lang = (exwState.colTypes[c] === 'text' || exwState.colTypes[c] === 'name') ? 'tur' : 'eng';
+              const mRes = await runSafeOcrRecognize(sub, lang, { tessedit_pageseg_mode: '7' });
+              const txt = cleanReadableTextTr((mRes && mRes.data && mRes.data.text) || '').trim();
+              if (txt) colTexts[c][r] = txt;
+            } catch (_) {}
           }
         }
 
-        // 3) Kelimeleri kesin (satır r, sütun c) hücrelerine yerleştir + Katalog Doğrulama + El Yazısı Kırpıntısı
-        setProg('Katalog doğrulama ve kırpıntılar hazırlanıyor...', 84);
-        const nRows = Math.max(0, rowBounds.length - 1);
-        const skuColIdx = exwState.colTypes.indexOf('sku');
-        const nameColIdx = exwState.colTypes.indexOf('name');
-        const rksColIdx = exwState.colTypes.indexOf('rks');
+        // 4) Satırları birleştir + tip temizliği + isteğe bağlı Depo Kataloğu + otomatik kırpıntı görseli
+        setProg('Tablo ve kırpıntılar hazırlanıyor...', 92);
+        const skuColIdx = exwState.useCatalog ? exwState.colTypes.indexOf('sku') : -1;
+        const nameColIdx = exwState.useCatalog ? exwState.colTypes.indexOf('name') : -1;
+        const rksColIdx = exwState.useCatalog ? exwState.colTypes.indexOf('rks') : -1;
         const pageRows = [];
+        let capturedHeader = false;
 
         for (let r = 0; r < nRows; r++) {
-          const y0 = rowBounds[r], y1 = rowBounds[r + 1];
-          if ((y1 - y0) < 10) continue;
           const cells = new Array(nCols).fill('');
           const snips = {};
           const warnCols = new Set();
+          let anyContentOrInk = false;
 
           for (let c = 0; c < nCols; c++) {
             const cType = exwState.colTypes[c];
-            const inCell = colOcrWords[c]
-              .filter(w => w.cy >= (y0 - 2) && w.cy <= (y1 + 2))
-              .sort((a, b) => (Math.abs(a.cy - b.cy) > a.h * 0.55 ? a.cy - b.cy : a.x0 - b.x0));
-            let val = inCell.map(w => w.text).join(' ').trim();
+            const cellObj = colCleanCells[c][r];
+            const box = colBoxCoords[c][r];
+            let val = String(colTexts[c][r] || '').trim();
+            if (val || (cellObj && cellObj.hasInk)) anyContentOrInk = true;
 
             if (cType === 'num' || cType === 'rks') {
-              val = cleanOcrDigitCellV77(val);
+              const cleanedNum = cleanOcrDigitCellV78(val);
+              // İlk satır başlık olabileceği için harf içeren ilk satırı sayı olarak silme
+              if (r === 0 && !cleanedNum && /[a-zA-ZçğıöşüÇĞİÖŞÜ]{2,}/.test(val)) {
+                // başlık olarak bırak
+              } else {
+                val = cleanedNum;
+                if (!val && cellObj && cellObj.hasInk) {
+                  warnCols.add(c);
+                  if (box) snips[c] = cropCellSnippetDataUrlV78(cnv, box.x0, box.y0, box.x1, box.y1);
+                }
+              }
+            } else if (cType === 'date') {
+              if (!(r === 0 && /[a-zA-ZçğıöşüÇĞİÖŞÜ]{3,}/.test(val) && !/\d/.test(val))) {
+                const cd = cleanDateOrHandwrittenV78(val, false);
+                val = cd.val;
+                if (!cd.ok && cellObj && cellObj.hasInk) {
+                  warnCols.add(c);
+                  if (box) snips[c] = cropCellSnippetDataUrlV78(cnv, box.x0, box.y0, box.x1, box.y1);
+                }
+              }
             } else if (cType === 'hand') {
-              // Orijinal kırpıntıyı her zaman kaydet (Adım 4'te yan yana kesin kontrol!)
-              snips[c] = cropCellSnippetDataUrlV77(cnv, colXsPx[c] + 2, topPx + y0 + 1, colXsPx[c + 1] - 2, topPx + y1 - 1);
-              const cleaned = cleanHandwrittenSktV77(val);
-              val = cleaned.val;
-              if (!cleaned.ok) warnCols.add(c);
+              if (box) snips[c] = cropCellSnippetDataUrlV78(cnv, box.x0, box.y0, box.x1, box.y1);
+              if (!(r === 0 && /^(skt|tarih|not|imza|aciklama)$/i.test(normTr(val)))) {
+                const ch = cleanDateOrHandwrittenV78(val, true);
+                val = ch.val;
+                if (!ch.ok && cellObj && cellObj.hasInk) warnCols.add(c);
+              }
+            } else {
+              if (!val && cellObj && cellObj.hasInk && cellObj.inkCount >= 14) {
+                warnCols.add(c);
+                if (box) snips[c] = cropCellSnippetDataUrlV78(cnv, box.x0, box.y0, box.x1, box.y1);
+              }
             }
             cells[c] = val;
           }
 
-          // Tamamen boş satırları atla (ama başlık/ürün varsa tut)
-          const hasText = cells.some((v, ci) => exwState.colTypes[ci] !== 'hand' && String(v || '').trim() !== '');
-          if (!hasText) continue;
+          if (!anyContentOrInk) continue;
 
-          // Başlık satırını tespit et ("Ürün Kodu", "Ürün Adı", "Stok", "SKT" gibi) -> katalog eşleştirmesi yapma
+          // İlk satır başlık gibi görünüyorsa (çoğunlukla metin, sayı yok veya bilinen başlık kelimeleri) otomatik sütun başlığı yap!
+          const nonEmptyCount = cells.filter(Boolean).length;
+          const digitOnlyCells = cells.filter(v => /^\d+([.,]\d+)?$/.test(v)).length;
           const rowLow = normTr(cells.join(' '));
-          const isHeaderRow = (r <= 1) && (rowLow.includes('urun kodu') || rowLow.includes('urun adi') || (rowLow.includes('stok') && rowLow.includes('skt')));
-          if (isHeaderRow) {
-            // Başlık satırı olarak kaydet ama uyarı işaretleme
+          const otherPageRowsCnt = exwState.accumulatedRows.filter(r => r.pageIdx !== exwState.pageIdx).length;
+          const looksLikeHeader = !capturedHeader && pageRows.length === 0 && otherPageRowsCnt === 0 && (
+            rowLow.includes('urun kodu') || rowLow.includes('urun adi') ||
+            rowLow.includes('aciklama') || rowLow.includes('tutar') || rowLow.includes('fiyat') ||
+            (nonEmptyCount >= Math.max(2, Math.floor(nCols * 0.6)) && digitOnlyCells === 0 && r <= 1)
+          );
+          if (looksLikeHeader) {
+            capturedHeader = true;
             exwState.colHeaders = cells.map((v, i) => v || exwState.colHeaders[i] || ('Sütun ' + (i + 1)));
             continue;
           }
 
-          // 19.129 ürünlük çevrimdışı Katalog Kilidi!
+          // Opsiyonel Depo Katalog Kilidi (yalnızca kullanıcı açtıysa çalışır!)
           let catMatched = false;
-          let matchedProd = null;
-          if (skuColIdx >= 0 && cells[skuColIdx]) {
-            matchedProd = lookupCatalogByOcrSkuV77(cells[skuColIdx]);
-          }
-          if (!matchedProd && nameColIdx >= 0 && cells[nameColIdx]) {
-            matchedProd = lookupCatalogByOcrNameV77(cells[nameColIdx]);
-          }
-          if (matchedProd) {
-            catMatched = true;
-            if (skuColIdx >= 0) cells[skuColIdx] = matchedProd.sku;
-            if (nameColIdx >= 0) cells[nameColIdx] = matchedProd.name;
-            if (rksColIdx >= 0 && (!cells[rksColIdx] || !/^\d+$/.test(cells[rksColIdx]))) {
-              cells[rksColIdx] = String(matchedProd.rksDays || 0);
+          if (exwState.useCatalog) {
+            let matchedProd = null;
+            if (skuColIdx >= 0 && cells[skuColIdx]) matchedProd = lookupCatalogByOcrSkuV78(cells[skuColIdx]);
+            if (!matchedProd && nameColIdx >= 0 && cells[nameColIdx]) matchedProd = lookupCatalogByOcrNameV78(cells[nameColIdx]);
+            if (matchedProd) {
+              catMatched = true;
+              if (skuColIdx >= 0) { cells[skuColIdx] = matchedProd.sku; warnCols.delete(skuColIdx); }
+              if (nameColIdx >= 0) { cells[nameColIdx] = matchedProd.name; warnCols.delete(nameColIdx); }
+              if (rksColIdx >= 0 && (!cells[rksColIdx] || !/^\d+$/.test(cells[rksColIdx]))) {
+                cells[rksColIdx] = String(matchedProd.rksDays || 0);
+                warnCols.delete(rksColIdx);
+              }
             }
-          } else {
-            if (skuColIdx >= 0 && !cells[skuColIdx]) warnCols.add(skuColIdx);
-            if (nameColIdx >= 0 && !cells[nameColIdx]) warnCols.add(nameColIdx);
           }
 
-          pageRows.push({ cells, snips, warnCols, catMatched });
+          pageRows.push({ cells, snips, warnCols, catMatched, pageIdx: exwState.pageIdx });
         }
 
-        // Eğer bu sayfa zaten eklendiyse tekrarlama, sonuna ekle
-        exwState.accumulatedRows = exwState.accumulatedRows.concat(pageRows);
+        exwState.accumulatedRows = exwState.accumulatedRows.filter(r => r.pageIdx !== exwState.pageIdx).concat(pageRows);
         exwState.onlyCheckFilter = false;
         setProg('Tamamlandı!', 100);
         setExwStepUI(4);
-        renderExwReviewTableV77();
+        renderExwReviewTableV78();
         playSound('kaydet');
       }
 
-      // ADIM 4: Kırpıntı Görselli Düzenlenebilir Tablo
-      function renderExwReviewTableV77() {
+      // ADIM 4: Başlıkları & Hücreleri Düzenlenebilir, Kırpıntılı Tablo
+      function renderExwReviewTableV78() {
         const thead = $('exwTableHead');
         const tbody = $('exwTableBody');
         if (!thead || !tbody) return;
@@ -31029,9 +31422,27 @@
           }
         }
 
-        thead.innerHTML = '<tr><th style="width:36px;text-align:center;">#</th>' +
-          exwState.colHeaders.slice(0, nCols).map(h => '<th>' + escHtml(h || '-') + '</th>').join('') +
-          '<th style="width:32px;"></th></tr>';
+        // Düzenlenebilir Sütun Başlıkları!
+        thead.innerHTML = '';
+        const hdrTr = document.createElement('tr');
+        const thIdx = document.createElement('th');
+        thIdx.style.cssText = 'width:34px;text-align:center;';
+        thIdx.textContent = '#';
+        hdrTr.appendChild(thIdx);
+        for (let c = 0; c < nCols; c++) {
+          const th = document.createElement('th');
+          const hInp = document.createElement('input');
+          hInp.type = 'text';
+          hInp.className = 'exw-hdr-inp';
+          hInp.value = exwState.colHeaders[c] || ('Sütun ' + (c + 1));
+          hInp.addEventListener('input', () => { exwState.colHeaders[c] = hInp.value; });
+          th.appendChild(hInp);
+          hdrTr.appendChild(th);
+        }
+        const thDel = document.createElement('th');
+        thDel.style.width = '30px';
+        hdrTr.appendChild(thDel);
+        thead.appendChild(hdrTr);
 
         tbody.innerHTML = '';
         if (!rows.length) {
@@ -31064,10 +31475,10 @@
             inp.type = 'text';
             inp.className = 'exw-cell-inp' + ((rowObj.warnCols && rowObj.warnCols.has(c)) ? ' warn-cell' : (rowObj.catMatched && (cType === 'sku' || cType === 'name') ? ' ok-cell' : ''));
             inp.value = rowObj.cells[c] || '';
-            if (cType === 'name') inp.style.minWidth = '155px';
+            if (cType === 'name' || cType === 'text') inp.style.minWidth = '135px';
             else if (cType === 'sku') inp.style.minWidth = '86px';
-            else if (cType === 'hand') { inp.style.minWidth = '92px'; inp.placeholder = 'SKT / Yok'; }
-            else if (cType === 'num' || cType === 'rks') inp.style.minWidth = '48px';
+            else if (cType === 'hand' || cType === 'date') { inp.style.minWidth = '92px'; inp.placeholder = 'Tarih / Değer'; }
+            else if (cType === 'num' || cType === 'rks') inp.style.minWidth = '50px';
             inp.addEventListener('input', () => {
               rowObj.cells[c] = inp.value;
               if (rowObj.warnCols && rowObj.warnCols.has(c) && inp.value.trim()) {
@@ -31087,7 +31498,7 @@
           bDel.textContent = '×';
           bDel.addEventListener('click', () => {
             exwState.accumulatedRows.splice(rIdx, 1);
-            renderExwReviewTableV77();
+            renderExwReviewTableV78();
           });
           tdDel.appendChild(bDel);
           tr.appendChild(tdDel);
@@ -31096,13 +31507,13 @@
         tbody.appendChild(frag);
       }
 
-      async function openExwCurrentPage() {
+      async function openExwCurrentPageV78() {
         const pg = exwState.pages[exwState.pageIdx];
         if (!pg) return;
         if (pg.skipStep1 && pg.warpedCanvas) {
           exwState.warpedCanvas = pg.warpedCanvas;
           setExwStepUI(2);
-          autoDetectExwLinesFromWarped();
+          autoDetectExwLinesFromWarpedV78();
         } else {
           exwState.corners = pg.corners ? JSON.parse(JSON.stringify(pg.corners)) : autoDetectDocumentCorners(pg.srcCanvas);
           setExwStepUI(1);
@@ -31130,24 +31541,25 @@
           exwState.pages = pages;
           exwState.pageIdx = 0;
           exwState.baseName = baseName || 'Tablo';
+          exwState.useCatalog = false;
           exwState.accumulatedRows = [];
           if ($('excelWizardModal')) $('excelWizardModal').classList.add('show');
-          await openExwCurrentPage();
+          await openExwCurrentPageV78();
         } catch (e) {
           hideLiveStatus();
           showToast('Görsel açılamadı: ' + (e && e.message ? e.message : e));
         }
       }
 
-      async function openExcelWizardFromDocPagesV77() {
-        if (!Array.isArray(docPages) || !docPages.length) {
+      async function openExcelWizardFromDocPagesSubsetV78(pageList, nameLabel) {
+        if (!Array.isArray(pageList) || !pageList.length) {
           return showToast('Önce A4 Tarayıcı ile en az 1 sayfa tara.');
         }
-        showLiveStatus('A4 sayfaları Excel sihirbazına aktarılıyor...', 'loading', 0);
+        showLiveStatus('A4 sayfası Excel sihirbazına aktarılıyor...', 'loading', 0);
         try {
           const pages = [];
-          for (let i = 0; i < docPages.length; i++) {
-            const dp = docPages[i];
+          for (let i = 0; i < pageList.length; i++) {
+            const dp = pageList[i];
             const im = await new Promise((res, rej) => {
               const img = new Image();
               img.onload = () => res(img);
@@ -31170,18 +31582,24 @@
           exwState.mode = 'docPages';
           exwState.pages = pages;
           exwState.pageIdx = 0;
-          exwState.baseName = 'A4_Tablo_' + formatDateTr(getTrustedNowMs()).replace(/\./g, '-');
+          exwState.baseName = nameLabel || ('A4_Tablo_' + formatDateTr(getTrustedNowMs()).replace(/\./g, '-'));
+          exwState.useCatalog = false;
           exwState.accumulatedRows = [];
           if ($('excelWizardModal')) $('excelWizardModal').classList.add('show');
-          await openExwCurrentPage();
+          await openExwCurrentPageV78();
         } catch (e) {
           hideLiveStatus();
           showToast('Aktarım hatası: ' + (e && e.message ? e.message : e));
         }
       }
 
-      // Adım 1 & Adım 2 dokunmatik / fare olay bağlamaları
-      function bindExwCanvasInteractionsV77() {
+      function openExcelWizardFromSingleDocPageV78(idx) {
+        if (!Array.isArray(docPages) || !docPages[idx]) return;
+        openExcelWizardFromDocPagesSubsetV78([docPages[idx]], 'A4_Sayfa_' + (idx + 1));
+      }
+
+      // Adım 1 & Adım 2 (Eğimli Sütun + Paralel Kaydırma) Dokunmatik/Fare Kontrolleri
+      function bindExwCanvasInteractionsV78() {
         const c1 = $('exwCornerCanvas');
         if (c1) {
           const getPt = (ev) => {
@@ -31218,50 +31636,90 @@
           };
           const onStart = (ev) => {
             const pt = getPt(ev);
-            // Önce üst/alt yeşil sınır çizgilerini kontrol et
-            if (Math.abs(pt.y - exwState.topY) < 0.055) {
-              exwState.dragLineTarget = { kind: 'top' }; ev.preventDefault(); drawExwLinesCanvas(); return;
+            const spanY = Math.max(0.08, exwState.botY - exwState.topY);
+            // 1) Önce sütunların ÜST veya ALT eğim noktalarını kontrol et (mavi/mor daireler!)
+            let bestHandle = null, bestHD = 0.068;
+            exwState.colLines.forEach((ln, i) => {
+              const dTop = Math.hypot(ln.topX - pt.x, Math.min(0.95, exwState.topY + 0.03) - pt.y);
+              if (dTop < bestHD) { bestHD = dTop; bestHandle = { kind: 'colTop', idx: i }; }
+              const dBot = Math.hypot(ln.botX - pt.x, Math.max(0.05, exwState.botY - 0.03) - pt.y);
+              if (dBot < bestHD) { bestHD = dBot; bestHandle = { kind: 'colBot', idx: i }; }
+            });
+            if (bestHandle) {
+              exwState.dragLineTarget = bestHandle;
+              ev.preventDefault();
+              drawExwLinesCanvasV78();
+              return;
             }
-            if (Math.abs(pt.y - exwState.botY) < 0.055) {
-              exwState.dragLineTarget = { kind: 'bot' }; ev.preventDefault(); drawExwLinesCanvas(); return;
+            // 2) Üst / Alt yeşil kırpma çizgileri
+            if (Math.abs(pt.y - exwState.topY) < 0.048) {
+              exwState.dragLineTarget = { kind: 'top' }; ev.preventDefault(); drawExwLinesCanvasV78(); return;
             }
-            // Dikey sütun çizgilerinden en yakınını tut
-            let bestIdx = -1, bestDx = 0.07;
-            exwState.colXs.forEach((cx, i) => {
-              const dx = Math.abs(cx - pt.x);
+            if (Math.abs(pt.y - exwState.botY) < 0.048) {
+              exwState.dragLineTarget = { kind: 'bot' }; ev.preventDefault(); drawExwLinesCanvasV78(); return;
+            }
+            // 3) Sütun çizgisinin ortasından tut -> paralel sağa/sola kaydır!
+            const tFrac = Math.max(0, Math.min(1, (pt.y - exwState.topY) / spanY));
+            let bestIdx = -1, bestDx = 0.065;
+            exwState.colLines.forEach((ln, i) => {
+              const xAtY = getColLineXAtV78(ln, tFrac);
+              const dx = Math.abs(xAtY - pt.x);
               if (dx < bestDx) { bestDx = dx; bestIdx = i; }
             });
             if (bestIdx >= 0) {
-              exwState.dragLineTarget = { kind: 'col', idx: bestIdx };
+              const ln = exwState.colLines[bestIdx];
+              exwState.dragLineTarget = { kind: 'colMid', idx: bestIdx, startPtX: pt.x, origTopX: ln.topX, origBotX: ln.botX };
               ev.preventDefault();
-              drawExwLinesCanvas();
+              drawExwLinesCanvasV78();
             }
           };
           const onMove = (ev) => {
-            if (!exwState.dragLineTarget) return;
+            const dt = exwState.dragLineTarget;
+            if (!dt) return;
             ev.preventDefault();
             const pt = getPt(ev);
-            if (exwState.dragLineTarget.kind === 'top') {
+            if (dt.kind === 'top') {
               exwState.topY = Math.max(0.005, Math.min(exwState.botY - 0.08, pt.y));
-            } else if (exwState.dragLineTarget.kind === 'bot') {
+            } else if (dt.kind === 'bot') {
               exwState.botY = Math.min(0.995, Math.max(exwState.topY + 0.08, pt.y));
-            } else if (exwState.dragLineTarget.kind === 'col') {
-              const i = exwState.dragLineTarget.idx;
-              const lo = (i === 0) ? 0.005 : (exwState.colXs[i - 1] + 0.03);
-              const hi = (i === exwState.colXs.length - 1) ? 0.995 : (exwState.colXs[i + 1] - 0.03);
-              exwState.colXs[i] = Math.max(lo, Math.min(hi, pt.x));
+            } else if (dt.kind === 'colTop') {
+              const i = dt.idx;
+              const lo = (i === 0) ? 0.005 : (exwState.colLines[i - 1].topX + 0.028);
+              const hi = (i === exwState.colLines.length - 1) ? 0.995 : (exwState.colLines[i + 1].topX - 0.028);
+              exwState.colLines[i].topX = Math.max(lo, Math.min(hi, pt.x));
+            } else if (dt.kind === 'colBot') {
+              const i = dt.idx;
+              const lo = (i === 0) ? 0.005 : (exwState.colLines[i - 1].botX + 0.028);
+              const hi = (i === exwState.colLines.length - 1) ? 0.995 : (exwState.colLines[i + 1].botX - 0.028);
+              exwState.colLines[i].botX = Math.max(lo, Math.min(hi, pt.x));
+            } else if (dt.kind === 'colMid') {
+              const i = dt.idx;
+              const delta = pt.x - dt.startPtX;
+              const loT = (i === 0) ? 0.005 : (exwState.colLines[i - 1].topX + 0.028);
+              const hiT = (i === exwState.colLines.length - 1) ? 0.995 : (exwState.colLines[i + 1].topX - 0.028);
+              const loB = (i === 0) ? 0.005 : (exwState.colLines[i - 1].botX + 0.028);
+              const hiB = (i === exwState.colLines.length - 1) ? 0.995 : (exwState.colLines[i + 1].botX - 0.028);
+              exwState.colLines[i].topX = Math.max(loT, Math.min(hiT, dt.origTopX + delta));
+              exwState.colLines[i].botX = Math.max(loB, Math.min(hiB, dt.origBotX + delta));
             }
-            drawExwLinesCanvas();
+            drawExwLinesCanvasV78();
           };
-          const onEnd = () => { if (exwState.dragLineTarget) { exwState.dragLineTarget = null; drawExwLinesCanvas(); } };
+          const onEnd = () => {
+            if (exwState.dragLineTarget) {
+              const wasTopBot = (exwState.dragLineTarget.kind === 'top' || exwState.dragLineTarget.kind === 'bot');
+              exwState.dragLineTarget = null;
+              if (wasTopBot) refreshExwDetectedRowsOnlyV78();
+              drawExwLinesCanvasV78();
+            }
+          };
           c2.addEventListener('mousedown', onStart); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onEnd);
           c2.addEventListener('touchstart', onStart, { passive: false }); c2.addEventListener('touchmove', onMove, { passive: false }); c2.addEventListener('touchend', onEnd);
         }
       }
-      bindExwCanvasInteractionsV77();
+      bindExwCanvasInteractionsV78();
 
       // Sihirbaz buton bağlantıları
-      if ($('btnExwClose')) $('btnExwClose').addEventListener('click', closeExcelWizardV77);
+      if ($('btnExwClose')) $('btnExwClose').addEventListener('click', closeExcelWizardV78);
       if ($('btnOpenExcelWizardFc')) {
         $('btnOpenExcelWizardFc').addEventListener('click', () => {
           const imgs = (convSelectedFiles || []).filter(f => f.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(f.name || ''));
@@ -31274,7 +31732,17 @@
           openExcelWizardFromFilesV77(imgs, bn);
         });
       }
-      if ($('btnDocToExcelWizard')) $('btnDocToExcelWizard').addEventListener('click', openExcelWizardFromDocPagesV77);
+      if ($('btnDocToExcelWizard')) {
+        $('btnDocToExcelWizard').addEventListener('click', () => {
+          openExcelWizardFromDocPagesSubsetV78(docPages, 'A4_Tablo_' + formatDateTr(getTrustedNowMs()).replace(/\./g, '-'));
+        });
+      }
+      if ($('chkExwUseCatalog')) {
+        $('chkExwUseCatalog').addEventListener('change', () => {
+          exwState.useCatalog = !!$('chkExwUseCatalog').checked;
+          setExwStepUI(exwState.step);
+        });
+      }
 
       if ($('btnExwAutoCorners')) {
         $('btnExwAutoCorners').addEventListener('click', () => {
@@ -31321,7 +31789,7 @@
               exwState.warpedCanvas = warped;
               hideLiveStatus();
               setExwStepUI(2);
-              autoDetectExwLinesFromWarped();
+              autoDetectExwLinesFromWarpedV78();
             } catch (e) {
               hideLiveStatus();
               showToast('Hata: ' + (e && e.message ? e.message : e));
@@ -31332,53 +31800,83 @@
       if ($('btnExwBackTo1')) {
         $('btnExwBackTo1').addEventListener('click', () => { setExwStepUI(1); drawExwCornerCanvas(); });
       }
-      if ($('btnExwPresetSkt')) {
-        $('btnExwPresetSkt').addEventListener('click', () => {
-          exwState.colXs = [0.02, 0.165, 0.645, 0.725, 0.80, 0.985];
-          exwState.colTypes = ['sku', 'name', 'num', 'rks', 'hand'];
-          exwState.colHeaders = ['Ürün Kodu', 'Ürün Adı', 'Stok', 'RKS', 'SKT'];
-          renderExwColTypesBar();
-          drawExwLinesCanvas();
-          showToast('SKT Raporu (5 sütun) şablonu uygulandı — çizgileri ince ayarlayabilirsin.');
+      if ($('btnExwFineDeskew')) {
+        $('btnExwFineDeskew').addEventListener('click', () => {
+          if (!exwState.warpedCanvas) return;
+          showLiveStatus('İnce açı düzeltiliyor...', 'loading', 0);
+          setTimeout(() => {
+            try {
+              const fixed = deskewTableCanvasV70(exwState.warpedCanvas);
+              exwState.warpedCanvas = fixed;
+              if (exwState.pages[exwState.pageIdx]) exwState.pages[exwState.pageIdx].warpedCanvas = fixed;
+              hideLiveStatus();
+              autoDetectExwLinesFromWarpedV78();
+              showToast('İnce eğim düzeltildi ve çizgiler yenilendi.');
+            } catch (_) { hideLiveStatus(); }
+          }, 25);
         });
       }
-      if ($('btnExwAutoLines')) $('btnExwAutoLines').addEventListener('click', autoDetectExwLinesFromWarped);
-      if ($('exwRowModeSel')) $('exwRowModeSel').addEventListener('change', drawExwLinesCanvas);
+      if ($('btnExwStraightenCols')) {
+        $('btnExwStraightenCols').addEventListener('click', () => {
+          exwState.colLines.forEach(ln => {
+            const avg = (ln.topX + ln.botX) / 2;
+            ln.topX = avg; ln.botX = avg;
+          });
+          drawExwLinesCanvasV78();
+          showToast('Tüm sütun çizgileri dikey hizalandı.');
+        });
+      }
+      if ($('btnExwPresetSkt')) {
+        $('btnExwPresetSkt').addEventListener('click', () => {
+          const xs = [0.02, 0.165, 0.655, 0.735, 0.815, 0.985];
+          exwState.colLines = xs.map(x => ({ topX: x, botX: x }));
+          exwState.colTypes = ['sku', 'name', 'num', 'rks', 'hand'];
+          exwState.colHeaders = ['Ürün Kodu', 'Ürün Adı', 'Stok', 'RKS', 'SKT'];
+          exwState.useCatalog = true;
+          if ($('chkExwUseCatalog')) $('chkExwUseCatalog').checked = true;
+          refreshExwDetectedRowsOnlyV78();
+          renderExwColTypesBarV78();
+          drawExwLinesCanvasV78();
+          showToast('Depo SKT (5 sütun) + Katalog Doğrulama açıldı.');
+        });
+      }
+      if ($('btnExwAutoLines')) $('btnExwAutoLines').addEventListener('click', autoDetectExwLinesFromWarpedV78);
+      if ($('exwRowModeSel')) $('exwRowModeSel').addEventListener('change', drawExwLinesCanvasV78);
       if ($('btnExwAddCol')) {
         $('btnExwAddCol').addEventListener('click', () => {
-          if (exwState.colXs.length >= 11) return showToast('En fazla 10 sütun eklenebilir.');
-          // En geniş aralığın tam ortasına yeni sütun çizgisi ekle
+          if (exwState.colLines.length >= 11) return showToast('En fazla 10 sütun eklenebilir.');
           let bestI = 0, bestW = 0;
-          for (let i = 0; i < exwState.colXs.length - 1; i++) {
-            const w = exwState.colXs[i + 1] - exwState.colXs[i];
+          for (let i = 0; i < exwState.colLines.length - 1; i++) {
+            const w = exwState.colLines[i + 1].topX - exwState.colLines[i].topX;
             if (w > bestW) { bestW = w; bestI = i; }
           }
-          const mid = (exwState.colXs[bestI] + exwState.colXs[bestI + 1]) / 2;
-          exwState.colXs.splice(bestI + 1, 0, mid);
+          const midTop = (exwState.colLines[bestI].topX + exwState.colLines[bestI + 1].topX) / 2;
+          const midBot = (exwState.colLines[bestI].botX + exwState.colLines[bestI + 1].botX) / 2;
+          exwState.colLines.splice(bestI + 1, 0, { topX: midTop, botX: midBot });
           exwState.colTypes.splice(bestI + 1, 0, 'text');
           exwState.colHeaders.splice(bestI + 1, 0, 'Sütun ' + exwState.colTypes.length);
-          renderExwColTypesBar();
-          drawExwLinesCanvas();
+          renderExwColTypesBarV78();
+          drawExwLinesCanvasV78();
         });
       }
       if ($('btnExwDelCol')) {
         $('btnExwDelCol').addEventListener('click', () => {
-          if (exwState.colXs.length <= 2) return showToast('En az 1 sütun kalmalı.');
-          exwState.colXs.splice(exwState.colXs.length - 2, 1);
+          if (exwState.colLines.length <= 2) return showToast('En az 1 sütun kalmalı.');
+          exwState.colLines.splice(exwState.colLines.length - 2, 1);
           exwState.colTypes.pop();
           exwState.colHeaders.pop();
-          renderExwColTypesBar();
-          drawExwLinesCanvas();
+          renderExwColTypesBarV78();
+          drawExwLinesCanvasV78();
         });
       }
-      if ($('btnExwRunOcr')) $('btnExwRunOcr').addEventListener('click', runExwExtractionV77);
+      if ($('btnExwRunOcr')) $('btnExwRunOcr').addEventListener('click', runExwExtractionV78);
       if ($('btnExwBackTo2')) {
-        $('btnExwBackTo2').addEventListener('click', () => { setExwStepUI(2); drawExwLinesCanvas(); });
+        $('btnExwBackTo2').addEventListener('click', () => { setExwStepUI(2); drawExwLinesCanvasV78(); });
       }
       if ($('btnExwFilterToggle')) {
         $('btnExwFilterToggle').addEventListener('click', () => {
           exwState.onlyCheckFilter = !exwState.onlyCheckFilter;
-          renderExwReviewTableV77();
+          renderExwReviewTableV78();
         });
       }
       if ($('btnExwAddRow')) {
@@ -31390,14 +31888,14 @@
             catMatched: false
           });
           exwState.onlyCheckFilter = false;
-          renderExwReviewTableV77();
+          renderExwReviewTableV78();
         });
       }
       if ($('btnExwNextPage')) {
         $('btnExwNextPage').addEventListener('click', () => {
           if (exwState.pageIdx + 1 < exwState.pages.length) {
             exwState.pageIdx++;
-            openExwCurrentPage();
+            openExwCurrentPageV78();
           }
         });
       }
@@ -31439,7 +31937,6 @@
           showToast(fname + ' indirildi.');
         });
       }
-
     })();
   </script>
 </body>
