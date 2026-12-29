@@ -25,7 +25,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
-  <script src="./sync-config.js?v=2026122979"></script>
+  <script src="./sync-config.js?v=2026122980"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -2319,18 +2319,23 @@
       gap: 4px;
     }
     .exw-step-pill {
-      padding: 5px 4px;
+      padding: 7px 4px;
       border-radius: 8px;
       text-align: center;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       background: var(--input-bg);
       color: var(--muted);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      cursor: pointer;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      font-family: inherit;
     }
+    .exw-step-pill:active:not(:disabled) { transform: scale(.96); }
+    .exw-step-pill:disabled { opacity: .45; cursor: not-allowed; }
     .exw-step-pill.active {
       background: rgba(56,189,248,.18);
       border-color: var(--accent);
@@ -2530,6 +2535,130 @@
       border-radius: 5px;
       background: rgba(34,197,94,.2);
       color: var(--ok);
+    }
+    /* ==================== v80 CANLI YÖNLENDİRMELİ EXCEL KAMERASI ==================== */
+    .excam-modal {
+      max-width: 680px !important;
+      padding: 10px !important;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .excam-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 58dvh;
+      background: #020617;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+    }
+    .excam-viewport video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .excam-guide-frame {
+      position: absolute;
+      inset: 6% 5%;
+      border: 2.5px solid #f59e0b;
+      border-radius: 10px;
+      pointer-events: none;
+      box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.42);
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    .excam-guide-frame.ready {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.36), inset 0 0 18px rgba(34, 197, 94, 0.22);
+    }
+    .excam-guide-frame.bad {
+      border-color: #ef4444;
+    }
+    .excam-hud-top {
+      position: absolute;
+      top: 8px; left: 8px; right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .excam-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 800;
+      backdrop-filter: blur(4px);
+    }
+    .excam-pill.ok { border-color: #22c55e; color: #4ade80; }
+    .excam-pill.warn { border-color: #f59e0b; color: #fbbf24; }
+    .excam-pill.bad { border-color: #ef4444; color: #f87171; }
+    .excam-level-wrap {
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px; height: 58px;
+      border-radius: 999px;
+      border: 1.5px dashed rgba(255,255,255,.55);
+      background: rgba(2, 6, 23, 0.26);
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+    }
+    .excam-level-wrap.show { display: flex; }
+    .excam-level-wrap.ok { border-color: #22c55e; border-style: solid; }
+    .excam-level-dot {
+      width: 14px; height: 14px;
+      border-radius: 999px;
+      background: #f59e0b;
+      border: 2px solid #fff;
+      transition: transform .08s linear, background .15s ease;
+    }
+    .excam-level-wrap.ok .excam-level-dot { background: #22c55e; }
+    .excam-hud-bot {
+      position: absolute;
+      bottom: 8px; left: 8px; right: 8px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .excam-thumbs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0;
+      min-height: 0;
+    }
+    .excam-thumb {
+      position: relative;
+      width: 62px; height: 78px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid var(--accent);
+      flex-shrink: 0;
+      background: #000;
+    }
+    .excam-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .excam-thumb span {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(2,6,23,.82); color: #fff;
+      font-size: 9.5px; font-weight: 800; text-align: center; padding: 1px 2px;
+    }
+    .excam-thumb button {
+      position: absolute; top: 2px; right: 2px;
+      width: 20px; height: 20px; border-radius: 999px;
+      border: none; background: rgba(239,68,68,.92); color: #fff;
+      font-size: 13px; font-weight: 900; line-height: 1;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
   </style>
 
@@ -4413,7 +4542,11 @@
               </select>
               <button id="btnConvRun" class="btn btn-sm btn-ok" type="button" style="min-height:40px; padding:0 16px;">Dönüştür</button>
             </div>
-            <button id="btnOpenExcelWizardFc" class="btn btn-sm btn-primary btn-block" type="button" style="margin-bottom:8px; min-height:38px;">Fotoğraftan Temiz Excel Sihirbazı (4 Adım • Çevrimdışı)</button>
+            <div class="grid2" style="gap:6px; margin-bottom:8px;">
+              <button id="btnOpenExcelLiveCamFc" class="btn btn-sm btn-ok" type="button" style="min-height:40px;"><svg class="ic ic-sm"><use href="#ic-camera"/></svg>Kameradan Excel</button>
+              <button id="btnOpenExcelWizardFc" class="btn btn-sm btn-primary" type="button" style="min-height:40px;"><svg class="ic ic-sm"><use href="#ic-list"/></svg>Galeriden Excel</button>
+            </div>
+            <input id="exwNativeCamFallback" type="file" accept="image/*" capture="environment" style="display:none;" />
 
             <div id="convSplitRangeWrap" style="display:none; margin-bottom:8px;">
               <input id="convSplitRangeInput" class="input" placeholder="Sayfalar (ör: 1-3, 5)" style="min-height:38px;" />
@@ -5499,6 +5632,55 @@
     </div>
   </div>
 
+  <!-- v80: CANLI YÖNLENDİRMELİ KAMERADAN ANINDA EXCEL MODALI (QR/BARKOD KAMERASINDAN BAĞIMSIZ) -->
+  <div id="excelCamModal" class="modal-bg" style="z-index:218;">
+    <div class="modal excam-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+          <span class="p-icon" style="background:rgba(34,197,94,.18); color:#4ade80;"><svg class="ic"><use href="#ic-camera"/></svg></span>
+          <div style="min-width:0;">
+            <strong style="font-size:14px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Kameradan Anında Excel</strong>
+            <span style="font-size:11px; color:var(--muted);">Tek sayfa veya yakınlaştırıp Üst + Alt parça çek</span>
+          </div>
+        </div>
+        <button id="btnExCamClose" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
+      </div>
+
+      <div class="excam-viewport">
+        <video id="exCamVideo" autoplay playsinline muted></video>
+        <div id="exCamGuideFrame" class="excam-guide-frame"></div>
+        <div class="excam-hud-top">
+          <span id="exCamTiltPill" class="excam-pill">Açı: Kontrol...</span>
+          <span id="exCamSharpPill" class="excam-pill">Netlik: —</span>
+        </div>
+        <div id="exCamLevelWrap" class="excam-level-wrap">
+          <div id="exCamLevelDot" class="excam-level-dot"></div>
+        </div>
+        <div class="excam-hud-bot">
+          <span id="exCamHintPill" class="excam-pill warn">Tabloyu çerçeveye hizala ve sabit tut</span>
+        </div>
+      </div>
+
+      <div class="exw-opt-row" style="margin-bottom:0; padding:5px 8px;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; cursor:pointer; font-size:11.5px;">
+          <input id="chkExCamAutoSnap" type="checkbox" style="width:16px; height:16px; accent-color:var(--ok);" />
+          <span>Yeşil Olunca Otomatik Çek</span>
+        </label>
+        <div style="display:flex; gap:5px;">
+          <button id="btnExCamTorch" class="btn btn-sm" type="button" style="min-height:30px; font-size:11.5px; padding:2px 9px;">Flaş: Kapalı</button>
+          <button id="btnExCamNative" class="btn btn-sm btn-purple" type="button" style="min-height:30px; font-size:11.5px; padding:2px 9px;">Telefon Kamerası</button>
+        </div>
+      </div>
+
+      <div id="exCamThumbs" class="excam-thumbs"></div>
+
+      <div class="grid2" style="gap:6px;">
+        <button id="btnExCamCapture" class="btn btn-ok" type="button" style="min-height:44px; font-size:14px;">Çek (+ Parça Ekle)</button>
+        <button id="btnExCamFinish" class="btn btn-primary" type="button" style="min-height:44px; font-size:13.5px;" disabled>Excel'e Geç (0)</button>
+      </div>
+    </div>
+  </div>
+
   <!-- v78: EVRENSEL 4 ADIMLI ÇEVRİMDIŞI FOTOĞRAFTAN EXCEL SİHİRBAZI -->
   <div id="excelWizardModal" class="modal-bg" style="z-index:215;">
     <div class="modal exw-modal">
@@ -5513,11 +5695,11 @@
         <button id="btnExwClose" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
       </div>
 
-      <div class="exw-steps">
-        <div id="exwPill1" class="exw-step-pill active">1. Köşe</div>
-        <div id="exwPill2" class="exw-step-pill">2. Çizgiler</div>
-        <div id="exwPill3" class="exw-step-pill">3. Okuma</div>
-        <div id="exwPill4" class="exw-step-pill">4. Kontrol</div>
+      <div class="exw-steps" role="tablist">
+        <button id="exwPill1" class="exw-step-pill active" type="button" data-exw-step="1">1. Köşe</button>
+        <button id="exwPill2" class="exw-step-pill" type="button" data-exw-step="2">2. Çizgiler</button>
+        <button id="exwPill3" class="exw-step-pill" type="button" data-exw-step="3">3. Okuma</button>
+        <button id="exwPill4" class="exw-step-pill" type="button" data-exw-step="4">4. Kontrol</button>
       </div>
 
       <!-- ADIM 1: 4 KÖŞE PERSPEKTİF DÜZELTME -->
@@ -6898,7 +7080,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.29.79');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.29.80');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -30718,6 +30900,11 @@
 
       function setExwStepUI(step) {
         exwState.step = step;
+        const pg = exwState.pages[exwState.pageIdx];
+        const hasSrc = !!(pg && pg.srcCanvas);
+        const hasWarped = !!(exwState.warpedCanvas || (pg && pg.warpedCanvas));
+        const hasRows = Array.isArray(exwState.accumulatedRows) && exwState.accumulatedRows.length > 0;
+        const isReading = (step === 3);
         for (let i = 1; i <= 4; i++) {
           const box = $('exwStep' + i);
           const pill = $('exwPill' + i);
@@ -30725,7 +30912,18 @@
           if (pill) {
             pill.classList.remove('active', 'done');
             if (i === step) pill.classList.add('active');
-            else if (i < step) pill.classList.add('done');
+            else if (i < step || (i === 2 && hasWarped) || (i === 4 && hasRows)) pill.classList.add('done');
+            if (isReading) {
+              pill.disabled = (i !== 3);
+            } else if (i === 1) {
+              pill.disabled = !hasSrc;
+            } else if (i === 2) {
+              pill.disabled = !(hasWarped || hasSrc);
+            } else if (i === 3) {
+              pill.disabled = !hasWarped;
+            } else if (i === 4) {
+              pill.disabled = !(hasRows || hasWarped);
+            }
           }
         }
         if ($('exwPageIndicator')) {
@@ -32226,6 +32424,391 @@
           showToast(fname + ' indirildi.');
         });
       }
+
+      // =========================================================================
+      // v80: TIKLANABİLİR 4 ADIM GEÇİŞİ + CANLI YÖNLENDİRMELİ KAMERADAN ANINDA EXCEL
+      // =========================================================================
+      function navigateExwStepV80(targetStep) {
+        const s = Number(targetStep);
+        if (exwState.step === 3) return; // Okuma sürerken adım değiştirme
+        const pg = exwState.pages[exwState.pageIdx];
+        if (s === 1) {
+          if (!pg || !pg.srcCanvas) return showToast('Bu sayfa için ham fotoğraf bulunamadı.');
+          if (!exwState.corners || exwState.corners.length !== 4) {
+            exwState.corners = pg.corners ? JSON.parse(JSON.stringify(pg.corners)) : autoDetectDocumentCorners(pg.srcCanvas);
+          }
+          setExwStepUI(1);
+          drawExwCornerCanvas();
+          haptic('tick');
+          return;
+        }
+        if (s === 2) {
+          if (exwState.warpedCanvas) {
+            setExwStepUI(2);
+            drawExwLinesCanvasV78();
+            haptic('tick');
+            return;
+          }
+          if (pg && pg.srcCanvas && $('btnExwNextToLines')) {
+            $('btnExwNextToLines').click();
+          }
+          return;
+        }
+        if (s === 3) {
+          if (!exwState.warpedCanvas) return showToast('Önce Adım 1 ve 2\'yi tamamla.');
+          haptic('tick');
+          runExwExtractionV78();
+          return;
+        }
+        if (s === 4) {
+          if (Array.isArray(exwState.accumulatedRows) && exwState.accumulatedRows.length > 0) {
+            setExwStepUI(4);
+            renderExwReviewTableV78();
+            haptic('tick');
+            return;
+          }
+          if (exwState.warpedCanvas) {
+            haptic('tick');
+            runExwExtractionV78();
+          } else {
+            showToast('Önce tabloyu oku.');
+          }
+        }
+      }
+
+      [1, 2, 3, 4].forEach(n => {
+        const pill = $('exwPill' + n);
+        if (pill) {
+          pill.addEventListener('click', () => {
+            if (pill.disabled) return;
+            navigateExwStepV80(n);
+          });
+        }
+      });
+
+      // --- CANLI YÖNLENDİRMELİ EXCEL KAMERASI (QR/Barkod tarayıcısından tamamen bağımsız!) ---
+      let exCamStream = null;
+      let exCamAnalyzeTimer = null;
+      let exCamTorchOn = false;
+      let exCamShots = []; // [{ srcCanvas, thumbUrl }]
+      let exCamOrientationBound = false;
+      let exCamTiltState = { known: false, beta: 0, gamma: 0, ok: true, msg: '' };
+      let exCamStableGreenMs = 0;
+      let exCamAutoSnapLock = false;
+      let exCamOffCnv = null;
+
+      function onExCamDeviceOrientationV80(ev) {
+        if (ev.beta === null || ev.gamma === null) return;
+        const b = Number(ev.beta), g = Number(ev.gamma);
+        if (isNaN(b) || isNaN(g)) return;
+        // Masa üstü yatay A4 (beta~0, gamma~0) VEYA duvar/pano dikey A4 (|beta|~90, |gamma|~0)
+        const flatOk = (Math.abs(b) <= 11 && Math.abs(g) <= 11);
+        const wallOk = (Math.abs(Math.abs(b) - 90) <= 12 && Math.abs(g) <= 12);
+        let msg = 'Paralel ✓';
+        if (!flatOk && !wallOk) {
+          if (Math.abs(g) > Math.abs(b)) msg = g > 0 ? 'Sola biraz eğ' : 'Sağa biraz eğ';
+          else msg = b > 0 ? 'Üstü öne eğ' : 'Üstü geri eğ';
+        }
+        exCamTiltState = { known: true, beta: b, gamma: g, ok: (flatOk || wallOk), msg };
+        const wrap = $('exCamLevelWrap');
+        const dot = $('exCamLevelDot');
+        if (wrap && dot) {
+          wrap.classList.add('show');
+          wrap.classList.toggle('ok', exCamTiltState.ok);
+          const dx = Math.max(-18, Math.min(18, Math.round(g * 0.9)));
+          const dyBase = wallOk ? (b - (b >= 0 ? 90 : -90)) : b;
+          const dy = Math.max(-18, Math.min(18, Math.round(dyBase * 0.9)));
+          dot.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+        }
+      }
+
+      function stopExwLiveCameraV80() {
+        clearInterval(exCamAnalyzeTimer);
+        exCamAnalyzeTimer = null;
+        exCamStableGreenMs = 0;
+        exCamAutoSnapLock = false;
+        exCamTorchOn = false;
+        if (exCamOrientationBound) {
+          window.removeEventListener('deviceorientation', onExCamDeviceOrientationV80);
+          exCamOrientationBound = false;
+        }
+        if (exCamStream) {
+          try { exCamStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+          exCamStream = null;
+        }
+        if ($('exCamVideo')) $('exCamVideo').srcObject = null;
+        if ($('btnExCamTorch')) $('btnExCamTorch').textContent = 'Flaş: Kapalı';
+      }
+
+      function closeExwLiveCamModalV80() {
+        stopExwLiveCameraV80();
+        exCamShots = [];
+        if ($('exCamThumbs')) $('exCamThumbs').innerHTML = '';
+        if ($('excelCamModal')) $('excelCamModal').classList.remove('show');
+      }
+
+      function renderExCamThumbsV80() {
+        const box = $('exCamThumbs');
+        const finBtn = $('btnExCamFinish');
+        if (finBtn) {
+          finBtn.disabled = exCamShots.length === 0;
+          finBtn.textContent = exCamShots.length > 0 ? ("Excel'e Geç (" + exCamShots.length + ")") : "Excel'e Geç (0)";
+        }
+        if (!box) return;
+        box.innerHTML = '';
+        exCamShots.forEach((sh, idx) => {
+          const d = document.createElement('div');
+          d.className = 'excam-thumb';
+          d.innerHTML = '<img src="' + sh.thumbUrl + '" alt="Parça ' + (idx + 1) + '" /><span>Parça ' + (idx + 1) + '</span><button type="button" title="Sil">&times;</button>';
+          d.querySelector('button').addEventListener('click', () => {
+            exCamShots.splice(idx, 1);
+            renderExCamThumbsV80();
+          });
+          box.appendChild(d);
+        });
+      }
+
+      function analyzeExCamLiveFrameV80() {
+        const vid = $('exCamVideo');
+        if (!vid || !exCamStream || vid.readyState < 2 || !vid.videoWidth) return;
+        if (!exCamOffCnv) { exCamOffCnv = document.createElement('canvas'); exCamOffCnv.width = 160; exCamOffCnv.height = 212; }
+        const octx = exCamOffCnv.getContext('2d', { willReadFrequently: true });
+        octx.drawImage(vid, 0, 0, 160, 212);
+        const d = octx.getImageData(12, 16, 136, 180).data;
+        let lumSum = 0, cnt = 0;
+        const lum = new Float32Array(136 * 180);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          lum[p] = l; lumSum += l; cnt++;
+        }
+        const avgLum = lumSum / Math.max(1, cnt);
+        // Laplacian netlik puanı (yüksek kenar keskinliği = net fotoğraf!)
+        let lapSum = 0, lapSq = 0, lCnt = 0;
+        for (let y = 2; y < 178; y += 2) {
+          for (let x = 2; x < 134; x += 2) {
+            const c = lum[y * 136 + x];
+            const lap = Math.abs(4 * c - lum[(y - 1) * 136 + x] - lum[(y + 1) * 136 + x] - lum[y * 136 + (x - 1)] - lum[y * 136 + (x + 1)]);
+            lapSum += lap; lapSq += lap * lap; lCnt++;
+          }
+        }
+        const meanLap = lapSum / Math.max(1, lCnt);
+        const sharpScore = Math.round(meanLap * 4.5);
+
+        const isDark = avgLum < 72;
+        const isBlurry = sharpScore < 28;
+        const tiltOk = !exCamTiltState.known || exCamTiltState.ok;
+        const allGood = !isDark && !isBlurry && tiltOk;
+
+        const frame = $('exCamGuideFrame');
+        const tPill = $('exCamTiltPill');
+        const sPill = $('exCamSharpPill');
+        const hPill = $('exCamHintPill');
+
+        if (frame) {
+          frame.classList.toggle('ready', allGood);
+          frame.classList.toggle('bad', isDark || isBlurry);
+        }
+        if (tPill) {
+          if (exCamTiltState.known) {
+            tPill.textContent = exCamTiltState.msg;
+            tPill.className = 'excam-pill ' + (tiltOk ? 'ok' : 'warn');
+          } else {
+            tPill.textContent = 'Tabloyu Düz Tut';
+            tPill.className = 'excam-pill';
+          }
+        }
+        if (sPill) {
+          sPill.textContent = isDark ? 'Işık Az' : (isBlurry ? 'Bulanık' : 'Net ✓');
+          sPill.className = 'excam-pill ' + ((isDark || isBlurry) ? 'bad' : 'ok');
+        }
+        if (hPill) {
+          if (isDark) { hPill.textContent = 'Ortam karanlık — Flaşı aç veya ışığa çık'; hPill.className = 'excam-pill bad'; }
+          else if (isBlurry) { hPill.textContent = 'Görüntü bulanık — Telefonu sabit tutup odakla'; hPill.className = 'excam-pill bad'; }
+          else if (!tiltOk) { hPill.textContent = 'Kağıda tam paralel tut (' + exCamTiltState.msg + ')'; hPill.className = 'excam-pill warn'; }
+          else { hPill.textContent = 'Mükemmel! Şimdi Çek butonuna bas ✓'; hPill.className = 'excam-pill ok'; }
+        }
+
+        // Opsiyonel Otomatik Çekim (1.2 saniye kesintisiz yeşil kalırsa otomatik çeker)
+        if ($('chkExCamAutoSnap') && $('chkExCamAutoSnap').checked && allGood && !exCamAutoSnapLock) {
+          exCamStableGreenMs += 260;
+          if (exCamStableGreenMs >= 1200) {
+            exCamAutoSnapLock = true;
+            exCamStableGreenMs = 0;
+            captureExCamFrameV80();
+            setTimeout(() => { exCamAutoSnapLock = false; }, 1600);
+          }
+        } else {
+          exCamStableGreenMs = 0;
+        }
+      }
+
+      function captureExCamFrameV80() {
+        const vid = $('exCamVideo');
+        if (!vid || !vid.videoWidth || !vid.videoHeight) return showToast('Kamera görüntüsü henüz hazır değil.');
+        const vw = vid.videoWidth, vh = vid.videoHeight;
+        // Çerçeve oranına uygun kırpma (kenarlardan %3 güvenli marj, köşe kaybı yok!)
+        const sx = Math.round(vw * 0.03), sy = Math.round(vh * 0.03);
+        const sw = Math.max(100, vw - sx * 2), sh = Math.max(100, vh - sy * 2);
+        const maxSide = 2400;
+        const sc = Math.min(1, maxSide / Math.max(sw, sh));
+        const cnv = document.createElement('canvas');
+        cnv.width = Math.round(sw * sc);
+        cnv.height = Math.round(sh * sc);
+        cnv.getContext('2d').drawImage(vid, sx, sy, sw, sh, 0, 0, cnv.width, cnv.height);
+
+        const thumbC = document.createElement('canvas');
+        thumbC.width = 120; thumbC.height = Math.round(120 * (cnv.height / Math.max(1, cnv.width)));
+        thumbC.getContext('2d').drawImage(cnv, 0, 0, thumbC.width, thumbC.height);
+        exCamShots.push({ srcCanvas: cnv, thumbUrl: thumbC.toDataURL('image/jpeg', 0.72) });
+        renderExCamThumbsV80();
+        haptic('ok');
+        playSound('barkod');
+        showToast('Parça ' + exCamShots.length + ' çekildi! İstersen alt yarıyı çek veya "Excel\'e Geç" de.');
+      }
+
+      async function openExwLiveCameraV80() {
+        // Çakışma olmasın diye diğer web kameralarını temiz kapat
+        try { if (typeof stopAllCameras === 'function') stopAllCameras('Excel kamerasına geçiş'); } catch (_) {}
+        try { if (typeof stopExtraToolCameras === 'function') stopExtraToolCameras(); } catch (_) {}
+        stopExwLiveCameraV80();
+        exCamShots = [];
+        exCamTiltState = { known: false, beta: 0, gamma: 0, ok: true, msg: '' };
+        renderExCamThumbsV80();
+        if ($('exCamLevelWrap')) $('exCamLevelWrap').classList.remove('show');
+        if ($('excelCamModal')) $('excelCamModal').classList.add('show');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Canlı kamera desteklenmiyor — telefon kamerası açılıyor.');
+          if ($('exwNativeCamFallback')) $('exwNativeCamFallback').click();
+          return;
+        }
+        try {
+          exCamStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1920 },
+              height: { ideal: 2560 }
+            },
+            audio: false
+          });
+          const vid = $('exCamVideo');
+          if (vid) {
+            vid.srcObject = exCamStream;
+            await vid.play().catch(() => {});
+          }
+          // Flaş desteğini kontrol et
+          const track = exCamStream.getVideoTracks()[0];
+          const caps = (track && typeof track.getCapabilities === 'function') ? track.getCapabilities() : {};
+          if ($('btnExCamTorch')) {
+            $('btnExCamTorch').style.display = caps.torch ? 'inline-flex' : 'none';
+            $('btnExCamTorch').textContent = 'Flaş: Kapalı';
+          }
+          // Paralellik sensörünü dinle
+          if (typeof DeviceOrientationEvent !== 'undefined') {
+            if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+              DeviceOrientationEvent.requestPermission().then(st => {
+                if (st === 'granted') {
+                  window.addEventListener('deviceorientation', onExCamDeviceOrientationV80);
+                  exCamOrientationBound = true;
+                }
+              }).catch(() => {});
+            } else {
+              window.addEventListener('deviceorientation', onExCamDeviceOrientationV80);
+              exCamOrientationBound = true;
+            }
+          }
+          clearInterval(exCamAnalyzeTimer);
+          exCamAnalyzeTimer = setInterval(analyzeExCamLiveFrameV80, 260);
+        } catch (err) {
+          stopExwLiveCameraV80();
+          showToast('Canlı kamera açılamadı — telefon kamerasıyla çekebilirsin.');
+          if ($('exwNativeCamFallback')) $('exwNativeCamFallback').click();
+        }
+      }
+
+      async function finishExCamToWizardV80() {
+        if (!exCamShots.length) return showToast('Önce en az 1 parça/sayfa çek.');
+        const shots = exCamShots.slice();
+        stopExwLiveCameraV80();
+        if ($('excelCamModal')) $('excelCamModal').classList.remove('show');
+        exCamShots = [];
+        if ($('exCamThumbs')) $('exCamThumbs').innerHTML = '';
+
+        showLiveStatus('Çekilen görüntüler yüksek netlikte hazırlanıyor...', 'loading', 0);
+        setTimeout(async () => {
+          try {
+            const pages = [];
+            const fullCorners = [{ x: 0.01, y: 0.01 }, { x: 0.99, y: 0.01 }, { x: 0.99, y: 0.99 }, { x: 0.01, y: 0.99 }];
+            for (let i = 0; i < shots.length; i++) {
+              const scCnv = shots[i].srcCanvas;
+              // Çerçeveyle düz çekildiği için doğrudan tam çerçeve yüksek çözünürlüklü temizleme -> Adım 2'ye hızlı geçiş!
+              // Kullanıcı isterse üstteki "1. Köşe" adımına tek tıkla dönüp 4 köşeyi de ayarlayabilir!
+              const pair = buildHighResWarpedTablePairV79(scCnv, fullCorners, 'magic_color');
+              pages.push({
+                srcCanvas: scCnv,
+                warpedCanvas: pair ? pair.warpedCanvas : scCnv,
+                rawColorCanvas: pair ? pair.rawColorCanvas : scCnv,
+                corners: JSON.parse(JSON.stringify(fullCorners)),
+                name: 'Kamera_Parca_' + (i + 1),
+                skipStep1: true
+              });
+            }
+            hideLiveStatus();
+            exwState.mode = 'camera';
+            exwState.pages = pages;
+            exwState.pageIdx = 0;
+            exwState.baseName = 'Kamera_Tablo_' + formatDateTr(getTrustedNowMs()).replace(/\./g, '-');
+            exwState.useCatalog = false;
+            exwState.accumulatedRows = [];
+            if ($('excelWizardModal')) $('excelWizardModal').classList.add('show');
+            await openExwCurrentPageV78();
+          } catch (e) {
+            hideLiveStatus();
+            showToast('Hazırlama hatası: ' + (e && e.message ? e.message : e));
+          }
+        }, 30);
+      }
+
+      if ($('btnOpenExcelLiveCamFc')) $('btnOpenExcelLiveCamFc').addEventListener('click', openExwLiveCameraV80);
+      if ($('btnExCamClose')) $('btnExCamClose').addEventListener('click', closeExwLiveCamModalV80);
+      if ($('btnExCamCapture')) $('btnExCamCapture').addEventListener('click', captureExCamFrameV80);
+      if ($('btnExCamFinish')) $('btnExCamFinish').addEventListener('click', finishExCamToWizardV80);
+      if ($('btnExCamTorch')) {
+        $('btnExCamTorch').addEventListener('click', async () => {
+          if (!exCamStream) return;
+          const track = exCamStream.getVideoTracks()[0];
+          if (!track || typeof track.applyConstraints !== 'function') return showToast('Bu cihazda flaş kontrolü desteklenmiyor.');
+          try {
+            exCamTorchOn = !exCamTorchOn;
+            await track.applyConstraints({ advanced: [{ torch: exCamTorchOn }] });
+            $('btnExCamTorch').textContent = exCamTorchOn ? 'Flaş: Açık' : 'Flaş: Kapalı';
+            $('btnExCamTorch').className = 'btn btn-sm ' + (exCamTorchOn ? 'btn-warn' : '');
+          } catch (_) {
+            exCamTorchOn = false;
+            showToast('Flaş açılamadı.');
+          }
+        });
+      }
+      if ($('btnExCamNative')) {
+        $('btnExCamNative').addEventListener('click', () => {
+          stopExwLiveCameraV80();
+          if ($('excelCamModal')) $('excelCamModal').classList.remove('show');
+          if ($('exwNativeCamFallback')) $('exwNativeCamFallback').click();
+        });
+      }
+      if ($('exwNativeCamFallback')) {
+        $('exwNativeCamFallback').addEventListener('change', (ev) => {
+          const files = Array.from(ev.target.files || []);
+          ev.target.value = '';
+          if (files.length) {
+            const bn = 'Kamera_Tablo_' + formatDateTr(getTrustedNowMs()).replace(/\./g, '-');
+            openExcelWizardFromFilesV77(files, bn);
+          }
+        });
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && exCamStream) stopExwLiveCameraV80();
+      });
     })();
   </script>
 </body>

@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.29.79",
-  "shortVer": "v79",
-  "notes": "v79: Yüksek çözünürlüklü (~2000px / 300 DPI) Fotoğraftan Excel motoru, kesintisiz doğal sütun OCR + sadece gerçek mürekkepli eksik hücrelerde çapalı kurtarma (sahte şüpheliler temizlendi), Adım 4'te 1x/1.8x/2.6x yakınlaştırmalı + Orijinal/Kontrast geçişli Büyüteçli Tam Satır Şeridi ve Android yüksek çözünürlüklü OCR bellek koruması (kamera/QR/barkod %100 korundu)."
+  "build": "2026.12.29.80",
+  "shortVer": "v80",
+  "notes": "v80: Fotoğraftan Excel Sihirbazı'nda 4 adım sekmesine (1. Köşe / 2. Çizgiler / 3. Okuma / 4. Kontrol) tek dokunuşla ileri-geri geçiş eklendi; mevcut galeri akışını ve QR/barkod kamerasını bozmadan canlı paralellik terazisi, netlik/ışık uyarısı, flaş ve çoklu parça (Üst+Alt) çekim destekli 'Kameradan Anında Excel' eklendi."
 }
