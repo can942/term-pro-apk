@@ -5,94 +5,128 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_bg"
-    android:padding="8dp"
-    android:gravity="center_vertical">
+    android:padding="9dp">
 
     <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginBottom="6dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/tvWsHeader"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.15"
+            android:text="Hızlı Başlat (0/10)"
+            android:textColor="#94A3B8"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/btnWsScan"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.95"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/widget_scan_btn_green"
+            android:gravity="center"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9.5sp"
+            android:autoSizeMaxTextSize="12.5sp"
+            android:text="OKUT"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btnWsMic"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.50"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/widget_mic_btn"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_widget_mic"
+            android:contentDescription="Mikrofon" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvWsEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Uygulamadan en fazla 10 kısayol ekleyebilirsin"
+        android:textColor="#64748B"
+        android:textSize="11.5sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/wsRow0"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1.38"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/btnWsScan"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1.3"
-                android:background="@drawable/widget_scan_btn_green"
-                android:gravity="center"
-                android:paddingLeft="2dp"
-                android:paddingRight="2dp"
-                android:includeFontPadding="false"
-                android:singleLine="true"
-                android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="9sp"
-                android:autoSizeMaxTextSize="13sp"
-                android:text="OKUT"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <ImageView
-                android:id="@+id/btnWsMic"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0.7"
-                android:layout_marginStart="3dp"
-                android:background="@drawable/widget_mic_btn"
-                android:padding="7dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_widget_mic"
-                android:contentDescription="Mikrofon" />
-        </LinearLayout>
-
         <TextView
             android:id="@+id/btnWsSlot0"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="0.95"
-            android:layout_marginStart="5dp"
+            android:layout_weight="1"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:padding="3dp"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
             android:includeFontPadding="false"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 1"
-            android:textColor="#F1F5F9"
+            android:textColor="#E2E8F0"
             android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:maxLines="2"
-            android:ellipsize="end" />
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btnWsSlot1"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="0.95"
-            android:layout_marginStart="5dp"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:padding="3dp"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
             android:includeFontPadding="false"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 2"
-            android:textColor="#F1F5F9"
+            android:textColor="#E2E8F0"
             android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:maxLines="2"
-            android:ellipsize="end" />
+            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/wsRow1"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="4dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -103,47 +137,191 @@
             android:layout_weight="1"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:padding="3dp"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
             android:includeFontPadding="false"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 3"
-            android:textColor="#F1F5F9"
+            android:textColor="#E2E8F0"
             android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:maxLines="2"
-            android:ellipsize="end" />
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btnWsSlot3"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginStart="5dp"
+            android:layout_marginStart="4dp"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:padding="3dp"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
             android:includeFontPadding="false"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 4"
-            android:textColor="#F1F5F9"
+            android:textColor="#E2E8F0"
             android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:maxLines="2"
-            android:ellipsize="end" />
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/wsRow2"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
         <TextView
             android:id="@+id/btnWsSlot4"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginStart="5dp"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:padding="3dp"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
             android:includeFontPadding="false"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 5"
-            android:textColor="#F1F5F9"
+            android:textColor="#E2E8F0"
             android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:maxLines="2"
-            android:ellipsize="end" />
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnWsSlot5"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_shortcut_chip"
+            android:gravity="center"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
+            android:text="Kısayol 6"
+            android:textColor="#E2E8F0"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/wsRow3"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/btnWsSlot6"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_shortcut_chip"
+            android:gravity="center"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
+            android:text="Kısayol 7"
+            android:textColor="#E2E8F0"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnWsSlot7"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_shortcut_chip"
+            android:gravity="center"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
+            android:text="Kısayol 8"
+            android:textColor="#E2E8F0"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/wsRow4"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/btnWsSlot8"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_shortcut_chip"
+            android:gravity="center"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
+            android:text="Kısayol 9"
+            android:textColor="#E2E8F0"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnWsSlot9"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_shortcut_chip"
+            android:gravity="center"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
+            android:text="Kısayol 10"
+            android:textColor="#E2E8F0"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

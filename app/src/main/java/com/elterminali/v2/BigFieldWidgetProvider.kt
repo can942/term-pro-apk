@@ -66,7 +66,7 @@ class BigFieldWidgetProvider : AppWidgetProvider() {
                     if (sum.urgentCount > 0) R.drawable.badge_red_pill else R.drawable.badge_ok_pill
                 )
                 val txt = if (sum.urgentItems.isNotEmpty()) {
-                    sum.urgentItems.take(2).joinToString("\n") { "• ${it.name}" }
+                    sum.urgentItems.take(2).joinToString("\n") { "- ${it.name}" }
                 } else if (sum.soonCount > 0) {
                     "Bugün acil yok • 3 gün içinde ${sum.soonCount} ürün var"
                 } else {

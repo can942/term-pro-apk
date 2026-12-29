@@ -86,7 +86,7 @@ class RksWidgetProvider : AppWidgetProvider() {
             }
 
             val urgCnt = summary.urgentCount
-            views.setTextViewText(R.id.tvWidgetTitle, "El Terminali • RKS")
+            views.setTextViewText(R.id.tvWidgetTitle, "El Terminali  |  RKS")
             views.setTextViewText(R.id.tvWidgetBadge, "Bugün: $urgCnt")
             views.setInt(
                 R.id.tvWidgetBadge,
@@ -112,7 +112,7 @@ class RksWidgetProvider : AppWidgetProvider() {
                             else -> "${it.daysLeft}g kaldı"
                         }
                         views.setViewVisibility(lineIds[i], View.VISIBLE)
-                        views.setTextViewText(lineIds[i], "• [$tag] ${it.name}")
+                        views.setTextViewText(lineIds[i], "- [$tag] ${it.name}")
                     } else {
                         views.setViewVisibility(lineIds[i], View.GONE)
                     }

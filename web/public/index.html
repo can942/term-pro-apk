@@ -25,7 +25,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
-  <script src="./sync-config.js?v=2026122985"></script>
+  <script src="./sync-config.js?v=2026123087"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -2065,11 +2065,25 @@
       padding: 6px 8px; border-radius: 8px; background: rgba(15,23,42,.35);
     }
     .dl-path-banner {
-      display: none; position: sticky; top: 50px; z-index: 75;
-      background: linear-gradient(90deg, #065f46, #047857); color: #ecfdf5;
-      padding: 8px 10px; border-bottom: 2px solid #34d399;
-      align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12px; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,.35);
+      display: none;
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 265;
+      max-width: 680px;
+      margin: 0 auto;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #ecfdf5;
+      padding: 10px 12px;
+      border: 1.5px solid #34d399;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0,0,0,.55);
     }
     .dl-path-banner.show { display: flex; }
     .btn-mic-inline {
@@ -2678,6 +2692,171 @@
       background: var(--rks-item-bg, var(--input-bg)) !important;
       border-color: rgba(34,197,94,.52) !important;
     }
+
+    /* ==================== v86: TABLO & EXCEL YAPICI + FOTO ZOOM + RKS KALDIRILANLAR ==================== */
+    .rks-date-hero.dh-removed {
+      background: rgba(100,116,139,.28);
+      color: #e2e8f0;
+      border: 1px solid rgba(148,163,184,.55);
+    }
+    .pc-zoom-stage {
+      max-height: 68dvh;
+      overflow: auto;
+      background: #020617;
+      border-radius: 10px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+    .pc-zoom-stage img {
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+      transition: width .12s ease;
+      max-width: none !important;
+      height: auto;
+    }
+    .tb-grid-wrap {
+      max-height: 52dvh;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--input-bg);
+      -webkit-overflow-scrolling: touch;
+    }
+    .tb-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 460px;
+      font-size: 12.5px;
+    }
+    .tb-table th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface);
+      padding: 5px 4px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .tb-table td {
+      padding: 3px 4px;
+      border-bottom: 1px solid rgba(148,163,184,.18);
+      vertical-align: middle;
+    }
+    .tb-hdr-inp {
+      width: 100%;
+      min-width: 72px;
+      min-height: 30px !important;
+      padding: 3px 6px !important;
+      border-radius: 6px;
+      border: 1px dashed var(--accent);
+      background: var(--card2);
+      color: var(--accent);
+      font-size: 12px !important;
+      font-weight: 800;
+    }
+    .tb-cell-inp {
+      width: 100%;
+      min-width: 72px;
+      min-height: 34px !important;
+      padding: 4px 6px !important;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px !important;
+      font-weight: 600;
+    }
+    .tb-cell-inp:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56,189,248,.22);
+    }
+    .tb-sum-row td {
+      background: rgba(16,185,129,.12);
+      font-weight: 800;
+      color: #4ade80;
+      border-top: 1.5px solid rgba(34,197,94,.45);
+      padding: 6px;
+      font-size: 12.5px;
+    }
+    .tb-saved-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+
+    /* ==================== v87: AÇ/KAPAT KISAYOL SEKMESİ + SADE YARDIM + İMHA SABİT YÖNETİMİ ==================== */
+    .qs-collapsible-wrap {
+      margin-top: 6px;
+    }
+    .qs-tab-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .qs-tab-toggle:active { transform: scale(.99); }
+    .qs-tab-arrow {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+    #quickShortcutsBar.qs-collapsed {
+      display: none !important;
+    }
+    .help-plain-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 66dvh;
+      overflow-y: auto;
+    }
+    .help-plain-list li {
+      font-size: 13px;
+      line-height: 1.42;
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+    }
+    .imha-so-pin-bar {
+      display: none;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .imha-so-pin-bar.show {
+      display: flex;
+    }
+    .imha-so-row-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
   </style>
 
 
@@ -3107,12 +3286,13 @@
   <!-- UYGULAMA GÖVDESİ -->
   <div id="appShell" class="hidden-shell">
     <div id="downloadPathBar" class="dl-path-banner" role="status" aria-live="polite">
-      <div style="min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-        📁 <span id="dlPathText">İndirilenler/ElTerminali</span>
+      <div style="min-width:0; flex:1;">
+        <div style="font-size:10.5px; opacity:.85; font-weight:700;">İndirilen Dosya Hazır</div>
+        <div id="dlPathText" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px;">İndirilenler/ElTerminali</div>
       </div>
-      <div class="row" style="gap:5px; flex-shrink:0;">
-        <button id="btnDlOpenFile" class="btn btn-sm btn-ok" type="button" style="min-height:30px; padding:2px 12px; font-size:12px;">Aç</button>
-        <button id="btnDlCloseBar" class="btn btn-sm" type="button" style="min-height:30px; min-width:30px; padding:0;">&times;</button>
+      <div class="row" style="gap:6px; flex-shrink:0;">
+        <button id="btnDlOpenFile" class="btn btn-sm btn-ok" type="button" style="min-height:36px; padding:4px 14px; font-size:13px; background:#22c55e; color:#052e16; border:none;">Aç</button>
+        <button id="btnDlCloseBar" class="btn btn-sm" type="button" style="min-height:36px; min-width:36px; padding:0; font-size:16px;">&times;</button>
       </div>
     </div>
     <div id="updateBanner" class="update-banner" role="status" aria-live="polite">
@@ -3152,7 +3332,13 @@
 <button id="btnQuickScanTop" type="button" style="display:none !important;"></button>
         </div>
         <div id="searchResults" class="search-results"></div>
-        <div id="quickShortcutsBar" class="quick-shortcuts-bar"></div>
+        <div id="quickShortcutsWrap" class="qs-collapsible-wrap">
+          <button id="btnToggleQuickShortcuts" class="qs-tab-toggle" type="button" aria-expanded="false">
+            <span id="qsToggleLabel">Hızlı Kısayollar (0/10)</span>
+            <span id="qsToggleArrow" class="qs-tab-arrow">Aç ▾</span>
+          </button>
+          <div id="quickShortcutsBar" class="quick-shortcuts-bar qs-collapsed"></div>
+        </div>
       </div>
     </div>
 
@@ -3232,7 +3418,7 @@
             <span class="p-icon" style="background:rgba(6,182,212,.18);color:#22d3ee;"><svg class="ic"><use href="#ic-barcode"/></svg></span>
             <div>
               <strong id="multiScanTitle">Ekranda Okunan Barkodlar</strong>
-              <div style="font-size:11.5px; color:var(--muted);">Ilk barkod otomatik acildi; digerine gecmek icin dokun.</div>
+              <div id="multiScanSub" style="font-size:11.5px; color:var(--warn); font-weight:700;">Birden fazla ihtimal bulundu — kesin eşleşme için doğru olana dokun.</div>
             </div>
           </div>
           <button id="btnCloseMultiScan" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
@@ -3311,6 +3497,7 @@
         <button class="menu-btn" data-sec="secFileConverter" id="menuFileConverter" type="button"><svg class="ic ic-sm"><use href="#ic-convert"/></svg><span>Dosya Dönüştür</span><span class="beta-tag">BETA</span></button>
         <button class="menu-btn" data-sec="secDocScanner" id="menuDocScanner" type="button"><svg class="ic ic-sm"><use href="#ic-doc-scan"/></svg><span>A4 Tarayıcı</span><span class="beta-tag">BETA</span></button>
         <button class="menu-btn" data-sec="secKroki" id="menuKroki" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-layers"/></svg><span>Dükkan Krokisi</span><span class="beta-tag">BETA</span></button>
+        <button class="menu-btn" data-sec="secTableBuilder" id="menuTableBuilder" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-list"/></svg><span>Tablo &amp; Excel Yapıcı</span><span class="beta-tag">BETA</span></button>
         <button class="menu-btn span2" data-sec="secAdmin" id="menuAdmin" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-shield"/></svg>Admin Paneli <span id="admPwdReqMenuBadge" class="badge badge-danger" style="display:none; margin-left:4px;">0</span></button>
       </nav>
 
@@ -3347,6 +3534,10 @@
               <button class="fpill span3" data-filter="tomorrow" type="button">Yarın Kaldırılacak</button>
               <button class="fpill span3" data-filter="soon" type="button">3 Gün İçinde</button>
               <button class="fpill span3" data-filter="removed" type="button">Kaldırılanlar</button>
+            </div>
+            <div id="rksRemovedAdminBar" style="display:none; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; margin-bottom:8px; border-radius:10px; background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.48);">
+              <span id="rksRemovedAdminInfo" style="font-size:12px; font-weight:800; color:#fca5a5;">Kaldırılan kayıtlar (Sadece Admin kalıcı silebilir)</span>
+              <button id="btnRksPurgeRemoved" class="btn btn-sm btn-danger" type="button" style="min-height:34px; padding:3px 11px; font-size:12px; flex-shrink:0;">Tümünü Kalıcı Sil</button>
             </div>
             <div id="rksListContainer"></div>
             <button id="btnRksShowMore" class="btn btn-sm btn-block" type="button" style="display:none; margin-top:8px;">Daha Fazla Göster</button>
@@ -4001,7 +4192,7 @@
           </div>
           <div id="admFeatureFlagsBody" class="collapsible-body">
             <div style="font-size:12px; color:var(--muted); margin-bottom:9px; line-height:1.45;">
-              Yeni 3 çevrimdışı modülün kimlerde görüneceğini buradan anlık seç; kaydettiğinde tüm telefonlarda otomatik uygulanır.
+              5 BETA modülünün kimlerde görüneceğini buradan anlık seç; kaydettiğinde tüm telefonlarda otomatik uygulanır.
             </div>
             <div class="sub-block" style="padding:9px; margin-bottom:7px;">
               <label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">1. Fotoğraftan Sayım</label>
@@ -4032,6 +4223,14 @@
               <select id="admFlagKroki" class="input" style="min-height:38px;">
                 <option value="admin" selected>Sadece Admin (Hazırlık)</option>
                 <option value="all">Herkese Açık (Personel Sadece Görür/Basar)</option>
+                <option value="off">Kapalı (Kimse Görmez)</option>
+              </select>
+            </div>
+            <div class="sub-block" style="padding:9px; margin-bottom:9px;">
+              <label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">5. Tablo &amp; Excel Yapıcı (BETA)</label>
+              <select id="admFlagTableBuilder" class="input" style="min-height:38px;">
+                <option value="admin" selected>Sadece Admin (Test Modu)</option>
+                <option value="all">Herkese Açık (Yayında)</option>
                 <option value="off">Kapalı (Kimse Görmez)</option>
               </select>
             </div>
@@ -4769,6 +4968,77 @@
         </div>
       </section>
 
+      <!-- 14. SEKME: TABLO & EXCEL YAPICI (BETA — 5. BETA MODÜLÜ) -->
+      <section id="secTableBuilder" class="section">
+        <div class="card panel-rks" id="tableBuilderCardTop" style="border-top-color:#10b981;">
+          <div class="sec-header-row" id="tableBuilderPanelToggle">
+            <div class="sec-title-group">
+              <span class="p-icon" style="background:rgba(16,185,129,.18); color:#34d399;"><svg class="ic"><use href="#ic-list"/></svg></span>
+              <strong style="display:inline-flex; align-items:center; gap:6px;">Tablo &amp; Excel Yapıcı <span class="beta-tag">BETA</span></strong>
+              <span id="tbSizeBadge" class="badge">5×4</span>
+            </div>
+            <button id="btnToggleTableBuilderBody" class="btn btn-sm btn-primary" type="button">Kapat</button>
+          </div>
+
+          <div id="tableBuilderBody" class="collapsible-body open">
+            <div class="row" style="gap:6px; margin-bottom:7px;">
+              <input id="tbTitleInput" class="input" placeholder="Tablo adı (ör: Aylık Gider, Stok Sayım)..." value="Yeni Tablo" style="flex:1; min-height:40px; font-weight:700;" />
+              <button id="btnTbMicActiveCell" class="btn btn-mic-inline" type="button" title="Seçili Hücreye Sesle Yaz (Mikrofon)" style="min-height:40px; min-width:42px;"><svg class="ic ic-sm"><use href="#ic-mic"/></svg></button>
+            </div>
+
+            <div class="row" style="gap:6px; margin-bottom:7px;">
+              <select id="tbTemplateSelect" class="input" style="flex:1; min-height:38px; font-size:12.5px !important;">
+                <option value="blank">Şablon: Boş Tablo (4 Sütun × 5 Satır)</option>
+                <option value="stock">Şablon: Depo / Stok Listesi</option>
+                <option value="expense">Şablon: Harcama / Fiyat Listesi</option>
+                <option value="shift">Şablon: Vardiya / Haftalık Plan</option>
+              </select>
+              <button id="btnTbApplyTemplate" class="btn btn-sm btn-purple" type="button" style="min-height:38px;">Şablon Kur</button>
+            </div>
+
+            <div class="grid3" style="gap:5px; margin-bottom:6px;">
+              <button id="btnTbAddRow" class="btn btn-sm btn-ok" type="button">+ Satır</button>
+              <button id="btnTbAddCol" class="btn btn-sm btn-primary" type="button">+ Sütun</button>
+              <button id="btnTbDelCol" class="btn btn-sm btn-danger" type="button">- Sütun</button>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; padding:6px 9px; border-radius:9px; background:var(--input-bg); border:1px solid var(--border); margin-bottom:7px; font-size:12px;">
+              <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; cursor:pointer;">
+                <input id="chkTbAutoSum" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--ok);" />
+                <span>Sayı Sütunlarını Topla</span>
+              </label>
+              <div style="display:flex; gap:5px;">
+                <button id="btnTbSaveDraft" class="btn btn-sm btn-warn" type="button" style="min-height:30px; font-size:11.5px; padding:2px 9px;">Taslak Kaydet</button>
+                <button id="btnTbClearCells" class="btn btn-sm" type="button" style="min-height:30px; font-size:11.5px; padding:2px 9px;">Temizle</button>
+              </div>
+            </div>
+
+            <div class="tb-grid-wrap" style="margin-bottom:8px;">
+              <table class="tb-table">
+                <thead id="tbTableHead"></thead>
+                <tbody id="tbTableBody"></tbody>
+                <tfoot id="tbTableFoot"></tfoot>
+              </table>
+            </div>
+
+            <div class="grid3" style="gap:6px; margin-bottom:8px;">
+              <button id="btnTbExportXlsx" class="btn btn-sm btn-ok" type="button" style="min-height:40px;">Excel (.xlsx)</button>
+              <button id="btnTbExportCsv" class="btn btn-sm btn-primary" type="button" style="min-height:40px;">CSV İndir</button>
+              <button id="btnTbPrintA4" class="btn btn-sm btn-purple" type="button" style="min-height:40px;">A4 Yazdır</button>
+            </div>
+
+            <div class="sub-block" style="padding:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <strong style="font-size:12.5px;">Kayıtlı Tablolarım (<span id="tbSavedCount">0</span>)</strong>
+                <span style="font-size:11px; color:var(--muted);">Cihazda çevrimdışı saklanır</span>
+              </div>
+              <div id="tbSavedList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
     </main>
 
     <!-- SOLDA SABİT KALICI SAYIMA DEVAM ET HATIRLATICISI -->
@@ -5116,8 +5386,12 @@
           <span id="imhaSoQtyVal">1</span>
           <button id="btnImhaSoPlus" type="button">+</button>
         </div>
-        <button id="btnImhaSoStar" class="btn btn-sm btn-warn" type="button" style="min-height:40px; padding:0 12px;" title="Sabit listeye kaydet">Sabite Ekle</button>
+        <button id="btnImhaSoStar" class="btn btn-sm btn-warn" type="button" style="min-height:40px; padding:0 12px;" title="Depo geneli sabit listeye kaydet (Sadece Admin)">Sabite Ekle</button>
         <button id="btnImhaSoAddTyped" class="btn btn-ok" type="button" style="flex:1; min-height:40px;">+ Listeye Ekle</button>
+      </div>
+      <div id="imhaSoAdminPinBar" class="imha-so-pin-bar">
+        <button id="btnImhaPinTypedBakery" class="btn btn-sm btn-warn" type="button" style="flex:1; min-height:34px; font-size:11.5px;">+ Sabit Fırın Yap (Admin)</button>
+        <button id="btnImhaPinTypedManual" class="btn btn-sm btn-purple" type="button" style="flex:1; min-height:34px; font-size:11.5px;">+ Sabit Manuel Yap (Admin)</button>
       </div>
     </div>
     <div id="imhaSoList" class="imha-so-list"></div>
@@ -5451,22 +5725,32 @@
     </div>
   </div>
 
-  <!-- KISA KULLANIM REHBERİ (v68) -->
+  <!-- KISA ÖZELLİK LİSTESİ (v87 — EMOJİSİZ, İKONSUZ, MADDE MADDE) -->
   <div id="helpModal" class="modal-bg">
     <div class="modal" style="max-width:500px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0; font-size:16px;">Neler Var? (Kısa Rehber)</h3>
-        <button id="btnCloseHelpTop" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
+        <h3 style="margin:0; font-size:16px;">Özellikler</h3>
+        <button id="btnCloseHelpTop" class="btn btn-sm" type="button" style="min-height:32px; padding:0 10px;">Kapat</button>
       </div>
-      <div class="help-sec"><strong>📷 Hibrit ML Kit Okuyucu</strong><p>Barkod, QR ve el terminali ekranlarını anında okur. Ses kısma tuşuna 2 kez basarak da açılır.</p></div>
-      <div class="help-sec"><strong>📱 4 Farklı Ana Ekran Widget'ı</strong><p>RKS Listesi, Büyük Saha, Mini Okut ve Okut + 5 Kısayol widget'larını telefon ana ekranına ekleyebilirsin.</p></div>
-      <div class="help-sec"><strong>🔒 Kilit Ekranı Kontrolü &amp; İkon Rozeti</strong><p>Ayarlar'dan kilit ekranı Okut/RKS çubuğunu ve uygulama ikonu üzerindeki RKS sayısını açıp kapatabilirsin.</p></div>
-      <div class="help-sec"><strong>📦 Aktif RKS, SKT Listesi &amp; İmha</strong><p>Bugün/Yarın/3 Gün gruplu RKS takibi, periyodik SKT sayımı ve fotoğraflı Excel İmha Tutanağı.</p></div>
-      <div class="help-sec"><strong>⏰ Alarmlar &amp; Bildirimler</strong><p>Türkiye sunucu saatine göre otomatik telafili kişisel RKS hatırlatma alarmları.</p></div>
-      <div class="help-sec"><strong>Notlarım &amp; Sesle Yazma</strong><p>Sadece senin telefonunda kalan tiklenebilir kutulu notlar ve mikrofonla hızlı yazdırma.</p></div>
-      <div class="help-sec"><strong>📁 İndirilenler/ElTerminali</strong><p>İndirdiğin tüm Excel, PDF ve görseller tek klasöre kaydedilir; üstteki şeritten tek dokunuşla açılır.</p></div>
-      <div class="help-sec"><strong>🧪 BETA Araçları</strong><p>Dükkan Kuş Bakışı Krokisi, Fotoğraftan Sayım, Dosya Dönüştürücü ve A4 Belge Tarayıcı.</p></div>
-      <button id="btnCloseHelp" class="btn btn-primary btn-block" type="button" style="margin-top:8px;">Anladım / Kapat</button>
+      <ul class="help-plain-list">
+        <li>- Barkod ve QR Okutma: Kamera veya el terminali ekranından okuma, ses kısma tuşuna çift basarak hızlı başlatma</li>
+        <li>- Sesle Arama ve Yazma: Üst arama, not defteri, RKS notu, imha ve tablo hücrelerinde mikrofonla dikte</li>
+        <li>- Hızlı Kısayollar: En fazla 10 sık kullanılan raf, dolap veya ürün kodunu açılır sekmeden tek dokunuşla açma</li>
+        <li>- Aktif RKS Takibi: Bugün, yarın, 3 gün içi gruplu takip, tarih sıralama, kilitleme ve kaldırılanlar listesi</li>
+        <li>- SKT Listesi: Günlük ve periyodik SKT sayımı, görev dağıtımı ve sayım geçmişi</li>
+        <li>- İmha Tutanağı: Sabit fırın, manuel ve katalogdan ekleme, iadeli ürün engeli, fotoğraflı Excel ve mail</li>
+        <li>- Alarm ve Bildirimler: Türkiye saatine göre kişisel RKS alarmları, kilit ekranı çubuğu ve ikon rozeti</li>
+        <li>- Barkod ve QR Üretici: Özel barkod veya QR oluşturma ve tam ekran gösterim</li>
+        <li>- Raf ve Dolap Kodları: Depo içi ortak raf ve dolap kodlarını kaydetme ve arama</li>
+        <li>- Son Okutulanlar: Okutulan barkodların geçmiş listesi</li>
+        <li>- Not Defteri: Cihazda saklanan tiklenebilir maddeli kişisel notlar</li>
+        <li>- Kura ve Zar: Ekip içi hızlı kura çekme ve zar aracı</li>
+        <li>- Görev Kontrolü: Günlük depo görev kontrol listesi ve raporlama</li>
+        <li>- Ana Ekran Widgetları: RKS listesi, büyük saha, mini okut ve 10 kısayol widget desteği</li>
+        <li>- İndirilenler: Excel, PDF ve görselleri İndirilenler/ElTerminali klasörüne kaydetme ve alt çubuktan açma</li>
+        <li>- BETA Araçları: Fotoğraftan Sayım, Dosya Dönüştürücü, A4 Tarayıcı, Dükkan Krokisi ve Tablo / Excel Yapıcı</li>
+      </ul>
+      <button id="btnCloseHelp" class="btn btn-primary btn-block" type="button" style="margin-top:10px;">Kapat</button>
     </div>
   </div>
 
@@ -5622,15 +5906,26 @@
     </div>
   </div>
 
-  <!-- FOTOĞRAFTAN SAYIM GEÇİCİ FOTO GÖRÜNTÜLEYİCİ MODALI (v68) -->
+  <!-- FOTOĞRAFTAN SAYIM YAKINLAŞTIRMALI FOTO GÖRÜNTÜLEYİCİ MODALI (v86) -->
   <div id="pcTempPhotoModal" class="modal-bg" style="z-index:249;">
-    <div class="modal" style="max-width:680px; padding:12px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <strong id="pcTempPhotoTitle" style="font-size:14.5px;">Sayım Fotoğrafı</strong>
+    <div class="modal" style="max-width:720px; padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:7px;">
+        <strong id="pcTempPhotoTitle" style="font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sayım Fotoğrafı</strong>
         <button id="btnClosePcTempPhoto" class="btn btn-sm" type="button"><svg class="ic ic-sm"><use href="#ic-x"/></svg></button>
       </div>
-      <div style="max-height:70dvh; overflow:auto; background:#020617; border-radius:10px; text-align:center; padding:6px;">
-        <img id="pcTempPhotoImg" alt="Sayım Fotoğrafı" style="max-width:100%; height:auto; border-radius:6px;" />
+      <div style="display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; margin-bottom:7px;">
+        <button id="btnPcZoomOut" class="btn btn-sm" type="button" style="min-height:34px; padding:2px 12px; font-size:15px;">−</button>
+        <span id="pcZoomLbl" class="badge" style="min-width:54px; justify-content:center;">100%</span>
+        <button id="btnPcZoomIn" class="btn btn-sm btn-primary" type="button" style="min-height:34px; padding:2px 12px; font-size:15px;">+</button>
+        <button id="btnPcZoomFit" class="btn btn-sm" type="button" style="min-height:34px; padding:2px 10px; font-size:11.5px;">Sığdır</button>
+        <button id="btnPcZoom2x" class="btn btn-sm btn-ok" type="button" style="min-height:34px; padding:2px 10px; font-size:11.5px;">2x</button>
+        <button id="btnPcZoom3x" class="btn btn-sm btn-purple" type="button" style="min-height:34px; padding:2px 10px; font-size:11.5px;">3x</button>
+      </div>
+      <div id="pcTempPhotoStage" class="pc-zoom-stage">
+        <img id="pcTempPhotoImg" alt="Sayım Fotoğrafı" style="width:100%;" />
+      </div>
+      <div style="font-size:11px; color:var(--muted); text-align:center; margin-top:5px;">
+        İki parmakla yakınlaştırabilir, çift dokunabilir veya yukarıdaki butonları kullanabilirsin.
       </div>
     </div>
   </div>
@@ -5915,9 +6210,8 @@
       function displayActorName(rawName) {
         const s = String(rawName || '').trim();
         if (!s) return '-';
-        if (session && session.role === 'admin') return s;
         const k = normTr(s).replace(/\s+/g, '');
-        if (k === 'admin' || k === 'yonetici' || k === 'kemal' || k === 'kemalcan' || k === 'kemalcanyarar') return 'Kemal Can';
+        if (k === 'admin' || k === 'yonetici' || k === 'kemal' || k === 'kemalcan' || k === 'kemalcanyarar') return 'Kemal';
         return s;
       }
 
@@ -7116,7 +7410,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.29.85');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2026.12.30.87');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -7227,6 +7521,7 @@
         secDocScanner: { label: 'Tarayıcıyı Kapat', isOpen: () => ($('docScanBody') && $('docScanBody').classList.contains('open')), close: () => { if ($('docScanBody')) $('docScanBody').classList.remove('open'); if ($('btnToggleDocScanBody')) $('btnToggleDocScanBody').textContent = 'Aç'; } },
         secNotes: { label: 'Notları Kapat', isOpen: () => ($('notesBody') && $('notesBody').classList.contains('open')), close: () => { if ($('notesBody')) $('notesBody').classList.remove('open'); if ($('btnToggleNotesBody')) $('btnToggleNotesBody').textContent = 'Aç'; } },
         secKroki: { label: 'Krokiyi Kapat', isOpen: () => ($('krokiBody') && $('krokiBody').classList.contains('open')), close: () => { if ($('krokiBody')) $('krokiBody').classList.remove('open'); if ($('btnToggleKrokiBody')) $('btnToggleKrokiBody').textContent = 'Aç'; } },
+        secTableBuilder: { label: 'Tablo Yapıcıyı Kapat', isOpen: () => ($('tableBuilderBody') && $('tableBuilderBody').classList.contains('open')), close: () => { if ($('tableBuilderBody')) $('tableBuilderBody').classList.remove('open'); if ($('btnToggleTableBuilderBody')) $('btnToggleTableBuilderBody').textContent = 'Aç'; } },
         secAdmin: { label: 'Paneli Kapat', isOpen: () => true, close: () => { document.querySelectorAll('#secAdmin .collapsible-body.open').forEach(el => el.classList.remove('open')); document.querySelectorAll('#secAdmin .adm-tbtn').forEach(b => { b.textContent = 'Aç'; b.className = 'btn btn-sm adm-tbtn'; }); } }
       };
 
@@ -7976,7 +8271,7 @@
       function getStickyTopOffsetUnified() {
         const tb = document.querySelector('.topbar');
         const qd = document.querySelector('.quick-dock');
-        const dl = ($('downloadPathBar') && $('downloadPathBar').classList.contains('show')) ? $('downloadPathBar').offsetHeight : 0;
+        const dl = 0; // v86: downloadPathBar artık alt kısımda sabit durur
         const tbH = tb ? tb.offsetHeight : 50;
         const qdH = qd ? qd.offsetHeight : 64;
         return tbH + qdH + dl + 8;
@@ -11418,9 +11713,9 @@
             });
             acts.appendChild(bLock);
           }
-          if (!item.adminLocked || isAdmin) {
+          if ((item.status === 'removed' && isAdmin) || (item.status !== 'removed' && (!item.adminLocked || isAdmin))) {
             const bDel = document.createElement('button');
-            bDel.type = 'button'; bDel.className = 'btn btn-sm btn-danger'; bDel.textContent = 'Sil';
+            bDel.type = 'button'; bDel.className = 'btn btn-sm btn-danger'; bDel.textContent = item.status === 'removed' ? 'Kalıcı Sil' : 'Sil';
             bDel.addEventListener('click', () => {
               pendingDeleteRksItem = item;
               $('deleteRksDesc').textContent = (item.adminLocked ? '[KİLİTLİ KAYIT] ' : '') + '"' + item.name + '" kalıcı silinecek. Emin misin?';
@@ -14907,6 +15202,11 @@
             try {
               if (data.featureFlags && typeof data.featureFlags === 'object') {
                 if (typeof applyIncomingFeatureFlags === 'function') applyIncomingFeatureFlags(data.featureFlags);
+              }
+            } catch (_) {}
+            try {
+              if (data.imhaPresets && typeof data.imhaPresets === 'object') {
+                if (typeof applyIncomingImhaPresetsV87 === 'function') applyIncomingImhaPresetsV87(data.imhaPresets);
               }
             } catch (_) {}
             try {
@@ -23383,16 +23683,19 @@
       const FEATURE_FLAGS_KEY = 'et_v2_feature_flags_v55';
       let featureFlags = (() => {
         const saved = safeJsonParse(localStorage.getItem(FEATURE_FLAGS_KEY), null);
-        const okV = (v) => (v === 'all' || v === 'admin' || v === 'off') ? v : 'all';
+        const okV = (v, defVal = 'all') => (v === 'all' || v === 'admin' || v === 'off') ? v : defVal;
         return {
-          photoCount: okV(saved && saved.photoCount),
-          fileConverter: okV(saved && saved.fileConverter),
-          docScanner: okV(saved && saved.docScanner)
+          photoCount: okV(saved && saved.photoCount, 'all'),
+          fileConverter: okV(saved && saved.fileConverter, 'all'),
+          docScanner: okV(saved && saved.docScanner, 'all'),
+          kroki: okV(saved && saved.kroki, 'admin'),
+          tableBuilder: okV(saved && saved.tableBuilder, 'admin')
         };
       })();
 
       function isFeatureAllowedForSession(key) {
-        const mode = (featureFlags && featureFlags[key]) || 'all';
+        const defVal = (key === 'kroki' || key === 'tableBuilder') ? 'admin' : 'all';
+        const mode = (featureFlags && featureFlags[key]) || defVal;
         if (mode === 'off') return false;
         if (mode === 'admin') return !!(session && session.role === 'admin');
         return true;
@@ -23400,14 +23703,15 @@
 
       function applyFeatureFlagsUI() {
         const map = [
-          { key: 'photoCount', btnId: 'menuPhotoCount', secId: 'secPhotoCount', selId: 'admFlagPhotoCount' },
-          { key: 'fileConverter', btnId: 'menuFileConverter', secId: 'secFileConverter', selId: 'admFlagFileConverter' },
-          { key: 'docScanner', btnId: 'menuDocScanner', secId: 'secDocScanner', selId: 'admFlagDocScanner' },
-          { key: 'kroki', btnId: 'menuKroki', secId: 'secKroki', selId: 'admFlagKroki' }
+          { key: 'photoCount', btnId: 'menuPhotoCount', secId: 'secPhotoCount', selId: 'admFlagPhotoCount', def: 'all' },
+          { key: 'fileConverter', btnId: 'menuFileConverter', secId: 'secFileConverter', selId: 'admFlagFileConverter', def: 'all' },
+          { key: 'docScanner', btnId: 'menuDocScanner', secId: 'secDocScanner', selId: 'admFlagDocScanner', def: 'all' },
+          { key: 'kroki', btnId: 'menuKroki', secId: 'secKroki', selId: 'admFlagKroki', def: 'admin' },
+          { key: 'tableBuilder', btnId: 'menuTableBuilder', secId: 'secTableBuilder', selId: 'admFlagTableBuilder', def: 'admin' }
         ];
         let openAll = 0, adminOnly = 0;
         map.forEach(item => {
-          const mode = featureFlags[item.key] || 'all';
+          const mode = featureFlags[item.key] || item.def;
           if (mode === 'all') openAll++;
           else if (mode === 'admin') adminOnly++;
           const allowed = isFeatureAllowedForSession(item.key);
@@ -23415,7 +23719,7 @@
           if ($(item.selId)) $(item.selId).value = mode;
         });
         if ($('admFlagsSummaryBadge')) {
-          $('admFlagsSummaryBadge').textContent = openAll === 3 ? '3/3 Herkese Açık' : (openAll > 0 ? (openAll + ' Açık') : (adminOnly > 0 ? (adminOnly + ' Admin Test') : 'Hepsi Kapalı'));
+          $('admFlagsSummaryBadge').textContent = openAll === 5 ? '5/5 Herkese Açık' : (openAll > 0 ? (openAll + '/5 Açık') : (adminOnly > 0 ? (adminOnly + ' Admin Test') : 'Hepsi Kapalı'));
           $('admFlagsSummaryBadge').className = 'badge ' + (openAll > 0 ? 'badge-ok' : (adminOnly > 0 ? 'badge-warn' : 'badge-danger'));
         }
         // Admin Paneli butonu her zaman tam genişlikte düzgün dursun
@@ -23424,12 +23728,13 @@
 
       function applyIncomingFeatureFlags(srvFlags) {
         if (!srvFlags || typeof srvFlags !== 'object') return;
-        const okV = (v) => (v === 'all' || v === 'admin' || v === 'off') ? v : 'all';
+        const okV = (v, defVal = 'all') => (v === 'all' || v === 'admin' || v === 'off') ? v : defVal;
         featureFlags = {
-          photoCount: okV(srvFlags.photoCount),
-          fileConverter: okV(srvFlags.fileConverter),
-          docScanner: okV(srvFlags.docScanner),
-          kroki: okV(srvFlags.kroki || 'admin')
+          photoCount: okV(srvFlags.photoCount, 'all'),
+          fileConverter: okV(srvFlags.fileConverter, 'all'),
+          docScanner: okV(srvFlags.docScanner, 'all'),
+          kroki: okV(srvFlags.kroki, 'admin'),
+          tableBuilder: okV(srvFlags.tableBuilder, 'admin')
         };
         safeStorageSet(FEATURE_FLAGS_KEY, JSON.stringify(featureFlags));
         applyFeatureFlagsUI();
@@ -23437,7 +23742,9 @@
         if (act && (
           (act.id === 'secPhotoCount' && !isFeatureAllowedForSession('photoCount')) ||
           (act.id === 'secFileConverter' && !isFeatureAllowedForSession('fileConverter')) ||
-          (act.id === 'secDocScanner' && !isFeatureAllowedForSession('docScanner'))
+          (act.id === 'secDocScanner' && !isFeatureAllowedForSession('docScanner')) ||
+          (act.id === 'secKroki' && !isFeatureAllowedForSession('kroki')) ||
+          (act.id === 'secTableBuilder' && !isFeatureAllowedForSession('tableBuilder'))
         )) {
           switchMenu('secRks');
           showToast('Bu modül Admin tarafından kapatıldı.');
@@ -23451,7 +23758,8 @@
             photoCount: ($('admFlagPhotoCount') && $('admFlagPhotoCount').value) || 'all',
             fileConverter: ($('admFlagFileConverter') && $('admFlagFileConverter').value) || 'all',
             docScanner: ($('admFlagDocScanner') && $('admFlagDocScanner').value) || 'all',
-            kroki: ($('admFlagKroki') && $('admFlagKroki').value) || 'admin'
+            kroki: ($('admFlagKroki') && $('admFlagKroki').value) || 'admin',
+            tableBuilder: ($('admFlagTableBuilder') && $('admFlagTableBuilder').value) || 'admin'
           };
           featureFlags = next;
           safeStorageSet(FEATURE_FLAGS_KEY, JSON.stringify(featureFlags));
@@ -27698,7 +28006,8 @@
         { key: 'sayimCardTop', label: 'SKT Listesi' },
         { key: 'imhaCardTop', label: 'İmha Tutanağı' },
         { key: 'secNotes', label: 'Notlarım' },
-        { key: 'krokiCardTop', label: 'Dükkan Krokisi' }
+        { key: 'krokiCardTop', label: 'Dükkan Krokisi' },
+        { key: 'tableBuilderCardTop', label: 'Tablo & Excel Yapıcı' }
       ];
       const PANEL_COLOR_SWATCHES = [
         { name: 'Varsayılan', val: '' },
@@ -28380,6 +28689,7 @@
         secDocScanner:    { body: 'docScanBody',        btn: 'btnToggleDocScanBody',  openLbl: 'Kapat', closedLbl: 'Aç' },
         secNotes:         { body: 'notesBody',          btn: 'btnToggleNotesBody',    openLbl: 'Kapat', closedLbl: 'Aç' },
         secKroki:         { body: 'krokiBody',          btn: 'btnToggleKrokiBody',    openLbl: 'Kapat', closedLbl: 'Aç' },
+        secTableBuilder:  { body: 'tableBuilderBody',   btn: 'btnToggleTableBuilderBody', openLbl: 'Kapat', closedLbl: 'Aç' },
         secAdmin:         { body: null,                 btn: null }
       };
 
@@ -35763,6 +36073,1135 @@
         const newRun85 = oldRun85.cloneNode(true);
         oldRun85.parentNode.replaceChild(newRun85, oldRun85);
         newRun85.addEventListener('click', runExwExtractionV85);
+      }
+
+      // =========================================================================
+      // v86: FOTOĞRAFTAN SAYIM ZOOM + RKS KALDIRILANLAR/SİLME + KESİN BARKOD SEÇİMİ + 5. BETA TABLO YAPICI
+      // =========================================================================
+
+      // --- 1) FOTOĞRAFTAN SAYIM: YÜKSEK NETLİKLİ ÖNİZLEME + PINCH & BUTON YAKINLAŞTIRMA ---
+      let pcTempZoomV86 = 1.0;
+
+      function applyPcPhotoZoomV86(nextZ) {
+        pcTempZoomV86 = Math.max(1.0, Math.min(4.0, Math.round(nextZ * 20) / 20));
+        const img = $('pcTempPhotoImg');
+        const lbl = $('pcZoomLbl');
+        if (img) img.style.width = Math.round(pcTempZoomV86 * 100) + '%';
+        if (lbl) lbl.textContent = Math.round(pcTempZoomV86 * 100) + '%';
+      }
+
+      function makeCrispPcPreviewDataUrlV86(imgEl) {
+        try {
+          const maxSide = 1480;
+          const nw = imgEl.naturalWidth || imgEl.width || 800;
+          const nh = imgEl.naturalHeight || imgEl.height || 800;
+          const sc = Math.min(1, maxSide / Math.max(nw, nh));
+          const c = document.createElement('canvas');
+          c.width = Math.max(120, Math.round(nw * sc));
+          c.height = Math.max(120, Math.round(nh * sc));
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(imgEl, 0, 0, c.width, c.height);
+          const url = c.toDataURL('image/jpeg', 0.82);
+          c.width = 0; c.height = 0;
+          return url;
+        } catch (_) { return ''; }
+      }
+
+      // makeLightPcThumbDataUrlV81'i yükselt: artık 240px yerine 1480px net önizleme üretir (yakınlaştırınca bulanıklaşmaz!)
+      makeLightPcThumbDataUrlV81 = function(imgEl) {
+        return makeCrispPcPreviewDataUrlV86(imgEl) || '';
+      };
+
+      const _origRenderPcThumbsV86 = renderPcTempPhotosStrip;
+      renderPcTempPhotosStrip = function() {
+        _origRenderPcThumbsV86();
+        const bar = $('pcTempPhotosBar');
+        if (!bar) return;
+        const items = bar.querySelectorAll('.pc-temp-thumb');
+        items.forEach((el, idx) => {
+          const ph = pcTempPhotos[idx];
+          if (!ph) return;
+          el.addEventListener('click', () => {
+            applyPcPhotoZoomV86(1.0);
+            if ($('pcTempPhotoStage')) {
+              $('pcTempPhotoStage').scrollTop = 0;
+              $('pcTempPhotoStage').scrollLeft = 0;
+            }
+          });
+        });
+      };
+
+      if ($('btnPcZoomOut')) $('btnPcZoomOut').addEventListener('click', () => applyPcPhotoZoomV86(pcTempZoomV86 - 0.35));
+      if ($('btnPcZoomIn'))  $('btnPcZoomIn').addEventListener('click',  () => applyPcPhotoZoomV86(pcTempZoomV86 + 0.35));
+      if ($('btnPcZoomFit')) $('btnPcZoomFit').addEventListener('click', () => applyPcPhotoZoomV86(1.0));
+      if ($('btnPcZoom2x'))  $('btnPcZoom2x').addEventListener('click',  () => applyPcPhotoZoomV86(2.0));
+      if ($('btnPcZoom3x'))  $('btnPcZoom3x').addEventListener('click',  () => applyPcPhotoZoomV86(3.0));
+
+      (function bindPcPhotoPinchAndDblTapV86() {
+        const stage = $('pcTempPhotoStage');
+        const img = $('pcTempPhotoImg');
+        if (!stage || !img) return;
+        let pinchStartDist = 0, pinchStartZoom = 1.0, lastTapMs = 0;
+        stage.addEventListener('touchstart', (ev) => {
+          if (ev.touches.length === 2) {
+            pinchStartDist = Math.hypot(
+              ev.touches[0].clientX - ev.touches[1].clientX,
+              ev.touches[0].clientY - ev.touches[1].clientY
+            );
+            pinchStartZoom = pcTempZoomV86;
+          } else if (ev.touches.length === 1) {
+            const now = Date.now();
+            if (now - lastTapMs < 290) {
+              ev.preventDefault();
+              applyPcPhotoZoomV86(pcTempZoomV86 > 1.25 ? 1.0 : 2.2);
+              lastTapMs = 0;
+            } else {
+              lastTapMs = now;
+            }
+          }
+        }, { passive: false });
+        stage.addEventListener('touchmove', (ev) => {
+          if (ev.touches.length === 2 && pinchStartDist > 10) {
+            ev.preventDefault();
+            const curDist = Math.hypot(
+              ev.touches[0].clientX - ev.touches[1].clientX,
+              ev.touches[0].clientY - ev.touches[1].clientY
+            );
+            applyPcPhotoZoomV86(pinchStartZoom * (curDist / pinchStartDist));
+          }
+        }, { passive: false });
+        stage.addEventListener('touchend', () => { pinchStartDist = 0; });
+        img.addEventListener('dblclick', () => applyPcPhotoZoomV86(pcTempZoomV86 > 1.25 ? 1.0 : 2.2));
+      })();
+
+      // --- 2) RKS LİSTESİ: KALDIRILANLAR TERS SIRALAMA + EN UZAK TARİH DÜZELTMESİ + SADECE ADMİN KALICI SİLME ---
+      function rksRemovedMsV86(item) {
+        if (!item) return 0;
+        const t1 = Date.parse(item.removedAt || '');
+        if (!isNaN(t1) && t1 > 0) return t1;
+        const t2 = Date.parse(item.updatedAt || '');
+        if (!isNaN(t2) && t2 > 0) return t2;
+        return rksCreatedMs(item);
+      }
+
+      const _origGetFilteredRksV86 = getFilteredRks;
+      getFilteredRks = function(overrideFilter) {
+        const activeFilter = overrideFilter || rksFilter;
+        const list = _origGetFilteredRksV86(overrideFilter);
+        if (activeFilter === 'removed') {
+          list.sort((a, b) => {
+            if (rksSort === 'oldest') return rksRemovedMsV86(a) - rksRemovedMsV86(b);
+            if (rksSort === 'farthest') {
+              const da = daysFromToday(a.removeDate || calcRemoveDate(a.skt, a.rksDays) || a.skt);
+              const db = daysFromToday(b.removeDate || calcRemoveDate(b.skt, b.rksDays) || b.skt);
+              return (db === null ? -9999 : db) - (da === null ? -9999 : da);
+            }
+            // Varsayılan (En Yakın / Son Eklenen): En son kaldırılan (bugün kaldırılan) HER ZAMAN EN ÜSTTE!
+            return rksRemovedMsV86(b) - rksRemovedMsV86(a);
+          });
+        }
+        return list;
+      };
+
+      const _origRenderRksListV86 = renderRksList;
+      renderRksList = function() {
+        _origRenderRksListV86();
+        const isAdmin = !!(session && session.role === 'admin');
+        const box = $('rksListContainer');
+        const remBar = $('rksRemovedAdminBar');
+        const remInfo = $('rksRemovedAdminInfo');
+        const remCountAll = rksList.filter(x => x && x.status === 'removed').length;
+
+        if (remBar) {
+          const showBar = (rksFilter === 'removed' && isAdmin && remCountAll > 0);
+          remBar.style.display = showBar ? 'flex' : 'none';
+          if (remInfo && showBar) {
+            remInfo.textContent = remCountAll + ' kaldırılan kayıt (Sadece Admin kalıcı silebilir)';
+          }
+        }
+        if (!box) return;
+
+        // A) "Kaldırılanlar" sekmesinde kart başlık rozetini "BUGÜN KALDIR" yerine net "KALDIRILDI • Tarih" yap!
+        if (rksFilter === 'removed') {
+          const list = getFilteredRks().slice(0, rksRenderLimit);
+          const rows = Array.from(box.children);
+          rows.forEach((row, i) => {
+            const item = list[i];
+            if (!item) return;
+            const hero = row.querySelector('.rks-date-hero');
+            if (hero) {
+              hero.className = 'rks-date-hero dh-removed';
+              const remWhen = item.removedAt ? fmtTrDateTime(item.removedAt) : (item.removeDate || item.skt || '-');
+              const remWho = item.removedBy ? (' • ' + displayActorName(item.removedBy)) : '';
+              hero.textContent = 'KALDIRILDI • ' + remWhen + remWho;
+            }
+          });
+          return;
+        }
+
+        // B) Aktif RKS'de "En Uzak Tarih" seçiliyse grupları TERS ÇEVİR (en uzak tarihler EN ÜSTTE, bugün kaldırılacaklar altta!)
+        //    "Son Eklenen" / "İlk Eklenen" seçiliyse gruplamayı kapatıp seçilen gerçek tarihe göre göster!
+        if (rksFilter === 'active' || rksFilter === 'mine' || rksFilter === 'returnable' || rksFilter === 'nonreturnable') {
+          if (rksSort === 'farthest') {
+            const pairs = [];
+            const ch = Array.from(box.children);
+            for (let i = 0; i < ch.length; i += 2) {
+              if (ch[i] && ch[i + 1]) pairs.push([ch[i], ch[i + 1]]);
+            }
+            if (pairs.length > 1) {
+              pairs.reverse();
+              box.innerHTML = '';
+              pairs.forEach(([hEl, wEl]) => { box.appendChild(hEl); box.appendChild(wEl); });
+            }
+          } else if (rksSort === 'newest' || rksSort === 'oldest') {
+            // Gruplamadan çıkarıp getFilteredRks() sıralamasına sadık kal (son eklenen en üstte!)
+            const list = getFilteredRks().slice(0, rksRenderLimit);
+            const allCards = Array.from(box.querySelectorAll('.rks-row'));
+            if (allCards.length === list.length && allCards.length > 0) {
+              // Kartları orijinal list sırasına göre yeniden dizmek için veri ad/id eşlemesi yerine
+              // _origRenderRksList sırasını temizce yeniden çiz:
+              const byKey = new Map();
+              allCards.forEach(c => {
+                const t = (c.textContent || '').trim();
+                byKey.set(t, c);
+              });
+              // Eğer headerlar varsa başlıkları koruyup sadece en güncel sıralı listeyi düz göster
+              const headers = box.querySelectorAll('.rks-group-hdr');
+              if (headers.length > 0) {
+                const flatNodes = [];
+                list.forEach(it => {
+                  const found = allCards.find(el => !el._v86Used && (el.textContent || '').includes(it.name));
+                  if (found) { found._v86Used = true; flatNodes.push(found); }
+                });
+                allCards.forEach(el => { delete el._v86Used; });
+                if (flatNodes.length === list.length) {
+                  box.innerHTML = '';
+                  flatNodes.forEach(n => box.appendChild(n));
+                }
+              }
+            }
+          }
+        }
+      };
+
+      if ($('btnRksPurgeRemoved')) {
+        $('btnRksPurgeRemoved').addEventListener('click', async () => {
+          if (!session || session.role !== 'admin') {
+            return showToast('Kaldırılanları kalıcı silme yetkisi sadece Admin\'dedir.');
+          }
+          const removedItems = rksList.filter(x => x && x.status === 'removed');
+          if (!removedItems.length) return showToast('Silinecek kaldırılan kayıt yok.');
+          const ok = await askConfirmModal({
+            title: 'Kaldırılanları Tamamen Sil',
+            message: removedItems.length + ' adet kaldırılan RKS kaydı cihazdan ve sunucudan kalıcı olarak silinecek. Bu işlem geri alınamaz. Emin misin?',
+            okText: 'Evet, Tamamen Sil',
+            okClass: 'btn-danger'
+          });
+          if (!ok) return;
+          removedItems.forEach(it => { if (it.id) rememberDeletedRksId(it.id); });
+          rksList = rksList.filter(x => !x || x.status !== 'removed');
+          safeStorageSet('et_v2_rks', JSON.stringify(rksList));
+          scheduleIntegritySnapshot();
+          logLocalAudit('clearRemovedRks', removedItems.length + ' kaldırılan RKS kalıcı silindi');
+          renderRksList();
+          runStartupAndForegroundAlerts(false);
+          playSound('kaydet');
+          haptic('ok');
+          showToast(removedItems.length + ' kaldırılan RKS kaydı tamamen silindi.');
+          if (!IS_OFFLINE_ONLY) {
+            apiPost('clearRemovedRks', {}).then(res => {
+              if (res && res.ok) setSyncDot('ok');
+              else if (res && res.error) showToast(res.error);
+            }).catch(() => enqueueAction('clearRemovedRks', {}));
+          }
+        });
+      }
+
+      // --- 3) BARKOD OKUTMA: KESİN TEK EŞLEŞME OLMADAN ASLA OTOMATİK AÇMA! ---
+      handleMultiBarcodeResults = function(rawCodes, sourceLabel) {
+        const deduped = [];
+        const seenCode = new Set();
+        const seenSku = new Set();
+        (rawCodes || []).forEach(c => {
+          const isObj = (c && typeof c === 'object');
+          const cleaned = String(isObj ? (c.code || '') : (c || '')).trim();
+          const norm = (/^0\d{12,13}$/.test(cleaned)) ? cleaned.slice(1) : cleaned;
+          if (!norm || seenCode.has(norm)) return;
+          seenCode.add(norm);
+          const prod = (isObj && c.prod) ? c.prod : (findProductByBarcode(norm) || findProductByBarcode(cleaned));
+          const store = (isObj && c.store) ? c.store : null;
+          if (prod && prod.sku) {
+            const sk = normCompact(prod.sku);
+            if (seenSku.has(sk)) return;
+            seenSku.add(sk);
+          }
+          deduped.push({ code: norm, prod, store, scoreTag: (isObj && c.scoreTag) ? c.scoreTag : '' });
+        });
+
+        if (deduped.length === 0) return false;
+
+        const matched = deduped.filter(x => x.prod || x.store);
+        const unmatched = deduped.filter(x => !x.prod && !x.store);
+        const ordered = matched.concat(unmatched);
+
+        playSound('barkod');
+        try { stopCamera((sourceLabel || 'Ekran') + ': ' + ordered.length + ' aday bulundu'); } catch (_) {}
+
+        // SADECE KESİN TEK EŞLEŞME VARSA DOĞRUDAN AÇ!
+        if (ordered.length === 1) {
+          lastMultiScanItems = [];
+          activeMultiScanIdx = -1;
+          renderMultiScanBar();
+          const only = ordered[0];
+          if (only.code) showLastScanFixBar(only.code, sourceLabel || 'Barkod');
+          if (only.store) {
+            openFsBarcode(only.store.code, only.store.name, (only.store.format || 'CODE128') !== 'QR', only.store.format || 'CODE128');
+            showToast('Bulundu: ' + only.store.name);
+          } else if (only.prod) {
+            selectProduct(only.prod, only.code);
+            showToast('Bulundu: ' + only.prod.name);
+          } else {
+            if ($('manualScanInput')) $('manualScanInput').value = only.code;
+            openAddBarcodeModal(only.code);
+          }
+          return true;
+        }
+
+        // 2 VEYA DAHA FAZLA İHTİMAL VAR -> KESİNLİKLE İLKİNİ OTOMATİK AÇMA, KULLANICIYA SEÇTİR!
+        lastMultiScanItems = ordered;
+        activeMultiScanIdx = -1;
+        renderMultiScanBar();
+        if ($('multiScanTitle')) {
+          $('multiScanTitle').textContent = ordered.length + ' Farklı Olasılık Bulundu — Seçin';
+        }
+        if ($('multiScanSub')) {
+          $('multiScanSub').textContent = 'Kesin tek barkod olmadığı için otomatik açılmadı. Doğru ürüne dokun:';
+        }
+        // Store item tıklamasını da destekle
+        const listEl = $('multiScanList');
+        if (listEl) {
+          Array.from(listEl.children).forEach((btn, idx) => {
+            const entry = ordered[idx];
+            if (entry && entry.store) {
+              const nmEl = btn.querySelector('div > div:nth-child(2)');
+              if (nmEl) nmEl.textContent = 'Raf / Dolap: ' + entry.store.name;
+              const clone = btn.cloneNode(true);
+              btn.parentNode.replaceChild(clone, btn);
+              clone.addEventListener('click', () => {
+                activeMultiScanIdx = idx;
+                openFsBarcode(entry.store.code, entry.store.name, (entry.store.format || 'CODE128') !== 'QR', entry.store.format || 'CODE128');
+              });
+            }
+          });
+        }
+        if ($('multiScanBar')) {
+          $('multiScanBar').classList.add('show');
+          try { scrollElementBelowSticky($('multiScanBar')); } catch (_) {}
+        }
+        showToast(ordered.length + ' ihtimal bulundu — hangisi doğruysa listeden seç.');
+        return true;
+      };
+
+      // Native tarayıcı + foto OCR sonucunu kesinlik kuralıyla birleştir:
+      // Tüm adayları değerlendir; 1 kesin tek sonuç varsa aç, 2+ farklı olasılık varsa seçtir!
+      window.__onNativeBarcodeScanned = function(code, candidatesJson, rawOcrText) {
+        const primary = String(code || '').trim();
+        if (primary === '__OCR_NAME__' && rawOcrText) {
+          const byName = matchProductByOcrNameV70(rawOcrText);
+          if (byName) {
+            playSound('barkod'); haptic('scan');
+            selectProduct(byName, (byName.barcodes && byName.barcodes[0]) || byName.sku);
+            showToast('Zebra ekranı ürün adından eşleşti: ' + byName.name);
+            return;
+          }
+          const extraCands = extractBarcodeCandidatesFromRawTextV70(rawOcrText);
+          if (!extraCands.length) {
+            showToast('Ekran okunamadı — barkodu biraz yaklaştırıp tekrar dene.');
+            return;
+          }
+          code = extraCands[0];
+          candidatesJson = JSON.stringify(extraCands);
+        }
+
+        let cands = [];
+        try {
+          const arr = candidatesJson ? JSON.parse(candidatesJson) : [];
+          if (Array.isArray(arr)) cands = arr.map(x => String(x || '').trim()).filter(Boolean);
+        } catch (_) {}
+        const pClean = String(code || '').trim();
+        if (pClean && pClean !== '__OCR_NAME__' && !cands.includes(pClean)) cands.unshift(pClean);
+        if (rawOcrText) {
+          extractBarcodeCandidatesFromRawTextV70(rawOcrText).forEach(x => { if (!cands.includes(x)) cands.push(x); });
+        }
+        if (!cands.length && !rawOcrText) return;
+
+        playSound('barkod');
+        haptic('scan');
+        if ($('lastScanFixInput') && $('lastScanFixBar') && cands[0]) {
+          $('lastScanFixInput').value = cands[0];
+          $('lastScanFixBar').classList.add('show');
+        }
+
+        // TÜM adayları tara — ilk bulduğunda HEMEN atlama!
+        const exactHits = [];
+        const exactKeys = new Set();
+        const partialHits = [];
+        const partialKeys = new Set();
+
+        for (let i = 0; i < cands.length; i++) {
+          const res = resolveHandheldCodeV69(cands[i]);
+          if (!res) continue;
+          if (res.type === 'store' && res.store) {
+            const k = 'S:' + normCompact(res.store.code || res.store.name);
+            if (!exactKeys.has(k)) { exactKeys.add(k); exactHits.push({ store: res.store, code: res.code, scoreTag: 'Raf/Dolap' }); }
+          } else if (res.type === 'product' && res.prod) {
+            const k = 'P:' + normCompact(res.prod.sku || res.code);
+            if (res.recovered) {
+              if (!partialKeys.has(k) && !exactKeys.has(k)) {
+                partialKeys.add(k);
+                partialHits.push({ prod: res.prod, code: res.code, scoreTag: 'Kısmi Eşleşme' });
+              }
+            } else {
+              if (!exactKeys.has(k)) { exactKeys.add(k); exactHits.push({ prod: res.prod, code: res.code, scoreTag: 'Tam Kod' }); }
+            }
+          } else if (res.type === 'multi' && Array.isArray(res.matches)) {
+            res.matches.forEach(m => {
+              if (!m || !m.prod) return;
+              const k = 'P:' + normCompact(m.prod.sku || m.code);
+              if (!partialKeys.has(k) && !exactKeys.has(k)) {
+                partialKeys.add(k);
+                partialHits.push({ prod: m.prod, code: m.code, scoreTag: 'Olasılık' });
+              }
+            });
+          }
+        }
+
+        // 1) Kesin tek tam eşleşme (başka hiçbir çelişen tam eşleşme yok!) -> doğrudan aç
+        if (exactHits.length === 1) {
+          const h = exactHits[0];
+          lastMultiScanItems = []; activeMultiScanIdx = -1; renderMultiScanBar();
+          if (h.store) {
+            openFsBarcode(h.store.code, h.store.name, (h.store.format || 'CODE128') !== 'QR', h.store.format || 'CODE128');
+          } else if (h.prod) {
+            selectProduct(h.prod, h.code);
+          }
+          return;
+        }
+
+        // 2) Birden fazla tam eşleşme -> ASLA otomatik açma, seçtir!
+        if (exactHits.length >= 2) {
+          handleMultiBarcodeResults(exactHits, 'Çoklu Barkod');
+          return;
+        }
+
+        // 3) Kısmi/olasılık eşleşmeleri -> Sadece 1 kesin aday varsa aç, 2+ ihtimal varsa ASLA otomatik açma!
+        if (partialHits.length === 1) {
+          const h = partialHits[0];
+          lastMultiScanItems = []; activeMultiScanIdx = -1; renderMultiScanBar();
+          selectProduct(h.prod, h.code);
+          showToast('Kod doğrulandı: ' + h.code);
+          return;
+        }
+        if (partialHits.length >= 2) {
+          handleMultiBarcodeResults(partialHits, 'Olası Eşleşmeler');
+          return;
+        }
+
+        // 4) Hiç sayı eşleşmediyse Zebra ürün adından kesin eşleştirme dene
+        if (rawOcrText) {
+          const byName = matchProductByOcrNameV70(rawOcrText);
+          if (byName) {
+            selectProduct(byName, (byName.barcodes && byName.barcodes[0]) || byName.sku);
+            showToast('Ürün adından eşleştirildi: ' + byName.name);
+            return;
+          }
+        }
+        if (cands[0]) openAddBarcodeModal(cands[0]);
+      };
+
+      // --- 4) 5. BETA MODÜLÜ: TABLO & EXCEL YAPICI (#secTableBuilder) ---
+      const TB_DRAFTS_KEY_V86 = 'et_v2_table_builder_drafts_v86';
+      let tbStateV86 = {
+        headers: ['Sütun 1', 'Sütun 2', 'Adet', 'Not'],
+        rows: [
+          ['', '', '', ''],
+          ['', '', '', ''],
+          ['', '', '', ''],
+          ['', '', '', ''],
+          ['', '', '', '']
+        ],
+        activeCell: { r: 0, c: 0 }
+      };
+      let tbSavedDraftsV86 = safeJsonParse(localStorage.getItem(TB_DRAFTS_KEY_V86), []);
+      if (!Array.isArray(tbSavedDraftsV86)) tbSavedDraftsV86 = [];
+
+      function tbParseNumV86(v) {
+        const s = String(v || '').trim().replace(/\s+/g, '');
+        if (!s) return null;
+        if (/^-?\d{1,9}([.,]\d{1,3})?$/.test(s)) {
+          const n = Number(s.replace(',', '.'));
+          return isNaN(n) ? null : n;
+        }
+        return null;
+      }
+
+      function renderTableBuilderFootV86() {
+        const tfoot = $('tbTableFoot');
+        if (!tfoot) return;
+        const autoSum = !($('chkTbAutoSum') && !$('chkTbAutoSum').checked);
+        const nCols = tbStateV86.headers.length;
+        if (!autoSum) { tfoot.innerHTML = ''; return; }
+        let anyNumCol = false;
+        const sums = new Array(nCols).fill('');
+        for (let c = 0; c < nCols; c++) {
+          let sum = 0, cnt = 0;
+          for (let r = 0; r < tbStateV86.rows.length; r++) {
+            const n = tbParseNumV86(tbStateV86.rows[r][c]);
+            if (n !== null) { sum += n; cnt++; }
+          }
+          if (cnt >= 1) {
+            anyNumCol = true;
+            sums[c] = Number.isInteger(sum) ? String(sum) : sum.toFixed(2).replace('.', ',');
+          }
+        }
+        if (!anyNumCol) { tfoot.innerHTML = ''; return; }
+        tfoot.innerHTML = '<tr class="tb-sum-row"><td style="text-align:center;">Σ</td>' +
+          sums.map(s => '<td>' + (s ? ('Toplam: ' + escHtml(s)) : '') + '</td>').join('') +
+          '<td></td></tr>';
+      }
+
+      function renderTableBuilderV86() {
+        const thead = $('tbTableHead');
+        const tbody = $('tbTableBody');
+        if (!thead || !tbody) return;
+        const nCols = tbStateV86.headers.length;
+        const nRows = tbStateV86.rows.length;
+        if ($('tbSizeBadge')) $('tbSizeBadge').textContent = nRows + '×' + nCols;
+
+        thead.innerHTML = '';
+        const hTr = document.createElement('tr');
+        const thN = document.createElement('th');
+        thN.style.cssText = 'width:32px;text-align:center;'; thN.textContent = '#';
+        hTr.appendChild(thN);
+        for (let c = 0; c < nCols; c++) {
+          const th = document.createElement('th');
+          const hi = document.createElement('input');
+          hi.type = 'text';
+          hi.className = 'tb-hdr-inp';
+          hi.value = tbStateV86.headers[c] || ('Sütun ' + (c + 1));
+          hi.addEventListener('input', () => { tbStateV86.headers[c] = hi.value; });
+          th.appendChild(hi);
+          hTr.appendChild(th);
+        }
+        const thDel = document.createElement('th'); thDel.style.width = '30px';
+        hTr.appendChild(thDel);
+        thead.appendChild(hTr);
+
+        tbody.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        tbStateV86.rows.forEach((rowArr, rIdx) => {
+          while (rowArr.length < nCols) rowArr.push('');
+          const tr = document.createElement('tr');
+          const tdN = document.createElement('td');
+          tdN.style.cssText = 'text-align:center;font-weight:800;font-size:11px;color:var(--muted);';
+          tdN.textContent = String(rIdx + 1);
+          tr.appendChild(tdN);
+
+          for (let c = 0; c < nCols; c++) {
+            const td = document.createElement('td');
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.className = 'tb-cell-inp';
+            inp.dataset.tbr = String(rIdx);
+            inp.dataset.tbc = String(c);
+            inp.value = rowArr[c] || '';
+            inp.addEventListener('focus', () => { tbStateV86.activeCell = { r: rIdx, c }; });
+            inp.addEventListener('input', () => {
+              tbStateV86.rows[rIdx][c] = inp.value;
+              renderTableBuilderFootV86();
+            });
+            td.appendChild(inp);
+            tr.appendChild(td);
+          }
+
+          const tdDel = document.createElement('td');
+          const bDel = document.createElement('button');
+          bDel.type = 'button'; bDel.className = 'btn btn-sm btn-danger';
+          bDel.style.cssText = 'min-height:28px;min-width:28px;padding:0;font-size:13px;';
+          bDel.textContent = '×';
+          bDel.addEventListener('click', () => {
+            if (tbStateV86.rows.length <= 1) return showToast('En az 1 satır kalmalı.');
+            tbStateV86.rows.splice(rIdx, 1);
+            renderTableBuilderV86();
+          });
+          tdDel.appendChild(bDel);
+          tr.appendChild(tdDel);
+          frag.appendChild(tr);
+        });
+        tbody.appendChild(frag);
+        renderTableBuilderFootV86();
+      }
+
+      function renderTableBuilderDraftsV86() {
+        const box = $('tbSavedList');
+        if ($('tbSavedCount')) $('tbSavedCount').textContent = String(tbSavedDraftsV86.length);
+        if (!box) return;
+        box.innerHTML = '';
+        if (!tbSavedDraftsV86.length) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">Henüz kayıtlı tablo yok.</div>';
+          return;
+        }
+        tbSavedDraftsV86.forEach((dr, idx) => {
+          const row = document.createElement('div');
+          row.className = 'tb-saved-chip';
+          row.innerHTML =
+            '<div style="min-width:0;flex:1;"><strong>' + escHtml(dr.title || 'Tablo') + '</strong><div style="font-size:10.5px;color:var(--muted);">' +
+            (dr.rows ? dr.rows.length : 0) + ' satır × ' + (dr.headers ? dr.headers.length : 0) + ' sütun • ' + escHtml(dr.savedAt || '') + '</div></div>' +
+            '<div class="row" style="gap:4px;flex-shrink:0;">' +
+              '<button type="button" class="btn btn-sm btn-primary" data-tbopen="1" style="min-height:28px;padding:2px 8px;font-size:11px;">Aç</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-tbdel="1" style="min-height:28px;padding:2px 8px;font-size:11px;">&times;</button>' +
+            '</div>';
+          row.querySelector('[data-tbopen="1"]').addEventListener('click', () => {
+            tbStateV86.headers = JSON.parse(JSON.stringify(dr.headers || ['Sütun 1', 'Sütun 2']));
+            tbStateV86.rows = JSON.parse(JSON.stringify(dr.rows || [['', '']]));
+            if ($('tbTitleInput')) $('tbTitleInput').value = dr.title || 'Tablo';
+            renderTableBuilderV86();
+            showToast('Tablo yüklendi: ' + (dr.title || 'Tablo'));
+          });
+          row.querySelector('[data-tbdel="1"]').addEventListener('click', () => {
+            tbSavedDraftsV86.splice(idx, 1);
+            safeStorageSet(TB_DRAFTS_KEY_V86, JSON.stringify(tbSavedDraftsV86));
+            renderTableBuilderDraftsV86();
+          });
+          box.appendChild(row);
+        });
+      }
+
+      function buildTableBuilderRows2DV86() {
+        const nCols = tbStateV86.headers.length;
+        const hdr = tbStateV86.headers.map((h, i) => String(h || ('Sütun ' + (i + 1))).trim());
+        const body = tbStateV86.rows
+          .map(r => Array.from({ length: nCols }, (_, c) => String((r && r[c]) || '').trim()))
+          .filter(r => r.some(Boolean));
+        const out = [hdr].concat(body);
+        if ($('chkTbAutoSum') && $('chkTbAutoSum').checked && body.length > 0) {
+          let anyNum = false;
+          const sumRow = new Array(nCols).fill('');
+          for (let c = 0; c < nCols; c++) {
+            let sum = 0, cnt = 0;
+            for (let r = 0; r < body.length; r++) {
+              const n = tbParseNumV86(body[r][c]);
+              if (n !== null) { sum += n; cnt++; }
+            }
+            if (cnt >= 1) {
+              anyNum = true;
+              sumRow[c] = Number.isInteger(sum) ? String(sum) : sum.toFixed(2).replace('.', ',');
+            }
+          }
+          if (anyNum) {
+            if (!sumRow[0]) sumRow[0] = 'TOPLAM';
+            out.push(sumRow);
+          }
+        }
+        return out;
+      }
+
+      wireSimpleCollapsible('tableBuilderPanelToggle', 'btnToggleTableBuilderBody', 'tableBuilderBody');
+      if ($('btnTbApplyTemplate')) {
+        $('btnTbApplyTemplate').addEventListener('click', () => {
+          const tpl = ($('tbTemplateSelect') && $('tbTemplateSelect').value) || 'blank';
+          if (tpl === 'stock') {
+            tbStateV86.headers = ['Ürün Adı', 'SKU / Kod', 'Adet', 'Not'];
+            tbStateV86.rows = Array.from({ length: 6 }, () => ['', '', '', '']);
+            if ($('tbTitleInput')) $('tbTitleInput').value = 'Stok Listesi';
+          } else if (tpl === 'expense') {
+            tbStateV86.headers = ['Kalem / Açıklama', 'Adet', 'Birim Fiyat', 'Toplam'];
+            tbStateV86.rows = Array.from({ length: 6 }, () => ['', '', '', '']);
+            if ($('tbTitleInput')) $('tbTitleInput').value = 'Harcama Listesi';
+          } else if (tpl === 'shift') {
+            tbStateV86.headers = ['Gün', 'Personel', 'Vardiya', 'Not'];
+            tbStateV86.rows = [
+              ['Pazartesi', '', '', ''], ['Salı', '', '', ''], ['Çarşamba', '', '', ''],
+              ['Perşembe', '', '', ''], ['Cuma', '', '', ''], ['Cumartesi', '', '', ''], ['Pazar', '', '', '']
+            ];
+            if ($('tbTitleInput')) $('tbTitleInput').value = 'Haftalık Plan';
+          } else {
+            tbStateV86.headers = ['Sütun 1', 'Sütun 2', 'Adet', 'Not'];
+            tbStateV86.rows = Array.from({ length: 5 }, () => ['', '', '', '']);
+            if ($('tbTitleInput')) $('tbTitleInput').value = 'Yeni Tablo';
+          }
+          renderTableBuilderV86();
+          haptic('tick');
+        });
+      }
+      if ($('btnTbAddRow')) {
+        $('btnTbAddRow').addEventListener('click', () => {
+          tbStateV86.rows.push(new Array(tbStateV86.headers.length).fill(''));
+          renderTableBuilderV86();
+          haptic('tick');
+        });
+      }
+      if ($('btnTbAddCol')) {
+        $('btnTbAddCol').addEventListener('click', () => {
+          if (tbStateV86.headers.length >= 10) return showToast('En fazla 10 sütun eklenebilir.');
+          tbStateV86.headers.push('Sütun ' + (tbStateV86.headers.length + 1));
+          tbStateV86.rows.forEach(r => r.push(''));
+          renderTableBuilderV86();
+          haptic('tick');
+        });
+      }
+      if ($('btnTbDelCol')) {
+        $('btnTbDelCol').addEventListener('click', () => {
+          if (tbStateV86.headers.length <= 1) return showToast('En az 1 sütun kalmalı.');
+          tbStateV86.headers.pop();
+          tbStateV86.rows.forEach(r => r.pop());
+          renderTableBuilderV86();
+          haptic('tick');
+        });
+      }
+      if ($('chkTbAutoSum')) $('chkTbAutoSum').addEventListener('change', renderTableBuilderFootV86);
+      if ($('btnTbClearCells')) {
+        $('btnTbClearCells').addEventListener('click', async () => {
+          const ok = await askConfirmModal({ title: 'Hücreleri Temizle', message: 'Tablodaki tüm hücre içerikleri temizlenecek. Emin misin?', okText: 'Temizle', okClass: 'btn-danger' });
+          if (!ok) return;
+          tbStateV86.rows = tbStateV86.rows.map(r => r.map(() => ''));
+          renderTableBuilderV86();
+        });
+      }
+      if ($('btnTbSaveDraft')) {
+        $('btnTbSaveDraft').addEventListener('click', () => {
+          const title = (($('tbTitleInput') && $('tbTitleInput').value) || 'Tablo').trim();
+          const rec = {
+            id: 'tb_' + Date.now(),
+            title,
+            headers: JSON.parse(JSON.stringify(tbStateV86.headers)),
+            rows: JSON.parse(JSON.stringify(tbStateV86.rows)),
+            savedAt: fmtTrDateTime(new Date(getTrustedNowMs()).toISOString())
+          };
+          tbSavedDraftsV86.unshift(rec);
+          tbSavedDraftsV86 = tbSavedDraftsV86.slice(0, 20);
+          safeStorageSet(TB_DRAFTS_KEY_V86, JSON.stringify(tbSavedDraftsV86));
+          renderTableBuilderDraftsV86();
+          playSound('kaydet');
+          showToast('Taslak kaydedildi: ' + title);
+        });
+      }
+      if ($('btnTbExportXlsx')) {
+        $('btnTbExportXlsx').addEventListener('click', async () => {
+          const rows2d = buildTableBuilderRows2DV86();
+          if (rows2d.length <= 1) return showToast('Önce en az 1 satır doldur.');
+          const title = (($('tbTitleInput') && $('tbTitleInput').value) || 'Tablo').trim().replace(/[^\wğüşöçıİĞÜŞÖÇ\s-]/g, '_').replace(/\s+/g, '_');
+          const blob = await buildCleanXlsxOutputBlob(rows2d, title.slice(0, 28) || 'Tablo');
+          downloadPersonalToolBlob(title + '.xlsx', blob);
+          playSound('kaydet');
+        });
+      }
+      if ($('btnTbExportCsv')) {
+        $('btnTbExportCsv').addEventListener('click', () => {
+          const rows2d = buildTableBuilderRows2DV86();
+          if (rows2d.length <= 1) return showToast('Önce en az 1 satır doldur.');
+          const title = (($('tbTitleInput') && $('tbTitleInput').value) || 'Tablo').trim().replace(/[^\wğüşöçıİĞÜŞÖÇ\s-]/g, '_').replace(/\s+/g, '_');
+          const csv = '\uFEFF' + rows2d.map(r => r.map(c => '"' + String(c || '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
+          downloadPersonalToolBlob(title + '.csv', new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+          playSound('kaydet');
+        });
+      }
+      if ($('btnTbPrintA4')) {
+        $('btnTbPrintA4').addEventListener('click', () => {
+          const rows2d = buildTableBuilderRows2DV86();
+          if (rows2d.length <= 1) return showToast('Yazdırılacak veri yok.');
+          const title = (($('tbTitleInput') && $('tbTitleInput').value) || 'Tablo').trim();
+          const hdrHtml = '<tr>' + rows2d[0].map(h => '<th>' + escHtml(h) + '</th>').join('') + '</tr>';
+          const bodyHtml = rows2d.slice(1).map(r => '<tr>' + r.map(c => '<td>' + escHtml(c) + '</td>').join('') + '</tr>').join('');
+          const docHtml = '<!doctype html><html lang="tr"><head><meta charset="utf-8"/><title>' + escHtml(title) + '</title>' +
+            '<style>@page{size:A4 portrait;margin:10mm;}body{font-family:Calibri,Arial,sans-serif;color:#0f172a;margin:0;}h2{margin:0 0 8px;font-size:16px;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#0f243d;color:#fff;padding:6px;border:1px solid #cbd5e1;text-align:left;}td{padding:5px 6px;border:1px solid #cbd5e1;}</style>' +
+            '</head><body><h2>' + escHtml(title) + '</h2><table><thead>' + hdrHtml + '</thead><tbody>' + bodyHtml + '</tbody></table></body></html>';
+          printHtmlInPlace(docHtml);
+        });
+      }
+      if ($('btnTbMicActiveCell')) {
+        $('btnTbMicActiveCell').addEventListener('click', () => startMicDictationV71('__TB_ACTIVE_CELL__'));
+      }
+
+      // Mikrofon sonucunu Tablo Yapıcı aktif hücresine de yönlendir!
+      const _origOnNativeVoiceV86 = window.__onNativeVoiceResult;
+      window.__onNativeVoiceResult = function(targetId, spokenText) {
+        if (targetId === '__TB_ACTIVE_CELL__' && spokenText) {
+          const r = Math.max(0, Math.min(tbStateV86.rows.length - 1, (tbStateV86.activeCell && tbStateV86.activeCell.r) || 0));
+          const c = Math.max(0, Math.min(tbStateV86.headers.length - 1, (tbStateV86.activeCell && tbStateV86.activeCell.c) || 0));
+          tbStateV86.rows[r][c] = String(spokenText).trim();
+          const inp = $('tbTableBody') && $('tbTableBody').querySelector('input[data-tbr="' + r + '"][data-tbc="' + c + '"]');
+          if (inp) inp.value = tbStateV86.rows[r][c];
+          renderTableBuilderFootV86();
+          haptic('ok');
+          return;
+        }
+        if (typeof _origOnNativeVoiceV86 === 'function') {
+          return _origOnNativeVoiceV86(targetId, spokenText);
+        }
+      };
+
+      renderTableBuilderV86();
+      renderTableBuilderDraftsV86();
+      try { applyFeatureFlagsUI(); applyPanelCustomColors(); renderPanelColorPickerUI(); } catch (_) {}
+
+      // =========================================================================
+      // v87: AÇ/KAPAT KISAYOL SEKMESİ + ADMİN KİLİTLİ DEPO GENELİ İMHA SABİTLERİ + KAYITLI HESAP İSİMLERİ
+      // =========================================================================
+
+      // --- 1) HIZLI KISAYOLLAR AÇ/KAPAT SEKMESİ (BAŞLANGIÇTA KAPALI!) ---
+      let qsBarOpenV87 = false;
+
+      function applyQuickShortcutsToggleUIV87() {
+        const bar = $('quickShortcutsBar');
+        const btn = $('btnToggleQuickShortcuts');
+        const lbl = $('qsToggleLabel');
+        const arr = $('qsToggleArrow');
+        const cnt = Array.isArray(quickShortcuts) ? Math.min(QS_MAX_COUNT, quickShortcuts.length) : 0;
+        if (lbl) lbl.textContent = 'Hızlı Kısayollar (' + cnt + '/' + QS_MAX_COUNT + ')';
+        if (arr) arr.textContent = qsBarOpenV87 ? 'Kapat ▴' : 'Aç ▾';
+        if (btn) btn.setAttribute('aria-expanded', qsBarOpenV87 ? 'true' : 'false');
+        if (bar) bar.classList.toggle('qs-collapsed', !qsBarOpenV87);
+        try { if (typeof syncTopbarHeightVarV76 === 'function') syncTopbarHeightVarV76(); } catch (_) {}
+      }
+
+      if ($('btnToggleQuickShortcuts')) {
+        $('btnToggleQuickShortcuts').addEventListener('click', () => {
+          qsBarOpenV87 = !qsBarOpenV87;
+          applyQuickShortcutsToggleUIV87();
+          haptic('tick');
+        });
+      }
+
+      const _origRenderQsBarV87 = renderQuickShortcutsBar;
+      renderQuickShortcutsBar = function() {
+        _origRenderQsBarV87();
+        applyQuickShortcutsToggleUIV87();
+      };
+      applyQuickShortcutsToggleUIV87();
+
+      // --- 2) İMHA DEPO SORUMLUSU = KAYITLI HESAPLAR (test1/2/3 gizli, Admin = Kemal) ---
+      function isAdminAccountNameV87(u) {
+        const k = normCompact(u || '');
+        if (!k) return false;
+        if (k === 'admin' || k === 'yonetici' || k === 'kemal' || k === 'kemalcan' || k === 'kemalcanyarar') return true;
+        if (Array.isArray(cachedAdminUsers)) {
+          const hit = cachedAdminUsers.find(x => x && normCompact(x.username) === k);
+          if (hit && hit.role === 'admin') return true;
+        }
+        return false;
+      }
+
+      getAllImhaDepoList = function() {
+        const isAdmin = !!(session && session.role === 'admin');
+        const raw = [];
+        if (Array.isArray(cachedAdminUsers) && cachedAdminUsers.length > 0) {
+          cachedAdminUsers.forEach(u => {
+            if (!u || !u.username || u.active === false) return;
+            raw.push(u.role === 'admin' ? 'Kemal' : String(u.username).trim());
+          });
+        }
+        if (Array.isArray(knownUsers) && knownUsers.length > 0) {
+          knownUsers.forEach(u => {
+            if (!u) return;
+            raw.push(isAdminAccountNameV87(u) ? 'Kemal' : String(u).trim());
+          });
+        }
+        if (raw.length === 0) {
+          loadOfflineUsersStore().forEach(u => {
+            if (!u || !u.username || u.active === false) return;
+            raw.push(u.role === 'admin' || isAdminAccountNameV87(u.username) ? 'Kemal' : String(u.username).trim());
+          });
+        }
+        if (session && session.username) {
+          raw.push(session.role === 'admin' || isAdminAccountNameV87(session.username) ? 'Kemal' : String(session.username).trim());
+        }
+
+        const seen = new Set();
+        const out = [];
+        raw.forEach(nm => {
+          const clean = String(nm || '').trim();
+          if (!clean) return;
+          const k = normCompact(clean);
+          // test1 / test2 / test3: Admin hariç KİMSEDE görünmez!
+          if (!isAdmin && /^test[123]$/i.test(k)) return;
+          const disp = isAdminAccountNameV87(clean) ? 'Kemal' : clean;
+          const dk = normCompact(disp);
+          if (dk && !seen.has(dk)) {
+            seen.add(dk);
+            out.push(disp);
+          }
+        });
+        return out.sort((a, b) => a.localeCompare(b, 'tr'));
+      };
+
+      // --- 3) İMHA SABİT FIRIN & MANUEL ÜRÜNLER: DEPO GENELİ + SADECE ADMİN EKLE/SİL + ÜRÜN ARA'DAN SABİTLEME ---
+      function applyIncomingImhaPresetsV87(srvPresets) {
+        if (!srvPresets || typeof srvPresets !== 'object') return;
+        let changed = false;
+        if (Array.isArray(srvPresets.bakery)) {
+          imhaBakeryPresets = srvPresets.bakery.map(x => String(x || '').trim()).filter(Boolean);
+          safeStorageSet('et_v2_imha_bakery_v22', JSON.stringify(imhaBakeryPresets));
+          changed = true;
+        }
+        if (Array.isArray(srvPresets.manual)) {
+          imhaManualPresets = srvPresets.manual.map(x => String(x || '').trim()).filter(Boolean);
+          safeStorageSet('et_v2_imha_manual_v22', JSON.stringify(imhaManualPresets));
+          changed = true;
+        }
+        if (changed && $('imhaSearchOverlay') && $('imhaSearchOverlay').classList.contains('show')) {
+          renderImhaSearchOverlayList();
+        }
+      }
+
+      function saveAndBroadcastImhaPresetsV87(toastMsg) {
+        if (!(session && session.role === 'admin')) {
+          playSound('hata');
+          showToast('İmha sabitlerini sadece Admin ekleyip silebilir.');
+          return false;
+        }
+        safeStorageSet('et_v2_imha_bakery_v22', JSON.stringify(imhaBakeryPresets));
+        safeStorageSet('et_v2_imha_manual_v22', JSON.stringify(imhaManualPresets));
+        renderImhaPresetsMgr();
+        renderImhaSearchOverlayList();
+        playSound('kaydet');
+        haptic('ok');
+        if (toastMsg) showToast(toastMsg);
+        if (!IS_OFFLINE_ONLY) {
+          const payload = { bakery: imhaBakeryPresets.slice(0, 150), manual: imhaManualPresets.slice(0, 150) };
+          apiPost('saveImhaPresets', payload).then(res => {
+            if (res && res.ok) setSyncDot('ok');
+            else if (res && res.error) showToast(res.error);
+          }).catch(() => enqueueAction('saveImhaPresets', payload));
+        }
+        return true;
+      }
+
+      function toggleImhaPresetAdminV87(targetType, prodName, prodSku = '') {
+        if (!(session && session.role === 'admin')) {
+          playSound('hata');
+          return showToast('İmha sabitlerini sadece Admin ekleyip silebilir.');
+        }
+        const clean = String(prodName || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return showToast('Önce ürün adı yaz.');
+        if (isImhaReturnableBlocked(clean, prodSku, '')) {
+          playSound('hata');
+          return showToast('İadeli ürün imha sabitine eklenemez.');
+        }
+        const arr = (targetType === 'bakery') ? imhaBakeryPresets : imhaManualPresets;
+        const lbl = (targetType === 'bakery') ? 'Sabit Fırın' : 'Sabit Manuel';
+        const idx = arr.findIndex(x => normTr(x) === normTr(clean));
+        if (idx >= 0) {
+          arr.splice(idx, 1);
+          saveAndBroadcastImhaPresetsV87('"' + clean + '" ' + lbl + ' listesinden silindi (Depo Geneli).');
+        } else {
+          arr.push(clean);
+          saveAndBroadcastImhaPresetsV87('"' + clean + '" ' + lbl + ' listesine eklendi (Depo Geneli).');
+        }
+      }
+
+      const _origOpenImhaSoV87 = openImhaSearchOverlay;
+      openImhaSearchOverlay = function(mode) {
+        _origOpenImhaSoV87(mode);
+        const isAdmin = !!(session && session.role === 'admin');
+        if ($('btnImhaSoStar')) {
+          // Sabite Ekle butonu sadece Admin için ve yalnızca bakery/manual modunda görünür (depo = kayıtlı hesaplar!)
+          const showStar = isAdmin && (mode === 'bakery' || mode === 'manual');
+          $('btnImhaSoStar').style.display = showStar ? 'inline-flex' : 'none';
+        }
+        if ($('imhaSoAdminPinBar')) {
+          // Ürün Ara & Ekle (catalog) modunda Admin için "Sabit Fırın Yap / Sabit Manuel Yap" barını aç!
+          $('imhaSoAdminPinBar').classList.toggle('show', isAdmin && mode === 'catalog');
+        }
+        if (mode === 'depo') {
+          if ($('imhaSoTitle')) $('imhaSoTitle').textContent = 'Depo Sorumlusu (Kayıtlı Hesaplar)';
+        }
+        renderImhaSearchOverlayList();
+      };
+
+      // renderImhaSearchOverlayList'i v87 ile güçlendir:
+      // - catalog modunda Admin her iadesiz ürün kartından tek tıkla "+ Fırın" veya "+ Manuel" sabiti ekleyip kaldırabilir!
+      // - bakery / manual modunda Admin her sabit kartını "×" ile depo genelinden kalıcı silebilir (personel silemez!)
+      renderImhaSearchOverlayList = function() {
+        const listEl = $('imhaSoList');
+        if (!listEl) return;
+        const q = ($('imhaSoInput') && $('imhaSoInput').value || '').trim();
+        const isAdmin = !!(session && session.role === 'admin');
+        listEl.innerHTML = '';
+
+        if (imhaSoMode === 'catalog') {
+          const matches = q ? searchCatalog(q, 30) : catalog.slice(0, 20);
+          if (!matches.length) {
+            listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;">Eşleşen katalog ürünü yok — üstten "+ Yazılanı Ekle"' + (isAdmin ? ' veya sabit butonlarıyla ekleyebilirsin.' : ' ile manuel ekleyebilirsin.') + '</div>';
+            return;
+          }
+          matches.forEach(p => {
+            const isRet = !!p.returnable;
+            const inBak = imhaBakeryPresets.some(x => normTr(x) === normTr(p.name));
+            const inMan = imhaManualPresets.some(x => normTr(x) === normTr(p.name));
+            const row = document.createElement('div');
+            row.className = 'imha-so-item';
+            if (isRet) row.style.opacity = '0.62';
+
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'imha-so-item-name';
+            nameDiv.innerHTML = escHtml(p.name) +
+              '<div style="font-size:11.5px;color:' + (isRet ? 'var(--danger)' : 'var(--muted)') + ';font-weight:700;">SKU: ' + escHtml(p.sku) + ' • ' + (isRet ? 'İADELİ (Eklenemez)' : 'İADESİZ') + '</div>';
+            row.appendChild(nameDiv);
+
+            const btns = document.createElement('div');
+            btns.className = 'imha-so-row-btns';
+            if (isRet) {
+              btns.innerHTML = '<span class="badge badge-danger" style="min-height:30px;padding:0 9px;">İadeli</span>';
+            } else {
+              if (isAdmin) {
+                const bBak = document.createElement('button');
+                bBak.type = 'button';
+                bBak.className = 'btn btn-sm ' + (inBak ? 'btn-warn' : '');
+                bBak.style.cssText = 'min-height:32px;padding:2px 8px;font-size:11px;';
+                bBak.textContent = inBak ? 'Fırın ✓' : '+ Fırın';
+                bBak.title = inBak ? 'Sabit Fırın listesinden çıkar' : 'Sabit Fırın listesine ekle (Depo Geneli)';
+                bBak.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  toggleImhaPresetAdminV87('bakery', p.name, p.sku);
+                });
+                btns.appendChild(bBak);
+
+                const bMan = document.createElement('button');
+                bMan.type = 'button';
+                bMan.className = 'btn btn-sm ' + (inMan ? 'btn-purple' : '');
+                bMan.style.cssText = 'min-height:32px;padding:2px 8px;font-size:11px;';
+                bMan.textContent = inMan ? 'Sabit ✓' : '+ Sabit';
+                bMan.title = inMan ? 'Sabit Manuel listesinden çıkar' : 'Sabit Manuel listesine ekle (Depo Geneli)';
+                bMan.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  toggleImhaPresetAdminV87('manual', p.name, p.sku);
+                });
+                btns.appendChild(bMan);
+              }
+              const bAdd = document.createElement('button');
+              bAdd.type = 'button';
+              bAdd.className = 'btn btn-sm btn-ok';
+              bAdd.style.cssText = 'min-height:34px;padding:0 11px;';
+              bAdd.textContent = '+ Ekle';
+              bAdd.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                const added = addOrMergeImhaItem({ name: p.name, sku: p.sku, qty: imhaSoQty, iade: 'İADESİZ', neden: 'SKT' });
+                if (!added) return;
+                bumpImhaSoAddedBadge();
+                imhaSoQty = 1; $('imhaSoQtyVal').textContent = '1';
+                if ($('imhaSoInput').value) { $('imhaSoInput').value = ''; renderImhaSearchOverlayList(); }
+              });
+              btns.appendChild(bAdd);
+            }
+            row.appendChild(btns);
+
+            if (!isRet) {
+              row.addEventListener('click', () => {
+                const added = addOrMergeImhaItem({ name: p.name, sku: p.sku, qty: imhaSoQty, iade: 'İADESİZ', neden: 'SKT' });
+                if (!added) return;
+                bumpImhaSoAddedBadge();
+                imhaSoQty = 1; $('imhaSoQtyVal').textContent = '1';
+                if ($('imhaSoInput').value) { $('imhaSoInput').value = ''; renderImhaSearchOverlayList(); }
+              });
+            }
+            listEl.appendChild(row);
+          });
+          return;
+        }
+
+        const src = imhaSoMode === 'bakery' ? imhaBakeryPresets : (imhaSoMode === 'manual' ? imhaManualPresets : getAllImhaDepoList());
+        const toks = normTr(q).split(/\s+/).filter(Boolean);
+        const matches = src.filter(nm => toks.every(tk => normTr(nm).includes(tk))).sort((a, b) => a.localeCompare(b, 'tr'));
+
+        if (!matches.length) {
+          listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;">Listede eşleşme yok' +
+            (imhaSoMode === 'depo' ? '.' : ' — yazdığın metni üstteki butonla ekleyebilirsin.') + '</div>';
+          return;
+        }
+        matches.forEach(nm => {
+          const row = document.createElement('div');
+          row.className = 'imha-so-item';
+
+          const nameDiv = document.createElement('div');
+          nameDiv.className = 'imha-so-item-name';
+          nameDiv.textContent = nm;
+          row.appendChild(nameDiv);
+
+          const btns = document.createElement('div');
+          btns.className = 'imha-so-row-btns';
+          if (isAdmin && (imhaSoMode === 'bakery' || imhaSoMode === 'manual')) {
+            const bDel = document.createElement('button');
+            bDel.type = 'button';
+            bDel.className = 'btn btn-sm btn-danger';
+            bDel.style.cssText = 'min-height:34px;min-width:34px;padding:0;font-size:14px;';
+            bDel.textContent = '×';
+            bDel.title = 'Sabit listeden sil (Depo Geneli — Sadece Admin)';
+            bDel.addEventListener('click', async (ev) => {
+              ev.stopPropagation();
+              const ok = await askConfirmModal({
+                title: 'Sabit Ürünü Sil',
+                message: '"' + nm + '" depo geneli sabit listeden kaldırılacak. Emin misin?',
+                okText: 'Sil',
+                okClass: 'btn-danger'
+              });
+              if (!ok) return;
+              toggleImhaPresetAdminV87(imhaSoMode, nm);
+            });
+            btns.appendChild(bDel);
+          }
+
+          const bPick = document.createElement('button');
+          bPick.type = 'button';
+          bPick.className = 'btn btn-sm ' + (imhaSoMode === 'depo' ? 'btn-primary' : 'btn-ok');
+          bPick.style.cssText = 'min-height:34px;padding:0 12px;';
+          bPick.textContent = (imhaSoMode === 'depo') ? 'Seç' : '+ Ekle';
+          btns.appendChild(bPick);
+          row.appendChild(btns);
+
+          row.addEventListener('click', () => {
+            if (imhaSoMode === 'depo') {
+              setImhaDepoVal(nm); playSound('kaydet'); closeImhaSearchOverlay();
+            } else {
+              const added = addOrMergeImhaItem({ name: nm, qty: imhaSoQty });
+              if (!added) return;
+              bumpImhaSoAddedBadge();
+              imhaSoQty = 1; $('imhaSoQtyVal').textContent = '1';
+              if ($('imhaSoInput').value) { $('imhaSoInput').value = ''; renderImhaSearchOverlayList(); }
+            }
+          });
+          listEl.appendChild(row);
+        });
+      };
+
+      // Sabite Ekle butonunu yalnızca Admin + Depo Geneli sunucu kaydına bağla
+      if ($('btnImhaSoStar')) {
+        const oldStar = $('btnImhaSoStar');
+        const newStar = oldStar.cloneNode(true);
+        oldStar.parentNode.replaceChild(newStar, oldStar);
+        newStar.addEventListener('click', () => {
+          const v = ($('imhaSoInput') && $('imhaSoInput').value || '').trim();
+          if (!v) return showToast('Önce kaydedilecek ismi yaz.');
+          if (imhaSoMode === 'bakery' || imhaSoMode === 'manual') {
+            toggleImhaPresetAdminV87(imhaSoMode, v);
+          }
+        });
+      }
+      if ($('btnImhaPinTypedBakery')) {
+        $('btnImhaPinTypedBakery').addEventListener('click', () => {
+          const v = ($('imhaSoInput') && $('imhaSoInput').value || '').trim();
+          if (!v) return showToast('Önce üst kutuya ürün adı yaz veya alttaki ürünün "+ Fırın" butonuna bas.');
+          toggleImhaPresetAdminV87('bakery', v);
+        });
+      }
+      if ($('btnImhaPinTypedManual')) {
+        $('btnImhaPinTypedManual').addEventListener('click', () => {
+          const v = ($('imhaSoInput') && $('imhaSoInput').value || '').trim();
+          if (!v) return showToast('Önce üst kutuya ürün adı yaz veya alttaki ürünün "+ Sabit" butonuna bas.');
+          toggleImhaPresetAdminV87('manual', v);
+        });
       }
     })();
   </script>

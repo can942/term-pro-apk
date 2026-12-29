@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2026.12.29.85",
-  "shortVer": "v85",
-  "notes": "v85 (Aşama 2): Microsoft ONNX Runtime Android + PaddleOCR PP-OCRv4 derin öğrenme OCR motoru eklendi (%100 çevrimdışı); sayı/tarih/SKU hücrelerinde nöral logit kilidi + Excel Sihirbazı, Fotoğraftan Metin, Taranmış PDF ve Fotoğraftan Sayım entegrasyonu + metin çıktılarında tek tık Kopyala butonu (kamera/QR/barkod %100 korundu)."
+  "build": "2026.12.30.87",
+  "shortVer": "v87",
+  "notes": "v87: Sade emojisiz 4 yeni ana ekran widgetı + 10 hızlı başlatma uyumu, soru işareti özellik rehberi madde madde emojisiz/ikonsuz, aç/kapat Hızlı Kısayollar sekmesi (başlangıçta kapalı), Ürün Ara & Ekle içinden sadece Admin yetkili depo geneli İmha sabit fırın/manuel ekleme-silme, İmha sorumlu listesinde kayıtlı hesaplar (test1/2/3 sadece Admin'de, Admin adı Kemal)."
 }

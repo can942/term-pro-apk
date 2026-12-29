@@ -824,7 +824,7 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 85)
+                put("bridgeVer", 87)
                 put("hasNativeTesseract", true)
                 put("hasNativePaddle", true)
                 put("hasUpdater", true)

@@ -26,6 +26,16 @@ class ShortcutsWidgetProvider : AppWidgetProvider() {
         private fun updateSingle(context: Context, mgr: AppWidgetManager, widgetId: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_shortcuts)
 
+            val openAppPi = PendingIntent.getActivity(
+                context, 329,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.tvWsHeader, openAppPi)
+            views.setOnClickPendingIntent(R.id.tvWsEmpty, openAppPi)
+
             val scanPi = PendingIntent.getActivity(
                 context, 330,
                 Intent(context, MainActivity::class.java).apply {
@@ -37,7 +47,7 @@ class ShortcutsWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.btnWsScan, scanPi)
 
             val micPi = PendingIntent.getActivity(
-                context, 339,
+                context, 350,
                 Intent(context, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                     putExtra("widget_action", "mic")
@@ -46,29 +56,57 @@ class ShortcutsWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.btnWsMic, micPi)
 
-            val slotIds = intArrayOf(
-                R.id.btnWsSlot0, R.id.btnWsSlot1, R.id.btnWsSlot2, R.id.btnWsSlot3, R.id.btnWsSlot4
+            val rowIds = intArrayOf(
+                R.id.wsRow0, R.id.wsRow1, R.id.wsRow2, R.id.wsRow3, R.id.wsRow4
             )
-            val arr = try { JSONArray(RksDataStore.getQuickShortcutsJson(context)) } catch (_: Exception) { JSONArray() }
+            val slotIds = intArrayOf(
+                R.id.btnWsSlot0, R.id.btnWsSlot1,
+                R.id.btnWsSlot2, R.id.btnWsSlot3,
+                R.id.btnWsSlot4, R.id.btnWsSlot5,
+                R.id.btnWsSlot6, R.id.btnWsSlot7,
+                R.id.btnWsSlot8, R.id.btnWsSlot9
+            )
 
-            for (i in slotIds.indices) {
-                val obj = if (i < arr.length()) arr.optJSONObject(i) else null
-                if (obj != null) {
-                    val label = obj.optString("name", "").ifBlank { obj.optString("group", "Kısayol") }
-                    val shortLbl = if (label.length > 14) label.substring(0, 13) + "…" else label
-                    views.setViewVisibility(slotIds[i], View.VISIBLE)
-                    views.setTextViewText(slotIds[i], shortLbl)
-                    val actIntent = Intent(context, MainActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                        putExtra("widget_action", "qs:$i")
+            val arr = try { JSONArray(RksDataStore.getQuickShortcutsJson(context)) } catch (_: Exception) { JSONArray() }
+            val count = minOf(arr.length(), slotIds.size)
+            views.setTextViewText(R.id.tvWsHeader, "Hızlı Başlat ($count/10)")
+
+            if (count == 0) {
+                views.setViewVisibility(R.id.tvWsEmpty, View.VISIBLE)
+                for (rId in rowIds) views.setViewVisibility(rId, View.GONE)
+            } else {
+                views.setViewVisibility(R.id.tvWsEmpty, View.GONE)
+                for (r in rowIds.indices) {
+                    val leftIdx = r * 2
+                    val rightIdx = leftIdx + 1
+                    val hasLeft = leftIdx < count
+                    val hasRight = rightIdx < count
+                    if (!hasLeft && !hasRight) {
+                        views.setViewVisibility(rowIds[r], View.GONE)
+                        continue
                     }
-                    val pi = PendingIntent.getActivity(
-                        context, 331 + i, actIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    views.setOnClickPendingIntent(slotIds[i], pi)
-                } else {
-                    views.setViewVisibility(slotIds[i], View.INVISIBLE)
+                    views.setViewVisibility(rowIds[r], View.VISIBLE)
+
+                    for (idx in intArrayOf(leftIdx, rightIdx)) {
+                        val obj = if (idx < count) arr.optJSONObject(idx) else null
+                        if (obj != null) {
+                            val rawName = obj.optString("name", "").ifBlank { obj.optString("group", "Kısayol") }
+                            val shortLbl = if (rawName.length > 18) rawName.substring(0, 17) + "…" else rawName
+                            views.setViewVisibility(slotIds[idx], View.VISIBLE)
+                            views.setTextViewText(slotIds[idx], shortLbl)
+                            val actIntent = Intent(context, MainActivity::class.java).apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                putExtra("widget_action", "qs:$idx")
+                            }
+                            val pi = PendingIntent.getActivity(
+                                context, 331 + idx, actIntent,
+                                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                            )
+                            views.setOnClickPendingIntent(slotIds[idx], pi)
+                        } else {
+                            views.setViewVisibility(slotIds[idx], View.GONE)
+                        }
+                    }
                 }
             }
             mgr.updateAppWidget(widgetId, views)
