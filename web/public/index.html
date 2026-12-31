@@ -25,7 +25,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
-  <script src="./sync-config.js?v=2027010189"></script>
+  <script src="./sync-config.js?v=2027010190"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -3017,6 +3017,171 @@
       border-top: 1px dashed var(--border);
       margin-top: 6px;
     }
+
+    /* ==================== v90: ÜRÜN YERLEŞTİRME (ÇİFT BARKOD), KAMERA İLETKİSİ & VİDEO ==================== */
+    .place-split-card {
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .place-white-stage {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 10px 8px 8px;
+      text-align: center;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #cbd5e1;
+      overflow: hidden;
+    }
+    .place-white-stage canvas,
+    .place-white-stage svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .place-divider-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px;
+      margin: 8px 0;
+      border-radius: 11px;
+      background: #020617;
+      border: 1.5px solid #1e3a5f;
+      flex-wrap: wrap;
+    }
+    .place-divider-bar .btn {
+      flex: 1;
+      min-width: 68px;
+      min-height: 32px;
+      font-size: 11px;
+      padding: 2px 6px;
+    }
+    .place-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 165px;
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+    .place-shelf-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1.2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .place-shelf-chip.active {
+      border-color: var(--ok);
+      background: rgba(16,185,129,.18);
+      color: #6ee7b7;
+    }
+    .place-fs-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 280;
+      background: #020617;
+      display: none;
+      flex-direction: column;
+      padding: calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+    .place-fs-modal.show { display: flex; }
+    .place-fs-half {
+      flex: 1;
+      background: #ffffff;
+      color: #000000;
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .place-fs-guard {
+      height: 22px;
+      background: #020617;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+    .ang-cam-stage {
+      position: relative;
+      width: 100%;
+      height: 50dvh;
+      min-height: 290px;
+      max-height: 440px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #020617;
+      border: 1.5px solid var(--border);
+      touch-action: none;
+      margin-bottom: 8px;
+    }
+    .ang-cam-stage video,
+    .ang-cam-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .ang-readout-pill {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(2,6,23,.82);
+      border: 1.5px solid #22c55e;
+      color: #f8fafc;
+      font-size: 18px;
+      font-weight: 900;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .ve-thumb-box {
+      width: 100%;
+      min-height: 120px;
+      max-height: 210px;
+      border-radius: 12px;
+      background: #020617;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .ve-thumb-box img {
+      max-width: 100%;
+      max-height: 210px;
+      object-fit: contain;
+    }
   </style>
 
 
@@ -3665,6 +3830,8 @@
         <button class="menu-btn" data-sec="secBetaTimer" id="menuBetaTimer" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-clock"/></svg><span>Kronometre / Sayaç</span><span class="beta-tag">BETA</span></button>
         <button class="menu-btn" data-sec="secBetaAudioTrim" id="menuBetaAudioTrim" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-mic"/></svg><span>Ses Kırpıcı</span><span class="beta-tag">BETA</span></button>
         <button class="menu-btn" data-sec="secBetaPedometer" id="menuBetaPedometer" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-history"/></svg><span>Adımsayar</span><span class="beta-tag">BETA</span></button>
+        <button class="menu-btn" data-sec="secBetaPlacement" id="menuBetaPlacement" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-barcode"/></svg><span>Ürün Yerleştirme</span><span class="beta-tag">BETA</span></button>
+        <button class="menu-btn" data-sec="secBetaVideoEdit" id="menuBetaVideoEdit" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-camera"/></svg><span>Video Kırp &amp; Ses</span><span class="beta-tag">BETA</span></button>
         <button class="menu-btn span2" data-sec="secAdmin" id="menuAdmin" style="display:none;" type="button"><svg class="ic ic-sm"><use href="#ic-shield"/></svg>Admin Paneli <span id="admPwdReqMenuBadge" class="badge badge-danger" style="display:none; margin-left:4px;">0</span></button>
       </nav>
 
@@ -4394,7 +4561,7 @@
           </div>
           <div id="admFeatureFlagsBody" class="collapsible-body">
             <div style="font-size:12px; color:var(--muted); margin-bottom:9px; line-height:1.45;">
-              12 BETA modülünün kimlerde görüneceğini buradan anlık seç; kaydettiğinde tüm telefonlarda otomatik uygulanır.
+              14 BETA modülünün kimlerde görüneceğini buradan anlık seç; kaydettiğinde tüm telefonlarda otomatik uygulanır.
             </div>
             <div class="sub-block" style="padding:9px; margin-bottom:7px;">
               <label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">1. Fotoğraftan Sayım</label>
@@ -4487,6 +4654,22 @@
             <div class="sub-block" style="padding:9px; margin-bottom:7px;">
               <label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">12. Adımsayar (BETA)</label>
               <select id="admFlagPedometer" class="input" style="min-height:38px;">
+                <option value="admin" selected>Sadece Admin (Test Modu)</option>
+                <option value="all">Herkese Açık (Yayında)</option>
+                <option value="off">Kapalı (Kimse Görmez)</option>
+              </select>
+            </div>
+            <div class="sub-block" style="padding:9px; margin-bottom:7px;">
+              <label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">13. Ürün Yerleştirme — Çift Barkod (BETA)</label>
+              <select id="admFlagPlacement" class="input" style="min-height:38px;">
+                <option value="admin" selected>Sadece Admin (Test Modu)</option>
+                <option value="all">Herkese Açık (Yayında)</option>
+                <option value="off">Kapalı (Kimse Görmez)</option>
+              </select>
+            </div>
+            <div class="sub-block" style="padding:9px; margin-bottom:7px;">
+              <label style="display:block; font-size:12px; font-weight:800; margin-bottom:4px;">14. Video Kırpıcı &amp; Ses Ekleme (BETA)</label>
+              <select id="admFlagVideoEdit" class="input" style="min-height:38px;">
                 <option value="admin" selected>Sadece Admin (Test Modu)</option>
                 <option value="all">Herkese Açık (Yayında)</option>
                 <option value="off">Kapalı (Kimse Görmez)</option>
@@ -5444,21 +5627,51 @@
             <button id="btnToggleBetaAngleBody" class="btn btn-sm btn-primary" type="button">Kapat</button>
           </div>
           <div id="betaAngleBody" class="collapsible-body open">
-            <div class="level-circle">
-              <div class="level-cross-h"></div>
-              <div class="level-cross-v"></div>
-              <div class="level-ring"></div>
-              <div id="angleBubble" class="level-bubble"></div>
+            <div class="grid2" style="gap:6px; margin-bottom:8px;">
+              <button id="btnAngTabCam" class="btn btn-sm btn-ok" type="button" style="min-height:36px;">Kamera İletkisi</button>
+              <button id="btnAngTabLevel" class="btn btn-sm" type="button" style="min-height:36px;">Su Terazisi</button>
             </div>
-            <div id="angleStatusPill" style="text-align:center; font-size:13px; font-weight:800; color:var(--muted); margin-bottom:8px;">Sensörü Başlat'a dokun</div>
-            <div class="grid2" style="gap:6px; margin-bottom:8px; text-align:center;">
-              <div class="sub-block" style="padding:8px; margin:0;"><div style="font-size:11px; color:var(--muted);">Yatay Eğim (X)</div><strong id="angleXVal" style="font-size:22px;">0.0°</strong></div>
-              <div class="sub-block" style="padding:8px; margin:0;"><div style="font-size:11px; color:var(--muted);">Dikey Eğim (Y)</div><strong id="angleYVal" style="font-size:22px;">0.0°</strong></div>
+
+            <!-- 1) CANLI KAMERADAN AÇI ÖLÇER (VARSAYILAN) -->
+            <div id="angPaneCam">
+              <div class="ang-cam-stage" id="angCamStage">
+                <video id="angCamVideo" playsinline autoplay muted></video>
+                <canvas id="angFrozenCanvas" style="display:none;"></canvas>
+                <canvas id="angOverlayCanvas"></canvas>
+                <div id="angCamReadout" class="ang-readout-pill">90.0°</div>
+              </div>
+              <div id="angCamSubInfo" style="text-align:center; font-size:12px; color:var(--muted); margin-bottom:8px;">
+                3 renkli noktayı (köşe ve 2 kol) parmağınla sürükleyerek açı ölç. Bütünleyici: 90.0°
+              </div>
+              <div class="grid2" style="gap:6px; margin-bottom:6px;">
+                <button id="btnAngCamToggle" class="btn btn-sm btn-ok" type="button" style="min-height:40px;">Kamerayı Başlat</button>
+                <button id="btnAngCamFreeze" class="btn btn-sm btn-warn" type="button" style="min-height:40px;">Kareyi Dondur</button>
+              </div>
+              <div class="grid3" style="gap:6px;">
+                <button id="btnAngCamTorch" class="btn btn-sm" type="button" style="min-height:38px; font-size:12px;">Flaş</button>
+                <button id="btnAngCamReset" class="btn btn-sm btn-primary" type="button" style="min-height:38px; font-size:12px;">90° Sıfırla</button>
+                <label class="btn btn-sm btn-purple" style="margin:0; min-height:38px; font-size:12px; cursor:pointer;">Foto Seç<input id="angPhotoInput" type="file" accept="image/*" style="display:none;" /></label>
+              </div>
             </div>
-            <div class="grid3" style="gap:6px;">
-              <button id="btnAngleToggle" class="btn btn-sm btn-ok" type="button" style="min-height:42px;">Başlat</button>
-              <button id="btnAngleZero" class="btn btn-sm btn-primary" type="button" style="min-height:42px;">Sıfırla (Kalibre)</button>
-              <button id="btnAngleHold" class="btn btn-sm btn-warn" type="button" style="min-height:42px;">Sabitle</button>
+
+            <!-- 2) SU TERAZİSİ (YAN SEKME) -->
+            <div id="angPaneLevel" style="display:none;">
+              <div class="level-circle">
+                <div class="level-cross-h"></div>
+                <div class="level-cross-v"></div>
+                <div class="level-ring"></div>
+                <div id="angleBubble" class="level-bubble"></div>
+              </div>
+              <div id="angleStatusPill" style="text-align:center; font-size:13px; font-weight:800; color:var(--muted); margin-bottom:8px;">Sensörü Başlat'a dokun</div>
+              <div class="grid2" style="gap:6px; margin-bottom:8px; text-align:center;">
+                <div class="sub-block" style="padding:8px; margin:0;"><div style="font-size:11px; color:var(--muted);">Yatay Eğim (X)</div><strong id="angleXVal" style="font-size:22px;">0.0°</strong></div>
+                <div class="sub-block" style="padding:8px; margin:0;"><div style="font-size:11px; color:var(--muted);">Dikey Eğim (Y)</div><strong id="angleYVal" style="font-size:22px;">0.0°</strong></div>
+              </div>
+              <div class="grid3" style="gap:6px;">
+                <button id="btnAngleToggle" class="btn btn-sm btn-ok" type="button" style="min-height:42px;">Başlat</button>
+                <button id="btnAngleZero" class="btn btn-sm btn-primary" type="button" style="min-height:42px;">Sıfırla (Kalibre)</button>
+                <button id="btnAngleHold" class="btn btn-sm btn-warn" type="button" style="min-height:42px;">Sabitle</button>
+              </div>
             </div>
           </div>
         </div>
@@ -5558,7 +5771,7 @@
           </div>
           <div id="betaAudioTrimBody" class="collapsible-body open">
             <label class="btn btn-primary btn-block" style="margin:0 0 8px; min-height:42px; cursor:pointer;">Ses Dosyası Seç (.mp3, .wav, .m4a, .ogg)<input id="atFileInput" type="file" accept="audio/*" style="display:none;" /></label>
-            <div id="atFileMeta" style="font-size:12px; color:var(--muted); margin-bottom:6px; text-align:center;">Henüz ses dosyası seçilmedi.</div>
+            <div id="atFileMeta" style="font-size:12px; color:var(--muted); margin-bottom:6px; text-align:center;">Henüz ses dosyası seçilmedi. (Kırpılan sesler İndirilenler/ElTerminali/Sesler klasörüne sade koyu kapakla kaydedilir.)</div>
             <canvas id="atWaveCanvas" width="640" height="110" style="width:100%; height:96px; background:#020617; border-radius:10px; border:1px solid var(--border); margin-bottom:8px;"></canvas>
             <div class="sub-block" style="padding:8px; margin-bottom:8px;">
               <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; margin-bottom:3px;">
@@ -5631,6 +5844,142 @@
           </div>
         </div>
       </section>
+
+      <!-- 22. SEKME: ÜRÜN YERLEŞTİRME — ÇİFT BARKOD (13. BETA MODÜLÜ) -->
+      <section id="secBetaPlacement" class="section">
+        <div class="card panel-rks" id="betaPlacementCardTop" style="border-top-color:#38bdf8;">
+          <div class="sec-header-row" id="betaPlacementPanelToggle">
+            <div class="sec-title-group">
+              <span class="p-icon" style="background:rgba(56,189,248,.18); color:#38bdf8;"><svg class="ic"><use href="#ic-barcode"/></svg></span>
+              <strong style="display:inline-flex; align-items:center; gap:6px;">Ürün Yerleştirme <span class="beta-tag">BETA</span></strong>
+            </div>
+            <button id="btnToggleBetaPlacementBody" class="btn btn-sm btn-primary" type="button">Kapat</button>
+          </div>
+          <div id="betaPlacementBody" class="collapsible-body open">
+            <!-- ÜST YARI: ÜRÜN ARAMA + MİKROFON + ÜRÜN BARKODU -->
+            <div id="placeTopHalf" class="place-split-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="font-size:12.5px; color:var(--accent);">1. Ürün Barkodu (Üst)</strong>
+                <span id="placeProdSkuBadge" class="badge" style="font-size:10.5px;">Ürün seçilmedi</span>
+              </div>
+              <div class="row" style="gap:6px; margin-bottom:6px;">
+                <div style="position:relative; flex:1; min-width:0;">
+                  <input id="placeSearchInput" class="input" placeholder="Ürün adı, barkod veya SKU ara..." autocomplete="off" style="min-height:42px; padding-right:34px;" />
+                  <button id="btnPlaceClearSearch" type="button" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:transparent; border:none; color:var(--muted); font-size:18px; width:30px; height:30px; cursor:pointer; display:none;">&times;</button>
+                </div>
+                <button id="btnPlaceMic" class="btn btn-mic-inline" type="button" title="Sesle Ürün Ara" style="min-height:42px; min-width:42px;"><svg class="ic"><use href="#ic-mic"/></svg></button>
+              </div>
+              <div id="placeSearchResults" class="search-results" style="position:relative; max-height:210px; margin-bottom:6px;"></div>
+              <div id="placeProdSwitchers" style="display:none; flex-wrap:wrap; gap:4px; margin-bottom:6px;"></div>
+              <div id="placeProdCodeStage" class="place-white-stage">
+                <div style="color:#64748b; font-size:12.5px; font-weight:700;">Yukarıdan ürün arayıp seçin — barkodu burada açılır</div>
+              </div>
+            </div>
+
+            <!-- ORTA KORUMA ŞERİDİ & ODAK MODLARI -->
+            <div class="place-divider-bar">
+              <button id="btnPlaceModeBoth" class="btn btn-sm btn-primary" type="button">İkisi Açık</button>
+              <button id="btnPlaceModeProd" class="btn btn-sm" type="button">Sadece Ürün</button>
+              <button id="btnPlaceModeShelf" class="btn btn-sm" type="button">Sadece Raf</button>
+              <button id="btnPlaceFullscreen" class="btn btn-sm btn-ok" type="button">Tam Ekran</button>
+            </div>
+
+            <!-- ALT YARI: RAF / DOLAP BARKODU + ÖZEL KAYIT ALANI -->
+            <div id="placeBottomHalf" class="place-split-card" style="margin-bottom:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                <strong style="font-size:12.5px; color:var(--ok);">2. Raf / Dolap Kodu (Alt)</strong>
+                <button id="btnPlaceToggleAddForm" class="btn btn-sm btn-ok" type="button" style="min-height:30px; padding:2px 9px; font-size:11px;">+ Yeni Raf Kaydet</button>
+              </div>
+
+              <!-- Özel Yerleştirme Raf/Dolap Kaydetme Formu (Açılır) -->
+              <div id="placeAddForm" class="sub-block" style="display:none; border-color:var(--ok); padding:9px; margin-bottom:8px;">
+                <div style="font-size:12px; font-weight:800; color:var(--ok); margin-bottom:6px;">Yerleştirmeye Özel Raf / Dolap Kaydet</div>
+                <input id="placeNewName" class="input" placeholder="Görünen ad (ör: Soğuk Dolap 2, Raf A3)" maxlength="60" style="min-height:36px; margin-bottom:6px;" />
+                <div class="row" style="gap:6px; margin-bottom:6px;">
+                  <input id="placeNewCode" class="input" placeholder="Kod değeri (QR / Barkod)" maxlength="100" style="flex:1; min-height:36px;" />
+                  <select id="placeNewFmt" class="input" style="width:108px; min-height:36px; font-size:12px !important;">
+                    <option value="QR" selected>QR Kod</option>
+                    <option value="CODE128">Barkod</option>
+                  </select>
+                </div>
+                <label id="placeAdminLockRow" class="remember-row" style="display:none; margin:0 0 6px; font-size:12px;">
+                  <input id="chkPlaceAdminLock" type="checkbox" checked />
+                  <span>Depo Geneli Sabitle (Tüm personelde görünsün — Admin)</span>
+                </label>
+                <div class="grid2" style="gap:6px;">
+                  <button id="btnPlaceSaveCode" class="btn btn-sm btn-ok" type="button" style="min-height:36px;">Kaydet</button>
+                  <button id="btnPlaceCancelAdd" class="btn btn-sm" type="button" style="min-height:36px;">Vazgeç</button>
+                </div>
+              </div>
+
+              <div id="placeShelfCodeStage" class="place-white-stage" style="margin-bottom:8px;">
+                <div style="color:#64748b; font-size:12.5px; font-weight:700;">Alttan bir raf / dolap kodu seçin — burada sabit kalır</div>
+              </div>
+
+              <div class="grid2" style="gap:5px; margin-bottom:6px;">
+                <button id="btnPlaceSrcCustom" class="btn btn-sm btn-primary" type="button" style="min-height:34px; font-size:11.5px;">Yerleştirme Kodları</button>
+                <button id="btnPlaceSrcStore" class="btn btn-sm" type="button" style="min-height:34px; font-size:11.5px;">Depo Raf / Dolapları</button>
+              </div>
+              <input id="placeShelfFilter" class="input" placeholder="Raf / dolap ara..." autocomplete="off" style="min-height:36px; font-size:12.5px !important; margin-bottom:6px;" />
+              <div id="placeShelfChips" class="place-chip-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 23. SEKME: VİDEO KIRPICI & VİDEOYA SES EKLEME (14. BETA MODÜLÜ) -->
+      <section id="secBetaVideoEdit" class="section">
+        <div class="card panel-rks" id="betaVideoEditCardTop" style="border-top-color:#f43f5e;">
+          <div class="sec-header-row" id="betaVideoEditPanelToggle">
+            <div class="sec-title-group">
+              <span class="p-icon" style="background:rgba(244,63,94,.18); color:#fb7185;"><svg class="ic"><use href="#ic-camera"/></svg></span>
+              <strong style="display:inline-flex; align-items:center; gap:6px;">Video Kırp &amp; Ses Ekle <span class="beta-tag">BETA</span></strong>
+            </div>
+            <button id="btnToggleBetaVideoEditBody" class="btn btn-sm btn-primary" type="button">Kapat</button>
+          </div>
+          <div id="betaVideoEditBody" class="collapsible-body open">
+            <button id="btnVePickVideo" class="btn btn-primary btn-block" type="button" style="min-height:44px; margin-bottom:8px;">Galeriden Video Seç (.mp4)</button>
+            <div id="veThumbBox" class="ve-thumb-box">
+              <span style="color:var(--muted); font-size:12.5px; padding:12px; text-align:center;">Henüz video seçilmedi. Orijinal kalitede hızlı MP4 kırpma ve harici ses ekleme.</span>
+            </div>
+            <div id="veVideoMeta" style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:8px;"></div>
+
+            <div class="sub-block" style="padding:9px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; margin-bottom:4px;">
+                <span>Başlangıç: <strong id="veStartLbl">00:00.0</strong></span>
+                <span>Bitiş: <strong id="veEndLbl">00:00.0</strong></span>
+              </div>
+              <input id="veStartRange" type="range" min="0" max="1000" value="0" style="width:100%; margin-bottom:6px;" />
+              <input id="veEndRange" type="range" min="0" max="1000" value="1000" style="width:100%; margin-bottom:4px;" />
+              <div style="font-size:11.5px; color:var(--accent); font-weight:700; text-align:center;">Seçili Video Süresi: <span id="veDurLbl">00:00.0</span></div>
+            </div>
+
+            <div class="sub-block" style="padding:9px; margin-bottom:8px;">
+              <label style="display:block; font-size:12px; font-weight:800; margin-bottom:5px;">Ses Seçeneği</label>
+              <select id="veAudioModeSel" class="input" style="min-height:38px; margin-bottom:6px;">
+                <option value="keep" selected>Orijinal Video Sesini Koru</option>
+                <option value="mute">Video Sesini Kapat (Sessiz MP4)</option>
+                <option value="replace">Videoya Yeni Ses Ekle / Değiştir (.wav, .mp3, .m4a)</option>
+              </select>
+              <div id="veExtAudioWrap" style="display:none;">
+                <button id="btnVePickAudio" class="btn btn-sm btn-purple btn-block" type="button" style="min-height:38px; margin-bottom:5px;">Ses Dosyası Seç (Ses Kırpıcı'dan .wav dahil)</button>
+                <div id="veAudioMeta" style="font-size:11.5px; color:var(--muted); text-align:center;">Henüz ses dosyası seçilmedi.</div>
+              </div>
+            </div>
+
+            <div id="veProgWrap" style="display:none; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:800; margin-bottom:3px;">
+                <span id="veProgMsg">İşleniyor...</span>
+                <span id="veProgPct">0%</span>
+              </div>
+              <div class="db-bar-track" style="margin-top:0;"><div id="veProgFill" class="db-bar-fill" style="background:linear-gradient(90deg,#38bdf8,#10b981);"></div></div>
+            </div>
+
+            <button id="btnVeProcess" class="btn btn-ok btn-block" type="button" style="min-height:46px;">Videoyu İşle &amp; Kaydet (.mp4)</button>
+          </div>
+        </div>
+      </section>
+
 
 
 
@@ -6343,7 +6692,7 @@
         <li>- Görev Kontrolü: Günlük depo görev kontrol listesi ve raporlama</li>
         <li>- Ana Ekran Widgetları: RKS listesi, büyük saha, mini okut ve 10 kısayol widget desteği</li>
         <li>- İndirilenler: Excel, PDF ve görselleri İndirilenler/ElTerminali klasörüne kaydetme ve alt çubuktan açma</li>
-        <li>- BETA Araçları: Fotoğraftan Sayım, Dosya Dönüştürücü (Şeffaf PNG ve GIF dahil), A4 Tarayıcı, Dükkan Krokisi, Tablo / Excel Yapıcı, Hesap Makinesi, Desibel Ölçer, Açı Ölçer, Fotoğraf Kolaj, Kronometre / Geri Sayım, Ses Kırpıcı ve Adımsayar</li>
+        <li>- BETA Araçları: Fotoğraftan Sayım, Dosya Dönüştürücü (Şeffaf PNG ve GIF dahil), A4 Tarayıcı, Dükkan Krokisi, Tablo / Excel Yapıcı, Hesap Makinesi, Desibel Ölçer, Açı Ölçer, Fotoğraf Kolaj, Kronometre / Geri Sayım, Ses Kırpıcı, Adımsayar, Ürün Yerleştirme (Çift Barkod) ve Video Kırp / Ses Ekle</li>
       </ul>
       <button id="btnCloseHelp" class="btn btn-primary btn-block" type="button" style="margin-top:10px;">Kapat</button>
     </div>
@@ -6370,6 +6719,18 @@
       </div>
       <div id="imhaVpList" style="max-height:54dvh; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
     </div>
+  </div>
+
+
+  <!-- ÜRÜN YERLEŞTİRME TAM EKRAN ÇİFT BARKOD MODALI (v90) -->
+  <div id="placeFsModal" class="place-fs-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0;">
+      <strong style="color:#f8fafc; font-size:13.5px;">Ürün Yerleştirme — Çift Kod</strong>
+      <button id="btnClosePlaceFs" class="btn btn-sm btn-danger" type="button" style="min-height:34px; padding:0 14px;">Kapat</button>
+    </div>
+    <div id="placeFsProdHalf" class="place-fs-half"></div>
+    <div class="place-fs-guard">ÜRÜN (ÜST)  |  RAF / DOLAP (ALT)</div>
+    <div id="placeFsShelfHalf" class="place-fs-half"></div>
   </div>
 
   <!-- TAM EKRAN BARKOD / QR -->
@@ -8028,7 +8389,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2027.01.01.89');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2027.01.01.90');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -8147,6 +8508,8 @@
         secBetaTimer: { label: 'Kronometre / Sayaç Kapat', isOpen: () => ($('betaTimerBody') && $('betaTimerBody').classList.contains('open')), close: () => { if ($('betaTimerBody')) $('betaTimerBody').classList.remove('open'); if ($('btnToggleBetaTimerBody')) $('btnToggleBetaTimerBody').textContent = 'Aç'; } },
         secBetaAudioTrim: { label: 'Ses Kırpıcı Kapat', isOpen: () => ($('betaAudioTrimBody') && $('betaAudioTrimBody').classList.contains('open')), close: () => { if ($('betaAudioTrimBody')) $('betaAudioTrimBody').classList.remove('open'); if ($('btnToggleBetaAudioTrimBody')) $('btnToggleBetaAudioTrimBody').textContent = 'Aç'; } },
         secBetaPedometer: { label: 'Adımsayar Kapat', isOpen: () => ($('betaPedometerBody') && $('betaPedometerBody').classList.contains('open')), close: () => { if ($('betaPedometerBody')) $('betaPedometerBody').classList.remove('open'); if ($('btnToggleBetaPedometerBody')) $('btnToggleBetaPedometerBody').textContent = 'Aç'; } },
+        secBetaPlacement: { label: 'Ürün Yerleştirmeyi Kapat', isOpen: () => ($('betaPlacementBody') && $('betaPlacementBody').classList.contains('open')), close: () => { if ($('betaPlacementBody')) $('betaPlacementBody').classList.remove('open'); if ($('btnToggleBetaPlacementBody')) $('btnToggleBetaPlacementBody').textContent = 'Aç'; } },
+        secBetaVideoEdit: { label: 'Video Kırpıcıyı Kapat', isOpen: () => ($('betaVideoEditBody') && $('betaVideoEditBody').classList.contains('open')), close: () => { if ($('betaVideoEditBody')) $('betaVideoEditBody').classList.remove('open'); if ($('btnToggleBetaVideoEditBody')) $('btnToggleBetaVideoEditBody').textContent = 'Aç'; } },
         secAdmin: { label: 'Paneli Kapat', isOpen: () => true, close: () => { document.querySelectorAll('#secAdmin .collapsible-body.open').forEach(el => el.classList.remove('open')); document.querySelectorAll('#secAdmin .adm-tbtn').forEach(b => { b.textContent = 'Aç'; b.className = 'btn btn-sm adm-tbtn'; }); } }
       };
 
@@ -15832,6 +16195,9 @@
             try {
               if (data.imhaPresets && typeof data.imhaPresets === 'object') {
                 if (typeof applyIncomingImhaPresetsV87 === 'function') applyIncomingImhaPresetsV87(data.imhaPresets);
+              }
+              if (Array.isArray(data.placementCodes) && typeof applyIncomingPlacementCodesV90 === 'function') {
+                applyIncomingPlacementCodesV90(data.placementCodes);
               }
             } catch (_) {}
             try {
@@ -24325,7 +24691,9 @@
         { key: 'collage',       btnId: 'menuBetaCollage',   secId: 'secBetaCollage',   selId: 'admFlagCollage',       def: 'admin' },
         { key: 'timer',         btnId: 'menuBetaTimer',     secId: 'secBetaTimer',     selId: 'admFlagTimer',         def: 'admin' },
         { key: 'audioTrim',     btnId: 'menuBetaAudioTrim', secId: 'secBetaAudioTrim', selId: 'admFlagAudioTrim',     def: 'admin' },
-        { key: 'pedometer',     btnId: 'menuBetaPedometer', secId: 'secBetaPedometer', selId: 'admFlagPedometer',     def: 'admin' }
+        { key: 'pedometer',     btnId: 'menuBetaPedometer', secId: 'secBetaPedometer', selId: 'admFlagPedometer',     def: 'admin' },
+        { key: 'placement',     btnId: 'menuBetaPlacement', secId: 'secBetaPlacement', selId: 'admFlagPlacement',     def: 'admin' },
+        { key: 'videoEdit',     btnId: 'menuBetaVideoEdit', secId: 'secBetaVideoEdit', selId: 'admFlagVideoEdit',     def: 'admin' }
       ];
 
       let featureFlags = (() => {
@@ -28645,7 +29013,9 @@
         { key: 'betaCollageCardTop', label: 'Fotoğraf Kolaj' },
         { key: 'betaTimerCardTop', label: 'Kronometre / Sayaç' },
         { key: 'betaAudioTrimCardTop', label: 'Ses Kırpıcı' },
-        { key: 'betaPedometerCardTop', label: 'Adımsayar' }
+        { key: 'betaPedometerCardTop', label: 'Adımsayar' },
+        { key: 'betaPlacementCardTop', label: 'Ürün Yerleştirme' },
+        { key: 'betaVideoEditCardTop', label: 'Video Kırp & Ses' }
       ];
       const PANEL_COLOR_SWATCHES = [
         { name: 'Varsayılan', val: '' },
@@ -29335,6 +29705,8 @@
         secBetaTimer: { body: 'betaTimerBody', btn: 'btnToggleBetaTimerBody', openLbl: 'Kapat', closedLbl: 'Aç' },
         secBetaAudioTrim: { body: 'betaAudioTrimBody', btn: 'btnToggleBetaAudioTrimBody', openLbl: 'Kapat', closedLbl: 'Aç' },
         secBetaPedometer: { body: 'betaPedometerBody', btn: 'btnToggleBetaPedometerBody', openLbl: 'Kapat', closedLbl: 'Aç' },
+        secBetaPlacement: { body: 'betaPlacementBody', btn: 'btnToggleBetaPlacementBody', openLbl: 'Kapat', closedLbl: 'Aç' },
+        secBetaVideoEdit: { body: 'betaVideoEditBody', btn: 'btnToggleBetaVideoEditBody', openLbl: 'Kapat', closedLbl: 'Aç' },
         secAdmin:         { body: null,                 btn: null }
       };
 
@@ -39762,6 +40134,854 @@
         if ($('pedoGoalSel')) $('pedoGoalSel').addEventListener('change', savePCfg);
         if ($('pedoStrideInput')) $('pedoStrideInput').addEventListener('input', savePCfg);
         renderPedo();
+      })();
+
+      try { applyFeatureFlagsUI(); applyPanelCustomColors(); renderPanelColorPickerUI(); } catch (_) {}
+
+      // =========================================================================
+      // v90 MODÜLÜ: DESİBEL NATIVE FİX + KAMERA İLETKİSİ + ÜRÜN YERLEŞTİRME + VİDEO KIRP & SES
+      // =========================================================================
+
+      wireSimpleCollapsible('betaPlacementPanelToggle', 'btnToggleBetaPlacementBody', 'betaPlacementBody');
+      wireSimpleCollapsible('betaVideoEditPanelToggle', 'btnToggleBetaVideoEditBody', 'betaVideoEditBody');
+
+      // --- 1) DESİBEL ÖLÇER NATIVE ANDROID AudioRecord KÖPRÜSÜ (MİKROFON İZNİ HATASI KESİN ÇÖZÜM) ---
+      (function initNativeDecibelFixV90() {
+        const oldBtn = $('btnDbToggle');
+        if (!oldBtn) return;
+        const btn = oldBtn.cloneNode(true);
+        oldBtn.parentNode.replaceChild(btn, oldBtn);
+
+        let running = false, webStream = null, webCtx = null, webAnalyser = null, webRaf = 0;
+        let minDb = 999, maxDb = 0, sumDb = 0, cntDb = 0;
+
+        const updateDbUI = (rawDb) => {
+          const cal = Number(($('dbCalRange') && $('dbCalRange').value) || 0);
+          const db = Math.max(15, Math.min(120, Math.round(Number(rawDb || 0) + cal)));
+          if (db < minDb) minDb = db;
+          if (db > maxDb) maxDb = db;
+          sumDb += db; cntDb++;
+          if ($('dbNowVal')) $('dbNowVal').textContent = String(db);
+          if ($('dbMinVal')) $('dbMinVal').textContent = minDb + ' dB';
+          if ($('dbAvgVal')) $('dbAvgVal').textContent = Math.round(sumDb / cntDb) + ' dB';
+          if ($('dbMaxVal')) $('dbMaxVal').textContent = maxDb + ' dB';
+          if ($('dbBarFill')) $('dbBarFill').style.width = Math.min(100, Math.max(4, Math.round(((db - 20) / 90) * 100))) + '%';
+          if ($('dbEnvLabel')) {
+            $('dbEnvLabel').textContent = db < 42 ? 'Sessiz Ortam' : (db < 65 ? 'Normal Konuşma / Ofis' : (db < 82 ? 'Hareketli Depo / Motor' : 'Yüksek Gürültü'));
+          }
+        };
+
+        const setBtnState = (isOn) => {
+          running = !!isOn;
+          btn.textContent = running ? 'Durdur' : 'Ölçümü Başlat';
+          btn.className = 'btn ' + (running ? 'btn-danger' : 'btn-ok');
+        };
+
+        const stopAll = () => {
+          setBtnState(false);
+          if (window.AndroidBridge && typeof window.AndroidBridge.stopNativeDecibelMeter === 'function') {
+            try { window.AndroidBridge.stopNativeDecibelMeter(); } catch (_) {}
+          }
+          if (webRaf) { cancelAnimationFrame(webRaf); webRaf = 0; }
+          if (webStream) { webStream.getTracks().forEach(t => t.stop()); webStream = null; }
+          if (webCtx) { try { webCtx.close(); } catch (_) {} webCtx = null; }
+          webAnalyser = null;
+        };
+
+        window.__onNativeDecibelLevel = function(dbVal) {
+          if (!running) setBtnState(true);
+          updateDbUI(dbVal);
+        };
+        window.__onNativeDecibelState = function(isOn) {
+          setBtnState(!!isOn);
+        };
+
+        const oldReset = $('btnDbReset');
+        if (oldReset) {
+          const rBtn = oldReset.cloneNode(true);
+          oldReset.parentNode.replaceChild(rBtn, oldReset);
+          rBtn.addEventListener('click', () => {
+            minDb = 999; maxDb = 0; sumDb = 0; cntDb = 0;
+            if ($('dbNowVal')) $('dbNowVal').textContent = '0';
+            if ($('dbMinVal')) $('dbMinVal').textContent = '-';
+            if ($('dbAvgVal')) $('dbAvgVal').textContent = '-';
+            if ($('dbMaxVal')) $('dbMaxVal').textContent = '-';
+            if ($('dbBarFill')) $('dbBarFill').style.width = '0%';
+          });
+        }
+
+        const tickWeb = () => {
+          if (!running || !webAnalyser) return;
+          const buf = new Float32Array(webAnalyser.fftSize);
+          webAnalyser.getFloatTimeDomainData(buf);
+          let sq = 0;
+          for (let i = 0; i < buf.length; i++) sq += buf[i] * buf[i];
+          const rms = Math.sqrt(sq / buf.length);
+          const rawDb = rms > 0.00001 ? (20 * Math.log10(rms) + 94) : 22;
+          updateDbUI(rawDb);
+          webRaf = requestAnimationFrame(tickWeb);
+        };
+
+        btn.addEventListener('click', async () => {
+          if (running) { stopAll(); return; }
+          if (window.AndroidBridge && typeof window.AndroidBridge.startNativeDecibelMeter === 'function') {
+            const ok = window.AndroidBridge.startNativeDecibelMeter();
+            if (ok) {
+              setBtnState(true);
+              if ($('dbEnvLabel')) $('dbEnvLabel').textContent = 'Canlı ölçülüyor (Yerel Mikrofon)...';
+              haptic('ok');
+            } else {
+              showToast('Mikrofon izni bekleniyor — izin verince otomatik başlar.');
+            }
+            return;
+          }
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            return showToast('Bu cihazda mikrofon desteklenmiyor.');
+          }
+          try {
+            webStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            const AC = window.AudioContext || window.webkitAudioContext;
+            webCtx = new AC();
+            const src = webCtx.createMediaStreamSource(webStream);
+            webAnalyser = webCtx.createAnalyser();
+            webAnalyser.fftSize = 1024;
+            src.connect(webAnalyser);
+            setBtnState(true);
+            tickWeb();
+          } catch (_) {
+            stopAll();
+            showToast('Mikrofon açılamadı — yeni APK (v90) kuruluysa yerel mikrofon otomatik kullanılır.');
+          }
+        });
+      })();
+
+      // --- 2) AÇI ÖLÇER: CANLI KAMERA İLETKİSİ (3 NOKTALI SÜRÜKLENEBİLİR AÇI KOLU) + SU TERAZİSİ ---
+      (function initCameraProtractorV90() {
+        const switchTab = (tab) => {
+          const isCam = (tab === 'cam');
+          if ($('angPaneCam')) $('angPaneCam').style.display = isCam ? 'block' : 'none';
+          if ($('angPaneLevel')) $('angPaneLevel').style.display = isCam ? 'none' : 'block';
+          if ($('btnAngTabCam')) $('btnAngTabCam').className = 'btn btn-sm ' + (isCam ? 'btn-ok' : '');
+          if ($('btnAngTabLevel')) $('btnAngTabLevel').className = 'btn btn-sm ' + (!isCam ? 'btn-ok' : '');
+          if (isCam) setTimeout(resizeOverlay, 40);
+        };
+        if ($('btnAngTabCam')) $('btnAngTabCam').addEventListener('click', () => switchTab('cam'));
+        if ($('btnAngTabLevel')) $('btnAngTabLevel').addEventListener('click', () => switchTab('level'));
+
+        const stage = $('angCamStage');
+        const video = $('angCamVideo');
+        const frozenC = $('angFrozenCanvas');
+        const ovC = $('angOverlayCanvas');
+        if (!stage || !ovC) return;
+
+        let camStream = null, camActive = false, frozen = false, torchOn = false;
+        // Normalized points [0..1]: O = vertex, A = arm1, B = arm2
+        let pts = {
+          O: { x: 0.50, y: 0.62 },
+          A: { x: 0.50, y: 0.22 },
+          B: { x: 0.84, y: 0.62 }
+        };
+        let dragKey = null;
+
+        const resizeOverlay = () => {
+          const rect = stage.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          ovC.width = Math.round(rect.width * (window.devicePixelRatio || 1));
+          ovC.height = Math.round(rect.height * (window.devicePixelRatio || 1));
+          drawProtractor();
+        };
+
+        const calcAngleDeg = () => {
+          const W = ovC.width || 300, H = ovC.height || 300;
+          const ox = pts.O.x * W, oy = pts.O.y * H;
+          const v1x = pts.A.x * W - ox, v1y = pts.A.y * H - oy;
+          const v2x = pts.B.x * W - ox, v2y = pts.B.y * H - oy;
+          const m1 = Math.hypot(v1x, v1y) || 1, m2 = Math.hypot(v2x, v2y) || 1;
+          const cosV = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (m1 * m2)));
+          return Math.acos(cosV) * (180 / Math.PI);
+        };
+
+        const drawProtractor = () => {
+          const ctx = ovC.getContext('2d');
+          const W = ovC.width, H = ovC.height;
+          if (!W || !H) return;
+          const dpr = window.devicePixelRatio || 1;
+          ctx.clearRect(0, 0, W, H);
+
+          // Subtle center crosshair guide
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 1 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H);
+          ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2);
+          ctx.stroke();
+
+          const ox = pts.O.x * W, oy = pts.O.y * H;
+          const ax = pts.A.x * W, ay = pts.A.y * H;
+          const bx = pts.B.x * W, by = pts.B.y * H;
+
+          const ang1 = Math.atan2(ay - oy, ax - ox);
+          const ang2 = Math.atan2(by - oy, bx - ox);
+          let diff = ang2 - ang1;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+
+          // Filled angle arc
+          const arcR = Math.min(68 * dpr, Math.hypot(ax - ox, ay - oy) * 0.6, Math.hypot(bx - ox, by - oy) * 0.6);
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.arc(ox, oy, Math.max(16 * dpr, arcR), ang1, ang1 + diff, diff < 0);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.28)';
+          ctx.fill();
+          ctx.strokeStyle = '#4ade80';
+          ctx.lineWidth = 2.4 * dpr;
+          ctx.stroke();
+
+          // Two arm rays
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(ox, oy); ctx.lineTo(ax, ay);
+          ctx.moveTo(ox, oy); ctx.lineTo(bx, by);
+          ctx.stroke();
+
+          // 3 Draggable Handles
+          const drawHandle = (x, y, fill, lbl) => {
+            ctx.beginPath();
+            ctx.arc(x, y, 15 * dpr, 0, Math.PI * 2);
+            ctx.fillStyle = fill;
+            ctx.fill();
+            ctx.lineWidth = 2.5 * dpr;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+            ctx.fillStyle = '#020617';
+            ctx.font = 'bold ' + Math.round(11 * dpr) + 'px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(lbl, x, y);
+          };
+          drawHandle(ox, oy, '#22c55e', 'O');
+          drawHandle(ax, ay, '#38bdf8', 'A');
+          drawHandle(bx, by, '#f59e0b', 'B');
+
+          const deg = calcAngleDeg();
+          if ($('angCamReadout')) $('angCamReadout').textContent = deg.toFixed(1) + '°';
+          if ($('angCamSubInfo')) $('angCamSubInfo').textContent = 'Ölçülen: ' + deg.toFixed(1) + '°  •  Bütünleyici (180°−θ): ' + (180 - deg).toFixed(1) + '°';
+        };
+
+        const getNormPt = (ev) => {
+          const r = ovC.getBoundingClientRect();
+          return {
+            x: Math.max(0.04, Math.min(0.96, (ev.clientX - r.left) / Math.max(1, r.width))),
+            y: Math.max(0.04, Math.min(0.96, (ev.clientY - r.top) / Math.max(1, r.height)))
+          };
+        };
+
+        ovC.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault();
+          const p = getNormPt(ev);
+          const r = ovC.getBoundingClientRect();
+          let bestK = null, bestD = 44; // 44px generous finger hit radius
+          ['O', 'A', 'B'].forEach(k => {
+            const dx = (pts[k].x - p.x) * r.width;
+            const dy = (pts[k].y - p.y) * r.height;
+            const d = Math.hypot(dx, dy);
+            if (d < bestD) { bestD = d; bestK = k; }
+          });
+          if (bestK) {
+            dragKey = bestK;
+            try { ovC.setPointerCapture(ev.pointerId); } catch (_) {}
+            haptic('tick');
+          }
+        });
+        ovC.addEventListener('pointermove', (ev) => {
+          if (!dragKey) return;
+          ev.preventDefault();
+          pts[dragKey] = getNormPt(ev);
+          drawProtractor();
+        });
+        const endDrag = () => { dragKey = null; };
+        ovC.addEventListener('pointerup', endDrag);
+        ovC.addEventListener('pointercancel', endDrag);
+
+        const stopCam = () => {
+          camActive = false; torchOn = false;
+          if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+          if (video) video.srcObject = null;
+          if ($('btnAngCamToggle')) { $('btnAngCamToggle').textContent = 'Kamerayı Başlat'; $('btnAngCamToggle').className = 'btn btn-sm btn-ok'; }
+          if ($('btnAngCamTorch')) $('btnAngCamTorch').textContent = 'Flaş';
+        };
+
+        if ($('btnAngCamToggle')) {
+          $('btnAngCamToggle').addEventListener('click', async () => {
+            if (camActive) { stopCam(); return; }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+              return showToast('Canlı kamera desteklenmiyor — "Foto Seç" ile fotoğraf üstünden ölçebilirsin.');
+            }
+            try {
+              camStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                audio: false
+              });
+              video.srcObject = camStream;
+              await video.play();
+              frozen = false;
+              if (frozenC) frozenC.style.display = 'none';
+              if (video) video.style.display = 'block';
+              if ($('btnAngCamFreeze')) $('btnAngCamFreeze').textContent = 'Kareyi Dondur';
+              camActive = true;
+              $('btnAngCamToggle').textContent = 'Kamerayı Durdur';
+              $('btnAngCamToggle').className = 'btn btn-sm btn-danger';
+              resizeOverlay();
+            } catch (_) {
+              stopCam();
+              showToast('Kamera açılamadı — istersen "Foto Seç" ile ölçüm yapabilirsin.');
+            }
+          });
+        }
+
+        if ($('btnAngCamFreeze')) {
+          $('btnAngCamFreeze').addEventListener('click', () => {
+            if (!camActive && !frozen) return showToast('Önce kamerayı başlat.');
+            if (!frozen) {
+              const vw = video.videoWidth || 640, vh = video.videoHeight || 480;
+              frozenC.width = vw; frozenC.height = vh;
+              frozenC.getContext('2d').drawImage(video, 0, 0, vw, vh);
+              frozenC.style.display = 'block';
+              video.style.display = 'none';
+              frozen = true;
+              $('btnAngCamFreeze').textContent = 'Canlıya Dön';
+              haptic('ok');
+            } else {
+              frozen = false;
+              frozenC.style.display = 'none';
+              video.style.display = 'block';
+              $('btnAngCamFreeze').textContent = 'Kareyi Dondur';
+            }
+          });
+        }
+
+        if ($('btnAngCamTorch')) {
+          $('btnAngCamTorch').addEventListener('click', async () => {
+            if (!camStream) return showToast('Önce kamerayı başlat.');
+            const track = camStream.getVideoTracks()[0];
+            if (!track || !track.applyConstraints) return showToast('Bu cihazda flaş kontrolü desteklenmiyor.');
+            try {
+              torchOn = !torchOn;
+              await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+              $('btnAngCamTorch').textContent = torchOn ? 'Flaş: Açık' : 'Flaş';
+            } catch (_) {
+              torchOn = false;
+              showToast('Flaş bu kamerada açılamadı.');
+            }
+          });
+        }
+
+        if ($('btnAngCamReset')) {
+          $('btnAngCamReset').addEventListener('click', () => {
+            pts = { O: { x: 0.50, y: 0.62 }, A: { x: 0.50, y: 0.22 }, B: { x: 0.84, y: 0.62 } };
+            drawProtractor();
+            haptic('tick');
+          });
+        }
+
+        if ($('angPhotoInput')) {
+          $('angPhotoInput').addEventListener('change', async (ev) => {
+            const f = ev.target.files && ev.target.files[0];
+            ev.target.value = '';
+            if (!f) return;
+            try {
+              const im = await loadImageFromFile(f);
+              stopCam();
+              frozenC.width = im.naturalWidth; frozenC.height = im.naturalHeight;
+              frozenC.getContext('2d').drawImage(im, 0, 0);
+              frozenC.style.display = 'block';
+              video.style.display = 'none';
+              frozen = true;
+              if ($('btnAngCamFreeze')) $('btnAngCamFreeze').textContent = 'Fotoğraf Açık';
+              resizeOverlay();
+            } catch (_) { showToast('Fotoğraf yüklenemedi.'); }
+          });
+        }
+
+        window.addEventListener('resize', resizeOverlay);
+        setTimeout(resizeOverlay, 300);
+      })();
+
+      // --- 3) ÜRÜN YERLEŞTİRME (13. BETA MODÜLÜ — ÜSTTE ÜRÜN, ALTTA RAF/DOLAP ÇİFT BARKOD) ---
+      const PLACE_LOCAL_KEY_V90 = 'et_v2_placement_codes_v90';
+      let placementLocalCodesV90 = safeJsonParse(localStorage.getItem(PLACE_LOCAL_KEY_V90), []);
+      if (!Array.isArray(placementLocalCodesV90)) placementLocalCodesV90 = [];
+      let placementLockedCodesV90 = safeJsonParse(localStorage.getItem('et_v2_placement_locked_v90'), []);
+      if (!Array.isArray(placementLockedCodesV90)) placementLockedCodesV90 = [];
+
+      let placeSelectedProdV90 = null;
+      let placeSelectedBcV90 = '';
+      let placeSelectedShelfV90 = null;
+      let placeShelfSourceV90 = 'custom'; // 'custom' | 'store'
+      let placeViewModeV90 = 'both';      // 'both' | 'prod' | 'shelf'
+
+      function applyIncomingPlacementCodesV90(arr) {
+        if (!Array.isArray(arr)) return;
+        placementLockedCodesV90 = arr.filter(x => x && x.name && x.code).map(x => ({ ...x, adminLocked: true }));
+        safeStorageSet('et_v2_placement_locked_v90', JSON.stringify(placementLockedCodesV90));
+        if (typeof renderPlaceShelfChipsV90 === 'function') renderPlaceShelfChipsV90();
+      }
+
+      function getAllCustomPlacementCodesV90() {
+        const out = [];
+        const seen = new Set();
+        const pushIt = (it, locked) => {
+          if (!it || !it.code) return;
+          const sig = String(it.code).trim().toLowerCase() + '|' + String(it.format || 'QR').toUpperCase();
+          if (seen.has(sig)) return;
+          seen.add(sig);
+          out.push({ ...it, adminLocked: !!locked });
+        };
+        (placementLockedCodesV90 || []).forEach(x => pushIt(x, true));
+        (placementLocalCodesV90 || []).forEach(x => pushIt(x, false));
+        return out;
+      }
+
+      function renderPlaceProdStageV90() {
+        const stage = $('placeProdCodeStage');
+        const sw = $('placeProdSwitchers');
+        if (!stage) return;
+        if (!placeSelectedProdV90 || !placeSelectedBcV90) {
+          if ($('placeProdSkuBadge')) $('placeProdSkuBadge').textContent = 'Ürün seçilmedi';
+          if (sw) { sw.innerHTML = ''; sw.style.display = 'none'; }
+          stage.innerHTML = '<div style="color:#64748b; font-size:12.5px; font-weight:700;">Yukarıdan ürün arayıp seçin — barkodu burada açılır</div>';
+          return;
+        }
+        const p = placeSelectedProdV90;
+        if ($('placeProdSkuBadge')) $('placeProdSkuBadge').textContent = 'SKU: ' + (p.sku || '-');
+        const bcs = Array.from(new Set([...(p.barcodes || []), p.sku].filter(Boolean)));
+        if (sw) {
+          if (bcs.length > 1) {
+            sw.style.display = 'flex';
+            sw.innerHTML = '';
+            bcs.forEach(bc => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'btn btn-sm ' + (bc === placeSelectedBcV90 ? 'btn-primary' : '');
+              b.style.cssText = 'min-height:28px; padding:2px 8px; font-size:11px;';
+              b.textContent = bc;
+              b.addEventListener('click', () => { placeSelectedBcV90 = bc; renderPlaceProdStageV90(); haptic('tick'); });
+              sw.appendChild(b);
+            });
+          } else {
+            sw.innerHTML = ''; sw.style.display = 'none';
+          }
+        }
+        stage.innerHTML = '';
+        const title = document.createElement('div');
+        title.style.cssText = 'font-size:13px;font-weight:800;color:#0f172a;margin-bottom:4px;line-height:1.25;';
+        title.textContent = p.name;
+        stage.appendChild(title);
+        stage.appendChild(makeVisualCode(placeSelectedBcV90, 'CODE128', 175));
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:13px;font-weight:900;letter-spacing:1px;color:#0f172a;margin-top:3px;';
+        sub.textContent = placeSelectedBcV90;
+        stage.appendChild(sub);
+      }
+
+      function renderPlaceShelfStageV90() {
+        const stage = $('placeShelfCodeStage');
+        if (!stage) return;
+        if (!placeSelectedShelfV90 || !placeSelectedShelfV90.code) {
+          stage.innerHTML = '<div style="color:#64748b; font-size:12.5px; font-weight:700;">Alttan bir raf / dolap kodu seçin — burada sabit kalır</div>';
+          return;
+        }
+        const sh = placeSelectedShelfV90;
+        const fmt = String(sh.format || 'QR').toUpperCase() === 'CODE128' ? 'CODE128' : 'QR';
+        stage.innerHTML = '';
+        const title = document.createElement('div');
+        title.style.cssText = 'font-size:13.5px;font-weight:900;color:#0f172a;margin-bottom:4px;';
+        title.textContent = sh.name + (sh.group ? (' (' + sh.group + ')') : '');
+        stage.appendChild(title);
+        stage.appendChild(makeVisualCode(sh.code, fmt, fmt === 'QR' ? 165 : 175));
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:12.5px;font-weight:800;color:#334155;margin-top:3px;letter-spacing:.6px;';
+        sub.textContent = sh.code + ' • [' + fmt + ']';
+        stage.appendChild(sub);
+      }
+
+      function renderPlaceShelfChipsV90() {
+        const box = $('placeShelfChips');
+        if (!box) return;
+        const isAdm = !!(session && session.role === 'admin');
+        if ($('placeAdminLockRow')) $('placeAdminLockRow').style.display = isAdm ? 'flex' : 'none';
+        if ($('btnPlaceSrcCustom')) $('btnPlaceSrcCustom').className = 'btn btn-sm ' + (placeShelfSourceV90 === 'custom' ? 'btn-primary' : '');
+        if ($('btnPlaceSrcStore')) $('btnPlaceSrcStore').className = 'btn btn-sm ' + (placeShelfSourceV90 === 'store' ? 'btn-primary' : '');
+
+        const q = ($('placeShelfFilter') && $('placeShelfFilter').value || '').trim();
+        const toks = normTr(q).split(/\s+/).filter(Boolean);
+        const list = (placeShelfSourceV90 === 'custom')
+          ? getAllCustomPlacementCodesV90()
+          : (storeBarcodes || []).filter(x => x && x.code);
+
+        const matches = list.filter(x => {
+          if (!toks.length) return true;
+          const hay = normTr((x.name || '') + ' ' + (x.code || '') + ' ' + (x.group || ''));
+          return toks.every(tk => hay.includes(tk));
+        });
+
+        box.innerHTML = '';
+        if (!matches.length) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px;">' +
+            (placeShelfSourceV90 === 'custom' ? 'Henüz özel yerleştirme kodu yok — "+ Yeni Raf Kaydet" ile ekle veya "Depo Raf / Dolapları" sekmesinden seç.' : 'Eşleşen depo raf/dolap kodu yok.') + '</div>';
+          return;
+        }
+
+        matches.slice(0, 60).forEach(item => {
+          const isSel = placeSelectedShelfV90 && placeSelectedShelfV90.code === item.code && placeSelectedShelfV90.name === item.name;
+          const chip = document.createElement('div');
+          chip.className = 'place-shelf-chip' + (isSel ? ' active' : '');
+          const lblSpan = document.createElement('span');
+          lblSpan.textContent = (item.adminLocked ? '[Sabit] ' : '') + item.name;
+          chip.appendChild(lblSpan);
+
+          if (placeShelfSourceV90 === 'custom' && (!item.adminLocked || isAdm)) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.textContent = '×';
+            delBtn.style.cssText = 'background:rgba(239,68,68,.22);color:#fca5a5;border:none;border-radius:6px;width:20px;height:20px;font-weight:900;cursor:pointer;line-height:1;';
+            delBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (item.adminLocked) {
+                placementLockedCodesV90 = placementLockedCodesV90.filter(x => x.id !== item.id);
+                safeStorageSet('et_v2_placement_locked_v90', JSON.stringify(placementLockedCodesV90));
+                if (!IS_OFFLINE_ONLY) apiPost('savePlacementCodes', { codes: placementLockedCodesV90 }).catch(() => {});
+              } else {
+                placementLocalCodesV90 = placementLocalCodesV90.filter(x => x.id !== item.id);
+                safeStorageSet(PLACE_LOCAL_KEY_V90, JSON.stringify(placementLocalCodesV90));
+              }
+              if (isSel) { placeSelectedShelfV90 = null; renderPlaceShelfStageV90(); }
+              renderPlaceShelfChipsV90();
+              showToast('Raf kodu silindi.');
+            });
+            chip.appendChild(delBtn);
+          }
+
+          chip.addEventListener('click', () => {
+            placeSelectedShelfV90 = item;
+            renderPlaceShelfStageV90();
+            renderPlaceShelfChipsV90();
+            haptic('tick');
+          });
+          box.appendChild(chip);
+        });
+      }
+
+      function applyPlaceViewModeV90(mode) {
+        placeViewModeV90 = mode;
+        if ($('placeTopHalf')) $('placeTopHalf').style.display = (mode === 'shelf') ? 'none' : 'block';
+        if ($('placeBottomHalf')) $('placeBottomHalf').style.display = (mode === 'prod') ? 'none' : 'block';
+        if ($('btnPlaceModeBoth')) $('btnPlaceModeBoth').className = 'btn btn-sm ' + (mode === 'both' ? 'btn-primary' : '');
+        if ($('btnPlaceModeProd')) $('btnPlaceModeProd').className = 'btn btn-sm ' + (mode === 'prod' ? 'btn-primary' : '');
+        if ($('btnPlaceModeShelf')) $('btnPlaceModeShelf').className = 'btn btn-sm ' + (mode === 'shelf' ? 'btn-primary' : '');
+      }
+
+      function runPlaceProductSearchV90() {
+        const inp = $('placeSearchInput');
+        const box = $('placeSearchResults');
+        if (!inp || !box) return;
+        const q = inp.value.trim();
+        if ($('btnPlaceClearSearch')) $('btnPlaceClearSearch').style.display = q ? 'block' : 'none';
+        if (!q) { box.classList.remove('show'); box.innerHTML = ''; return; }
+        const hits = searchCatalog(q, 20);
+        box.innerHTML = '';
+        if (!hits.length) {
+          box.innerHTML = '<div style="padding:10px;text-align:center;color:var(--muted);font-size:12.5px;">Eşleşen ürün bulunamadı.</div>';
+          box.classList.add('show');
+          return;
+        }
+        hits.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'search-item';
+          row.innerHTML =
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="font-weight:800;font-size:13px;">' + escHtml(p.name) + '</div>' +
+              '<div style="font-size:11px;color:var(--muted);">SKU: ' + escHtml(p.sku) + ' • ' + escHtml((p.barcodes && p.barcodes[0]) || p.sku) + '</div>' +
+            '</div>';
+          row.addEventListener('click', () => {
+            placeSelectedProdV90 = p;
+            placeSelectedBcV90 = (p.barcodes && p.barcodes[0]) || p.sku || '';
+            inp.value = p.name;
+            box.classList.remove('show');
+            renderPlaceProdStageV90();
+            haptic('ok');
+          });
+          box.appendChild(row);
+        });
+        box.classList.add('show');
+      }
+
+      if ($('placeSearchInput')) {
+        $('placeSearchInput').addEventListener('input', runPlaceProductSearchV90);
+        $('placeSearchInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const hits = searchCatalog($('placeSearchInput').value.trim(), 5);
+            if (hits.length === 1) {
+              placeSelectedProdV90 = hits[0];
+              placeSelectedBcV90 = (hits[0].barcodes && hits[0].barcodes[0]) || hits[0].sku || '';
+              $('placeSearchResults').classList.remove('show');
+              renderPlaceProdStageV90();
+            }
+          }
+        });
+      }
+      if ($('btnPlaceClearSearch')) {
+        $('btnPlaceClearSearch').addEventListener('click', () => {
+          if ($('placeSearchInput')) $('placeSearchInput').value = '';
+          if ($('placeSearchResults')) { $('placeSearchResults').classList.remove('show'); $('placeSearchResults').innerHTML = ''; }
+          $('btnPlaceClearSearch').style.display = 'none';
+        });
+      }
+      if ($('btnPlaceMic')) {
+        $('btnPlaceMic').addEventListener('click', () => startMicDictationV71('placeSearchInput'));
+      }
+      if ($('btnPlaceModeBoth')) $('btnPlaceModeBoth').addEventListener('click', () => applyPlaceViewModeV90('both'));
+      if ($('btnPlaceModeProd')) $('btnPlaceModeProd').addEventListener('click', () => applyPlaceViewModeV90('prod'));
+      if ($('btnPlaceModeShelf')) $('btnPlaceModeShelf').addEventListener('click', () => applyPlaceViewModeV90('shelf'));
+      if ($('btnPlaceSrcCustom')) $('btnPlaceSrcCustom').addEventListener('click', () => { placeShelfSourceV90 = 'custom'; renderPlaceShelfChipsV90(); });
+      if ($('btnPlaceSrcStore')) $('btnPlaceSrcStore').addEventListener('click', () => { placeShelfSourceV90 = 'store'; renderPlaceShelfChipsV90(); });
+      if ($('placeShelfFilter')) $('placeShelfFilter').addEventListener('input', renderPlaceShelfChipsV90);
+
+      if ($('btnPlaceToggleAddForm')) {
+        $('btnPlaceToggleAddForm').addEventListener('click', () => {
+          const f = $('placeAddForm');
+          if (f) f.style.display = (f.style.display === 'none' || !f.style.display) ? 'block' : 'none';
+        });
+      }
+      if ($('btnPlaceCancelAdd')) $('btnPlaceCancelAdd').addEventListener('click', () => { if ($('placeAddForm')) $('placeAddForm').style.display = 'none'; });
+      if ($('btnPlaceSaveCode')) {
+        $('btnPlaceSaveCode').addEventListener('click', () => {
+          const nm = ($('placeNewName') && $('placeNewName').value || '').trim();
+          const cd = ($('placeNewCode') && $('placeNewCode').value || '').trim();
+          const fmt = ($('placeNewFmt') && $('placeNewFmt').value) || 'QR';
+          if (!nm || !cd) return showToast('Raf adı ve kod değeri zorunludur.');
+          if (blockProfanityIfFound(nm, cd)) return;
+          const isAdm = !!(session && session.role === 'admin');
+          const lockAll = isAdm && !!($('chkPlaceAdminLock') && $('chkPlaceAdminLock').checked);
+          const rec = { id: 'pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: nm, code: cd, format: fmt, group: 'Yerleştirme', adminLocked: lockAll };
+          if (lockAll) {
+            placementLockedCodesV90.unshift(rec);
+            safeStorageSet('et_v2_placement_locked_v90', JSON.stringify(placementLockedCodesV90));
+            if (!IS_OFFLINE_ONLY) apiPost('savePlacementCodes', { codes: placementLockedCodesV90 }).catch(() => {});
+          } else {
+            placementLocalCodesV90.unshift(rec);
+            safeStorageSet(PLACE_LOCAL_KEY_V90, JSON.stringify(placementLocalCodesV90));
+          }
+          placeSelectedShelfV90 = rec;
+          placeShelfSourceV90 = 'custom';
+          if ($('placeNewName')) $('placeNewName').value = '';
+          if ($('placeNewCode')) $('placeNewCode').value = '';
+          if ($('placeAddForm')) $('placeAddForm').style.display = 'none';
+          renderPlaceShelfStageV90();
+          renderPlaceShelfChipsV90();
+          playSound('kaydet'); haptic('ok');
+          showToast(lockAll ? 'Depo geneli yerleştirme kodu kaydedildi.' : 'Yerleştirme kodu kaydedildi.');
+        });
+      }
+
+      if ($('btnPlaceFullscreen')) {
+        $('btnPlaceFullscreen').addEventListener('click', () => {
+          if (!placeSelectedProdV90 && !placeSelectedShelfV90) return showToast('Önce ürün veya raf kodu seç.');
+          const topH = $('placeFsProdHalf');
+          const botH = $('placeFsShelfHalf');
+          topH.innerHTML = ''; botH.innerHTML = '';
+          if (placeSelectedProdV90 && placeSelectedBcV90) {
+            const t1 = document.createElement('div');
+            t1.style.cssText = 'font-size:13px;font-weight:900;text-align:center;margin-bottom:4px;';
+            t1.textContent = placeSelectedProdV90.name;
+            topH.appendChild(t1);
+            topH.appendChild(makeVisualCode(placeSelectedBcV90, 'CODE128', 210));
+            const s1 = document.createElement('div');
+            s1.style.cssText = 'font-size:14px;font-weight:900;letter-spacing:1px;margin-top:4px;';
+            s1.textContent = placeSelectedBcV90;
+            topH.appendChild(s1);
+          } else {
+            topH.innerHTML = '<div style="color:#64748b;font-weight:700;">Ürün seçilmedi</div>';
+          }
+          if (placeSelectedShelfV90 && placeSelectedShelfV90.code) {
+            const fmt = String(placeSelectedShelfV90.format || 'QR').toUpperCase() === 'CODE128' ? 'CODE128' : 'QR';
+            const t2 = document.createElement('div');
+            t2.style.cssText = 'font-size:14px;font-weight:900;text-align:center;margin-bottom:4px;';
+            t2.textContent = placeSelectedShelfV90.name;
+            botH.appendChild(t2);
+            botH.appendChild(makeVisualCode(placeSelectedShelfV90.code, fmt, fmt === 'QR' ? 190 : 210));
+            const s2 = document.createElement('div');
+            s2.style.cssText = 'font-size:13px;font-weight:800;color:#334155;margin-top:4px;';
+            s2.textContent = placeSelectedShelfV90.code;
+            botH.appendChild(s2);
+          } else {
+            botH.innerHTML = '<div style="color:#64748b;font-weight:700;">Raf / dolap seçilmedi</div>';
+          }
+          $('placeFsModal').classList.add('show');
+          if (maxBrightOn && window.AndroidBridge && typeof window.AndroidBridge.setMaxBrightness === 'function') {
+            try { window.AndroidBridge.setMaxBrightness(true); } catch (_) {}
+          }
+        });
+      }
+      if ($('btnClosePlaceFs')) {
+        $('btnClosePlaceFs').addEventListener('click', () => {
+          $('placeFsModal').classList.remove('show');
+          if (window.AndroidBridge && typeof window.AndroidBridge.setMaxBrightness === 'function') {
+            try { window.AndroidBridge.setMaxBrightness(false); } catch (_) {}
+          }
+        });
+      }
+      renderPlaceShelfChipsV90();
+
+      // Hook microphone result for placeSearchInput so voice search auto-triggers catalog search!
+      const _origOnVoiceV90 = window.__onNativeVoiceResult;
+      window.__onNativeVoiceResult = function(targetId, spokenText) {
+        if (targetId === 'placeSearchInput') {
+          if ($('placeSearchInput')) {
+            $('placeSearchInput').value = String(spokenText || '').trim();
+            runPlaceProductSearchV90();
+          }
+          return;
+        }
+        if (typeof _origOnVoiceV90 === 'function') return _origOnVoiceV90(targetId, spokenText);
+      };
+
+      // --- 4) VİDEO KIRPICI & VİDEOYA SES EKLEME (14. BETA MODÜLÜ — NATIVE ANDROID MediaMuxer) ---
+      (function initBetaVideoEditV90() {
+        let selVideo = null;
+        let selAudio = null;
+        let busy = false;
+
+        const fmtMs = (ms) => {
+          const total = Math.max(0, Number(ms) || 0);
+          const sTotal = total / 1000;
+          const m = Math.floor(sTotal / 60);
+          const s = sTotal - m * 60;
+          return String(m).padStart(2, '0') + ':' + s.toFixed(1).padStart(4, '0');
+        };
+
+        const syncVeRanges = () => {
+          const dur = selVideo ? Number(selVideo.durationMs || 0) : 0;
+          let sv = Number(($('veStartRange') && $('veStartRange').value) || 0);
+          let ev = Number(($('veEndRange') && $('veEndRange').value) || 1000);
+          if (sv >= ev - 15) { sv = Math.max(0, ev - 15); if ($('veStartRange')) $('veStartRange').value = String(sv); }
+          const sMs = Math.round((sv / 1000) * dur);
+          const eMs = Math.round((ev / 1000) * dur);
+          if ($('veStartLbl')) $('veStartLbl').textContent = fmtMs(sMs);
+          if ($('veEndLbl')) $('veEndLbl').textContent = fmtMs(eMs);
+          if ($('veDurLbl')) $('veDurLbl').textContent = fmtMs(Math.max(0, eMs - sMs));
+        };
+
+        window.__onNativeVideoPicked = function(jsonStr) {
+          const o = safeJsonParse(jsonStr, null);
+          if (!o || !o.ok) return showToast('Video okunamadı.');
+          selVideo = o;
+          if ($('veThumbBox')) {
+            $('veThumbBox').innerHTML = o.thumbDataUrl
+              ? ('<img src="' + o.thumbDataUrl + '" alt="Video önizleme" />')
+              : '<span style="color:var(--ok);font-weight:800;">Video seçildi</span>';
+          }
+          if ($('veVideoMeta')) {
+            $('veVideoMeta').textContent = (o.name || 'video.mp4') + ' • ' + fmtMs(o.durationMs) + (o.width ? (' • ' + o.width + '×' + o.height) : '');
+          }
+          if ($('veStartRange')) $('veStartRange').value = '0';
+          if ($('veEndRange')) $('veEndRange').value = '1000';
+          syncVeRanges();
+          haptic('ok');
+        };
+
+        window.__onNativeAudioPicked = function(jsonStr) {
+          const o = safeJsonParse(jsonStr, null);
+          if (!o || !o.ok) return showToast('Ses dosyası okunamadı.');
+          selAudio = o;
+          if ($('veAudioMeta')) {
+            $('veAudioMeta').textContent = 'Seçilen ses: ' + (o.name || 'ses') + (o.durationMs ? (' (' + fmtMs(o.durationMs) + ')') : '');
+          }
+          haptic('ok');
+        };
+
+        window.__onNativeVideoProgress = function(pct, msg) {
+          if ($('veProgWrap')) $('veProgWrap').style.display = 'block';
+          if ($('veProgPct')) $('veProgPct').textContent = Math.min(100, Math.max(0, Number(pct) || 0)) + '%';
+          if ($('veProgMsg')) $('veProgMsg').textContent = String(msg || 'İşleniyor...');
+          if ($('veProgFill')) $('veProgFill').style.width = Math.min(100, Math.max(4, Number(pct) || 0)) + '%';
+        };
+
+        window.__onNativeVideoDone = function(jsonStr) {
+          busy = false;
+          if ($('btnVeProcess')) { $('btnVeProcess').disabled = false; $('btnVeProcess').textContent = 'Videoyu İşle & Kaydet (.mp4)'; }
+          const o = safeJsonParse(jsonStr, null);
+          if (o && o.ok) {
+            if ($('veProgPct')) $('veProgPct').textContent = '100%';
+            if ($('veProgMsg')) $('veProgMsg').textContent = 'Kaydedildi: ' + (o.displayPath || o.fileName);
+            if ($('veProgFill')) $('veProgFill').style.width = '100%';
+            playSound('kaydet'); haptic('ok');
+            showToast('Video kaydedildi: ' + (o.fileName || 'video.mp4'));
+          } else {
+            if ($('veProgWrap')) $('veProgWrap').style.display = 'none';
+            playSound('hata');
+            showToast((o && o.error) || 'Video işlenemedi.');
+          }
+        };
+
+        if ($('btnVePickVideo')) {
+          $('btnVePickVideo').addEventListener('click', () => {
+            if (window.AndroidBridge && typeof window.AndroidBridge.pickVideoForEditor === 'function') {
+              window.AndroidBridge.pickVideoForEditor();
+            } else {
+              showToast('Video Kırpıcı için yeni v90 Android APK kurulu olmalıdır.');
+            }
+          });
+        }
+        if ($('btnVePickAudio')) {
+          $('btnVePickAudio').addEventListener('click', () => {
+            if (window.AndroidBridge && typeof window.AndroidBridge.pickAudioForVideoEditor === 'function') {
+              window.AndroidBridge.pickAudioForVideoEditor();
+            } else {
+              showToast('Harici ses seçimi için yeni v90 Android APK kurulu olmalıdır.');
+            }
+          });
+        }
+        if ($('veAudioModeSel')) {
+          $('veAudioModeSel').addEventListener('change', () => {
+            if ($('veExtAudioWrap')) $('veExtAudioWrap').style.display = ($('veAudioModeSel').value === 'replace') ? 'block' : 'none';
+          });
+        }
+        ['veStartRange', 'veEndRange'].forEach(id => { if ($(id)) $(id).addEventListener('input', syncVeRanges); });
+
+        if ($('btnVeProcess')) {
+          $('btnVeProcess').addEventListener('click', () => {
+            if (busy) return;
+            if (!(window.AndroidBridge && typeof window.AndroidBridge.processVideoTrimMix === 'function')) {
+              return showToast('Bu özellik için yeni v90 Android APK kurulu olmalıdır.');
+            }
+            if (!selVideo || !selVideo.uriStr) return showToast('Önce bir video seç.');
+            const mode = ($('veAudioModeSel') && $('veAudioModeSel').value) || 'keep';
+            if (mode === 'replace' && (!selAudio || !selAudio.uriStr)) {
+              return showToast('Yeni ses eklemek için önce ses dosyası seç.');
+            }
+            const dur = Number(selVideo.durationMs || 0);
+            const sMs = Math.round((Number($('veStartRange').value || 0) / 1000) * dur);
+            const eMs = Math.round((Number($('veEndRange').value || 1000) / 1000) * dur);
+            if (eMs - sMs < 400) return showToast('En az 0.5 saniyelik bir video aralığı seç.');
+            busy = true;
+            $('btnVeProcess').disabled = true;
+            $('btnVeProcess').textContent = 'İşleniyor...';
+            window.__onNativeVideoProgress(5, 'Başlatılıyor...');
+            const baseNm = String(selVideo.name || 'Video').replace(/\.[^.]+$/, '');
+            window.AndroidBridge.processVideoTrimMix(
+              selVideo.uriStr,
+              sMs,
+              eMs,
+              mode,
+              (mode === 'replace' && selAudio) ? selAudio.uriStr : '',
+              baseNm
+            );
+          });
+        }
       })();
 
       try { applyFeatureFlagsUI(); applyPanelCustomColors(); renderPanelColorPickerUI(); } catch (_) {}

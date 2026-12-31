@@ -10,7 +10,14 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.media.AudioFormat
+import android.media.AudioRecord
 import android.media.MediaPlayer
+import android.media.MediaRecorder
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -79,6 +86,10 @@ class MainActivity : AppCompatActivity() {
     private var pedoRunning: Boolean = false
     private var pedoGravity: Float = 9.81f
     private var pedoLastStepMs: Long = 0L
+    @Volatile private var dbMeterRunning: Boolean = false
+    private var dbAudioRecord: AudioRecord? = null
+    private var dbMeterThread: Thread? = null
+    @Volatile private var videoJobRunning: Boolean = false
 
     @Volatile
     private var isCheckingOrUpdating: Boolean = false
@@ -151,6 +162,45 @@ class MainActivity : AppCompatActivity() {
             pendingCameraPhotoUri = null
             cb.onReceiveValue(if (uris.isNotEmpty()) uris.toTypedArray() else null)
         }
+
+    private val videoPickLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+            if (res.resultCode == RESULT_OK) {
+                val uri = res.data?.data ?: return@registerForActivityResult
+                try {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (_: Exception) {}
+                Thread {
+                    val info = NativeVideoHelper.inspectVideo(this, uri).toString()
+                    runOnUiThread {
+                        if (this::webView.isInitialized) {
+                            val q = JSONObject.quote(info)
+                            webView.evaluateJavascript("if(window.__onNativeVideoPicked) window.__onNativeVideoPicked($q);", null)
+                        }
+                    }
+                }.start()
+            }
+        }
+
+    private val audioPickLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+            if (res.resultCode == RESULT_OK) {
+                val uri = res.data?.data ?: return@registerForActivityResult
+                try {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (_: Exception) {}
+                Thread {
+                    val info = NativeVideoHelper.inspectAudio(this, uri).toString()
+                    runOnUiThread {
+                        if (this::webView.isInitialized) {
+                            val q = JSONObject.quote(info)
+                            webView.evaluateJavascript("if(window.__onNativeAudioPicked) window.__onNativeAudioPicked($q);", null)
+                        }
+                    }
+                }.start()
+            }
+        }
+
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -337,6 +387,7 @@ class MainActivity : AppCompatActivity() {
             mlKitTextRecognizer = null
         } catch (_: Exception) {}
         try { NativeTesseractHelper.release() } catch (_: Exception) {}
+        try { stopNativeDecibelInternal() } catch (_: Exception) {}
         try { stopNativePedometerInternal() } catch (_: Exception) {}
         try { NativePaddleOcrHelper.release() } catch (_: Exception) {}
         super.onDestroy()
@@ -403,6 +454,183 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {}
         pedoListener = null
         pedoRunning = false
+    }
+
+
+    private fun startNativeDecibelInternal(): Boolean {
+        if (dbMeterRunning) return true
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            permReqStartedMs = System.currentTimeMillis()
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 105)
+            return false
+        }
+        return try {
+            val sr = 16000
+            val minBuf = AudioRecord.getMinBufferSize(sr, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            val bufSize = maxOf(minBuf, 2048)
+            @SuppressLint("MissingPermission")
+            val ar = AudioRecord(
+                MediaRecorder.AudioSource.MIC,
+                sr,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+                bufSize
+            )
+            if (ar.state != AudioRecord.STATE_INITIALIZED) {
+                try { ar.release() } catch (_: Exception) {}
+                return false
+            }
+            dbAudioRecord = ar
+            dbMeterRunning = true
+            ar.startRecording()
+            val th = Thread {
+                val samples = ShortArray(1024)
+                var smoothDb = 35.0
+                var lastEmit = 0L
+                try {
+                    while (dbMeterRunning) {
+                        val read = ar.read(samples, 0, samples.size)
+                        if (read > 0) {
+                            var sq = 0.0
+                            for (i in 0 until read) {
+                                val v = samples[i].toDouble() / 32768.0
+                                sq += v * v
+                            }
+                            val rms = kotlin.math.sqrt(sq / read)
+                            val instDb = if (rms > 0.00001) (20.0 * kotlin.math.log10(rms) + 96.0) else 22.0
+                            smoothDb = smoothDb * 0.65 + instDb.coerceIn(18.0, 118.0) * 0.35
+                            val now = System.currentTimeMillis()
+                            if (now - lastEmit >= 85L) {
+                                lastEmit = now
+                                val outDb = kotlin.math.round(smoothDb).toInt()
+                                runOnUiThread {
+                                    if (this::webView.isInitialized && dbMeterRunning) {
+                                        webView.evaluateJavascript(
+                                            "if(window.__onNativeDecibelLevel) window.__onNativeDecibelLevel($outDb);",
+                                            null
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            Thread.sleep(25L)
+                        }
+                    }
+                } catch (_: Exception) {
+                } finally {
+                    try { ar.stop() } catch (_: Exception) {}
+                    try { ar.release() } catch (_: Exception) {}
+                }
+            }
+            dbMeterThread = th
+            th.start()
+            true
+        } catch (_: Exception) {
+            stopNativeDecibelInternal()
+            false
+        }
+    }
+
+    private fun stopNativeDecibelInternal() {
+        dbMeterRunning = false
+        try { dbAudioRecord?.stop() } catch (_: Exception) {}
+        try { dbAudioRecord?.release() } catch (_: Exception) {}
+        dbAudioRecord = null
+        dbMeterThread = null
+    }
+
+    private fun createMinimalDarkCoverJpegBytes(): ByteArray {
+        val sz = 512
+        val bmp = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawColor(Color.parseColor("#090D16"))
+        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#1E293B")
+            style = Paint.Style.STROKE
+            strokeWidth = 4f
+        }
+        c.drawRoundRect(RectF(36f, 36f, sz - 36f, sz - 36f), 44f, 44f, ringPaint)
+        val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#38BDF8")
+            style = Paint.Style.FILL
+        }
+        val heights = intArrayOf(58, 120, 196, 148, 224, 148, 196, 120, 58)
+        val barW = 18f
+        val gap = 16f
+        val totalW = heights.size * barW + (heights.size - 1) * gap
+        var x = (sz - totalW) / 2f
+        for (h in heights) {
+            val top = (sz - h) / 2f
+            c.drawRoundRect(RectF(x, top, x + barW, top + h), 9f, 9f, barPaint)
+            x += barW + gap
+        }
+        val baos = java.io.ByteArrayOutputStream()
+        bmp.compress(Bitmap.CompressFormat.JPEG, 88, baos)
+        bmp.recycle()
+        return baos.toByteArray()
+    }
+
+    private fun ensureMinimalAudioCoverInSeslerFolder() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val rel = Environment.DIRECTORY_DOWNLOADS + "/ElTerminali/Sesler/"
+                val proj = arrayOf(MediaStore.Downloads._ID)
+                val sel = "${MediaStore.Downloads.DISPLAY_NAME}=? AND ${MediaStore.Downloads.RELATIVE_PATH}=?"
+                val exists = contentResolver.query(
+                    MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    proj,
+                    sel,
+                    arrayOf("AlbumArt.jpg", rel),
+                    null
+                )?.use { it.moveToFirst() } ?: false
+                if (!exists) {
+                    val cv = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, "AlbumArt.jpg")
+                        put(MediaStore.Downloads.MIME_TYPE, "image/jpeg")
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/ElTerminali/Sesler")
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
+                    if (uri != null) {
+                        contentResolver.openOutputStream(uri)?.use { it.write(createMinimalDarkCoverJpegBytes()) }
+                    }
+                }
+            } else {
+                val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "ElTerminali/Sesler").apply { mkdirs() }
+                val cover = File(dir, "AlbumArt.jpg")
+                if (!cover.exists()) {
+                    FileOutputStream(cover).use { it.write(createMinimalDarkCoverJpegBytes()) }
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun saveTempFileToDownloads(tempFile: File, finalName: String, mimeType: String): Pair<Uri?, String> {
+        val safeName = finalName.replace(Regex("[^A-Za-z0-9._\-ğüşöçıİĞÜŞÖÇ ]"), "_")
+        val displayPath = "İndirilenler/ElTerminali/$safeName"
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val cv = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                    put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/ElTerminali")
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
+                if (uri != null) {
+                    contentResolver.openOutputStream(uri)?.use { os ->
+                        tempFile.inputStream().use { ins -> ins.copyTo(os) }
+                    }
+                }
+                Pair(uri, displayPath)
+            } else {
+                val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "ElTerminali").apply { mkdirs() }
+                val outF = File(dir, safeName)
+                tempFile.copyTo(outF, overwrite = true)
+                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", outF)
+                Pair(uri, displayPath)
+            }
+        } catch (_: Exception) {
+            Pair(null, displayPath)
+        }
     }
 
     private fun isTrustedOriginUri(uri: Uri?): Boolean {
@@ -499,6 +727,19 @@ class MainActivity : AppCompatActivity() {
                 openAppDetailsSettings("İzinler → Mikrofon iznini açıp geri dönün")
             } else {
                 Toast.makeText(this, "Sesle yazma için mikrofon izni gerekli", Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+        if (requestCode == 105) {
+            if (granted) {
+                val started = startNativeDecibelInternal()
+                if (started && this::webView.isInitialized) {
+                    webView.evaluateJavascript("if(window.__onNativeDecibelState) window.__onNativeDecibelState(true);", null)
+                }
+            } else if (elapsed < 450L) {
+                openAppDetailsSettings("İzinler → Mikrofon iznini açıp geri dönün")
+            } else {
+                Toast.makeText(this, "Desibel ölçümü için mikrofon izni gerekli", Toast.LENGTH_SHORT).show()
             }
             return
         }
@@ -897,10 +1138,12 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 88)
+                put("bridgeVer", 90)
                 put("hasNativeTesseract", true)
                 put("hasNativePaddle", true)
                 put("hasNativePedometer", true)
+                put("hasNativeDecibel", true)
+                put("hasNativeVideoEditor", true)
                 put("hasUpdater", true)
                 put("hasVoice", true)
                 put("hasHybridOcr", true)
@@ -958,6 +1201,134 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun resetNativePedometer() {
             setPedoTodaySteps(0)
+        }
+        @JavascriptInterface
+        fun startNativeDecibelMeter(): Boolean {
+            return startNativeDecibelInternal()
+        }
+
+        @JavascriptInterface
+        fun stopNativeDecibelMeter() {
+            stopNativeDecibelInternal()
+        }
+
+        @JavascriptInterface
+        fun isNativeDecibelRunning(): Boolean {
+            return dbMeterRunning
+        }
+
+        @JavascriptInterface
+        fun pickVideoForEditor() {
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "video/*"
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                    }
+                    videoPickLauncher.launch(i)
+                } catch (_: Exception) {
+                    try {
+                        val i2 = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            type = "video/*"
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                        }
+                        videoPickLauncher.launch(i2)
+                    } catch (_: Exception) {
+                        Toast.makeText(this@MainActivity, "Video seçici açılamadı", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun pickAudioForVideoEditor() {
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "audio/*"
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                    }
+                    audioPickLauncher.launch(i)
+                } catch (_: Exception) {
+                    try {
+                        val i2 = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            type = "audio/*"
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                        }
+                        audioPickLauncher.launch(i2)
+                    } catch (_: Exception) {
+                        Toast.makeText(this@MainActivity, "Ses seçici açılamadı", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun processVideoTrimMix(
+            videoUriStr: String,
+            startMs: Long,
+            endMs: Long,
+            audioMode: String,
+            audioUriStr: String,
+            outBaseName: String
+        ) {
+            if (videoJobRunning) return
+            videoJobRunning = true
+            Thread {
+                val tmpOut = File(cacheDir, "et_vid_out_${System.currentTimeMillis()}.mp4")
+                try {
+                    val vUri = Uri.parse(videoUriStr)
+                    val aUri = if (audioUriStr.isNotBlank()) Uri.parse(audioUriStr) else null
+                    val emitProg: (Int, String) -> Unit = { pct, msg ->
+                        runOnUiThread {
+                            if (this@MainActivity::webView.isInitialized) {
+                                val qm = JSONObject.quote(msg)
+                                webView.evaluateJavascript("if(window.__onNativeVideoProgress) window.__onNativeVideoProgress($pct, $qm);", null)
+                            }
+                        }
+                    }
+                    val (ok, msg) = NativeVideoHelper.trimAndMixVideo(
+                        this@MainActivity, vUri, startMs, endMs, audioMode, aUri, tmpOut, emitProg
+                    )
+                    if (!ok || !tmpOut.exists() || tmpOut.length() < 100L) {
+                        val errJson = JSONObject().apply { put("ok", false); put("error", msg) }.toString()
+                        runOnUiThread {
+                            val qe = JSONObject.quote(errJson)
+                            webView.evaluateJavascript("if(window.__onNativeVideoDone) window.__onNativeVideoDone($qe);", null)
+                        }
+                        return@Thread
+                    }
+                    val cleanBase = outBaseName.ifBlank { "Video" }.replace(Regex("[^A-Za-z0-9._\-ğüşöçıİĞÜŞÖÇ ]"), "_").take(45)
+                    val finalFileName = "${cleanBase}_duzenli_${System.currentTimeMillis() % 10000}.mp4"
+                    val (savedUri, displayPath) = saveTempFileToDownloads(tmpOut, finalFileName, "video/mp4")
+                    val info = JSONObject().apply {
+                        put("ok", savedUri != null)
+                        put("fileName", finalFileName)
+                        put("displayPath", displayPath)
+                        put("uriStr", savedUri?.toString() ?: "")
+                        put("mimeType", "video/mp4")
+                        if (savedUri == null) put("error", "Video İndirilenler klasörüne yazılamadı.")
+                    }.toString()
+                    runOnUiThread {
+                        val qInfo = JSONObject.quote(info)
+                        if (savedUri != null) {
+                            webView.evaluateJavascript("if(window.__onNativeFileSaved) window.__onNativeFileSaved($qInfo);", null)
+                        }
+                        webView.evaluateJavascript("if(window.__onNativeVideoDone) window.__onNativeVideoDone($qInfo);", null)
+                    }
+                } catch (e: Exception) {
+                    val errJson = JSONObject().apply { put("ok", false); put("error", e.message ?: "Hata") }.toString()
+                    runOnUiThread {
+                        val qe = JSONObject.quote(errJson)
+                        webView.evaluateJavascript("if(window.__onNativeVideoDone) window.__onNativeVideoDone($qe);", null)
+                    }
+                } finally {
+                    try { tmpOut.delete() } catch (_: Exception) {}
+                    videoJobRunning = false
+                }
+            }.start()
         }
 
         @JavascriptInterface
@@ -1308,14 +1679,22 @@ class MainActivity : AppCompatActivity() {
                 val bytes = Base64.decode(base64Data, Base64.DEFAULT)
                 val safeName = filename.replace(Regex("[^A-Za-z0-9._\\-ğüşöçıİĞÜŞÖÇ ]"), "_")
                 val effMime = mimeType.ifBlank { "application/octet-stream" }
+                val isAudioFile = effMime.startsWith("audio/", ignoreCase = true) ||
+                    safeName.endsWith(".wav", ignoreCase = true) ||
+                    safeName.endsWith(".mp3", ignoreCase = true) ||
+                    safeName.endsWith(".m4a", ignoreCase = true) ||
+                    safeName.endsWith(".ogg", ignoreCase = true)
+                val subFolder = if (isAudioFile) "ElTerminali/Sesler" else "ElTerminali"
+                if (isAudioFile) ensureMinimalAudioCoverInSeslerFolder()
+
                 var savedUri: Uri? = null
-                val displayPath = "İndirilenler/ElTerminali/$safeName"
+                val displayPath = "İndirilenler/$subFolder/$safeName"
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     val cv = ContentValues().apply {
                         put(MediaStore.Downloads.DISPLAY_NAME, safeName)
                         put(MediaStore.Downloads.MIME_TYPE, effMime)
-                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/ElTerminali")
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + subFolder)
                     }
                     val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)
                     if (uri != null) {
@@ -1324,7 +1703,7 @@ class MainActivity : AppCompatActivity() {
                         if (shareAfter) shareUris(listOf(uri), effMime, safeName, "")
                     }
                 } else {
-                    val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "ElTerminali").apply { mkdirs() }
+                    val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), subFolder).apply { mkdirs() }
                     val f = File(dir, safeName)
                     FileOutputStream(f).use { it.write(bytes) }
                     val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fileprovider", f)

@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2027.01.01.89",
-  "shortVer": "v89",
-  "notes": "v89 hızlı düzeltme: sync sırasında oluşan detectDeviceModelStr tanımlı değil hatası giderildi (getDeviceModelLabel bağlandı)."
+  "build": "2027.01.01.90",
+  "shortVer": "v90",
+  "notes": "v90: Yeni Ürün Yerleştirme BETA (üstte ürün barkodu + altta özel kayıtlı raf/dolap çift barkod ekranı & tam ekran odak), Desibel Ölçer yerel Android mikrofon düzeltmesi, Açı Ölçer canlı Kamera İletkisi (3 noktalı sürüklenebilir açı kolu + flaş + dondur), Ses Kırpıcı için ayrı Sesler klasörü ve sade siyah kapak, ve yeni Video Kırpıcı & Videoya Ses Ekleme BETA (MP4)."
 }
