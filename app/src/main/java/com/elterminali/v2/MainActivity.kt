@@ -20,6 +20,10 @@ import android.os.Environment
 import android.os.PowerManager
 import android.provider.AlarmClock
 import android.provider.MediaStore
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -70,6 +74,11 @@ class MainActivity : AppCompatActivity() {
     private var activeSpeechRecognizer: SpeechRecognizer? = null
     private var permReqStartedMs: Long = 0L
     private var mlKitTextRecognizer: TextRecognizer? = null
+    private var pedoSensorMgr: SensorManager? = null
+    private var pedoListener: SensorEventListener? = null
+    private var pedoRunning: Boolean = false
+    private var pedoGravity: Float = 9.81f
+    private var pedoLastStepMs: Long = 0L
 
     @Volatile
     private var isCheckingOrUpdating: Boolean = false
@@ -328,8 +337,72 @@ class MainActivity : AppCompatActivity() {
             mlKitTextRecognizer = null
         } catch (_: Exception) {}
         try { NativeTesseractHelper.release() } catch (_: Exception) {}
+        try { stopNativePedometerInternal() } catch (_: Exception) {}
         try { NativePaddleOcrHelper.release() } catch (_: Exception) {}
         super.onDestroy()
+    }
+
+
+    private fun pedoPrefs() = getSharedPreferences("et_v2_pedometer_v88", Context.MODE_PRIVATE)
+
+    private fun getPedoTodayKey(): String = RksDataStore.todayTrDateKey(this)
+
+    private fun getPedoTodaySteps(): Int {
+        val k = getPedoTodayKey()
+        return pedoPrefs().getInt("steps_$k", 0)
+    }
+
+    private fun setPedoTodaySteps(steps: Int) {
+        val k = getPedoTodayKey()
+        pedoPrefs().edit().putInt("steps_$k", maxOf(0, steps)).apply()
+    }
+
+    private fun startNativePedometerInternal(): Boolean {
+        if (pedoRunning) return true
+        val sm = getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return false
+        val accel = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return false
+        pedoSensorMgr = sm
+        pedoGravity = 9.81f
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent?) {
+                val vals = event?.values ?: return
+                if (vals.size < 3) return
+                val mag = kotlin.math.sqrt(
+                    (vals[0] * vals[0] + vals[1] * vals[1] + vals[2] * vals[2]).toDouble()
+                ).toFloat()
+                pedoGravity = pedoGravity * 0.88f + mag * 0.12f
+                val delta = mag - pedoGravity
+                val now = System.currentTimeMillis()
+                if (delta > 1.75f && (now - pedoLastStepMs) > 310L) {
+                    pedoLastStepMs = now
+                    val next = getPedoTodaySteps() + 1
+                    setPedoTodaySteps(next)
+                    val dateKey = getPedoTodayKey()
+                    runOnUiThread {
+                        try {
+                            webView.evaluateJavascript(
+                                "if(window.__onNativePedometerStep) window.__onNativePedometerStep($next, ${JSONObject.quote(dateKey)});",
+                                null
+                            )
+                        } catch (_: Exception) {}
+                    }
+                }
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        pedoListener = listener
+        val ok = sm.registerListener(listener, accel, SensorManager.SENSOR_DELAY_GAME)
+        pedoRunning = ok
+        return ok
+    }
+
+    private fun stopNativePedometerInternal() {
+        try {
+            val l = pedoListener
+            if (l != null) pedoSensorMgr?.unregisterListener(l)
+        } catch (_: Exception) {}
+        pedoListener = null
+        pedoRunning = false
     }
 
     private fun isTrustedOriginUri(uri: Uri?): Boolean {
@@ -824,9 +897,10 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 87)
+                put("bridgeVer", 88)
                 put("hasNativeTesseract", true)
                 put("hasNativePaddle", true)
+                put("hasNativePedometer", true)
                 put("hasUpdater", true)
                 put("hasVoice", true)
                 put("hasHybridOcr", true)
@@ -857,7 +931,33 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun syncQuickShortcuts(jsonStr: String) {
             RksDataStore.saveQuickShortcutsJson(this@MainActivity, jsonStr)
-            ShortcutsWidgetProvider.refreshAll(this@MainActivity)
+            runOnUiThread {
+                try { ShortcutsWidgetProvider.refreshAll(this@MainActivity) } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun startNativePedometer(): Boolean {
+            return startNativePedometerInternal()
+        }
+
+        @JavascriptInterface
+        fun stopNativePedometer() {
+            stopNativePedometerInternal()
+        }
+
+        @JavascriptInterface
+        fun getNativePedometerJson(): String {
+            return JSONObject().apply {
+                put("steps", getPedoTodaySteps())
+                put("running", pedoRunning)
+                put("dateKey", getPedoTodayKey())
+            }.toString()
+        }
+
+        @JavascriptInterface
+        fun resetNativePedometer() {
+            setPedoTodaySteps(0)
         }
 
         @JavascriptInterface

@@ -5,12 +5,12 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_bg"
-    android:padding="9dp">
+    android:padding="8dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="34dp"
-        android:layout_marginBottom="6dp"
+        android:layout_height="32dp"
+        android:layout_marginBottom="5dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -21,7 +21,7 @@
             android:layout_weight="1.15"
             android:text="Hızlı Başlat (0/10)"
             android:textColor="#94A3B8"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:includeFontPadding="false"
             android:maxLines="1"
@@ -40,11 +40,11 @@
             android:includeFontPadding="false"
             android:singleLine="true"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9.5sp"
-            android:autoSizeMaxTextSize="12.5sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMaxTextSize="12sp"
             android:text="OKUT"
             android:textColor="#FFFFFF"
-            android:textSize="12sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <ImageView
@@ -54,7 +54,7 @@
             android:layout_weight="0.50"
             android:layout_marginStart="5dp"
             android:background="@drawable/widget_mic_btn"
-            android:padding="7dp"
+            android:padding="6dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_widget_mic"
             android:contentDescription="Mikrofon" />
@@ -86,17 +86,19 @@
             android:layout_weight="1"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingRight="6dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMinTextSize="8sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 1"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
@@ -107,17 +109,19 @@
             android:layout_marginStart="4dp"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingRight="6dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMinTextSize="8sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 2"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -126,7 +130,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="3dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -137,17 +141,19 @@
             android:layout_weight="1"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingRight="6dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMinTextSize="8sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 3"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
@@ -158,17 +164,19 @@
             android:layout_marginStart="4dp"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingRight="6dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMinTextSize="8sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 4"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -177,7 +185,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="3dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -188,17 +196,19 @@
             android:layout_weight="1"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingRight="6dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMinTextSize="8sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 5"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
@@ -209,17 +219,19 @@
             android:layout_marginStart="4dp"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingRight="6dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMinTextSize="8sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 6"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -228,7 +240,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="3dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -239,17 +251,19 @@
             android:layout_weight="1"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingRight="6dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMinTextSize="8sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 7"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
@@ -260,17 +274,19 @@
             android:layout_marginStart="4dp"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingRight="6dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMinTextSize="8sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 8"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -279,7 +295,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="3dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -290,17 +306,19 @@
             android:layout_weight="1"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingRight="6dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMinTextSize="8sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 9"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
@@ -311,17 +329,19 @@
             android:layout_marginStart="4dp"
             android:background="@drawable/widget_shortcut_chip"
             android:gravity="center"
-            android:paddingLeft="6dp"
-            android:paddingRight="6dp"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
             android:includeFontPadding="false"
             android:singleLine="true"
             android:ellipsize="end"
             android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="9sp"
+            android:autoSizeMinTextSize="8sp"
             android:autoSizeMaxTextSize="12sp"
             android:text="Kısayol 10"
             android:textColor="#E2E8F0"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
