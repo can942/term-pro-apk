@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2027.01.01.88",
-  "shortVer": "v88",
-  "notes": "v88 (20 Maddelik Büyük Paket): İmha kolay katalog sabitleme, Admin kilitli sorumlu isimleri, hızlı arşiv & Calibri 11 yazı stili, gramaj korumalı sesli ekleme/komutlar, büyük Kısayollar sekmesi, Son Girişler kesin düzeltme, 10 kısayol widget düzeltmesi, Kroki isim/otomatik yazı + akıcı taşıma/döndürme, Görev Kontrolü Yeni/Temizle, Dönüştürücü Şeffaf PNG & GIF ve 7 yeni Admin BETA kontrollü araç (Hesap Makinesi, Desibel, Açı Ölçer, Kolaj, Kronometre/Sayaç, Ses Kırpıcı, Adımsayar)."
+  "build": "2027.01.01.89",
+  "shortVer": "v89",
+  "notes": "v89 hızlı düzeltme: sync sırasında oluşan detectDeviceModelStr tanımlı değil hatası giderildi (getDeviceModelLabel bağlandı)."
 }

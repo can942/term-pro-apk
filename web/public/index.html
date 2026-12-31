@@ -25,7 +25,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
-  <script src="./sync-config.js?v=2027010188"></script>
+  <script src="./sync-config.js?v=2027010189"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -8028,7 +8028,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2027.01.01.88');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2027.01.01.89');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -15678,7 +15678,7 @@
         if (!silent) { setSyncDot('loading'); showLiveStatus('Eşitleniyor...', 'loading', 0); }
         await flushQueue();
         try {
-          const data = await apiPost('sync', { deviceModel: detectDeviceModelStr() });
+          const data = await apiPost('sync', { deviceModel: (typeof getDeviceModelLabel === 'function' ? getDeviceModelLabel() : '') });
           if (data && data.ok) {
             lastSyncMs = Date.now();
             setSyncDot('ok');
