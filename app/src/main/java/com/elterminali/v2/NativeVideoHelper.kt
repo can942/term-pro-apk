@@ -16,7 +16,6 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
 object NativeVideoHelper {
 
@@ -111,10 +110,6 @@ object NativeVideoHelper {
         return m == "audio/mp4a-latm" || m == "audio/aac"
     }
 
-    /**
-     * Decodes any audio file (.wav, .mp3, .ogg, .flac, etc.) into an AAC-LC M4A temporary file
-     * so MediaMuxer can mux it seamlessly into MP4 on all Android versions.
-     */
     private fun transcodeAudioToAacM4a(
         ctx: Context,
         audioUri: Uri,
@@ -123,9 +118,9 @@ object NativeVideoHelper {
         onProgress: (Int, String) -> Unit
     ): Boolean {
         val extractor = MediaExtractor()
-        var decoder: MediaCodec? = null
-        var encoder: MediaCodec? = null
-        var muxer: MediaMuxer? = null
+        var decoderRef: MediaCodec? = null
+        var encoderRef: MediaCodec? = null
+        var muxerRef: MediaMuxer? = null
         try {
             extractor.setDataSource(ctx, audioUri, null)
             val aTrack = findTrack(extractor, "audio/")
@@ -136,17 +131,18 @@ object NativeVideoHelper {
             val sampleRate = if (inFormat.containsKey(MediaFormat.KEY_SAMPLE_RATE)) inFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE) else 44100
             val channelCount = if (inFormat.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) minOf(2, maxOf(1, inFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT))) else 2
 
-            // Create AAC-LC encoder
             val encFormat = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, sampleRate, channelCount).apply {
                 setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
                 setInteger(MediaFormat.KEY_BIT_RATE, 128_000)
                 setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 65536)
             }
-            encoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
-            encoder.configure(encFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-            encoder.start()
+            val enc = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
+            encoderRef = enc
+            enc.configure(encFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            enc.start()
 
-            muxer = MediaMuxer(tempM4aFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            val mx = MediaMuxer(tempM4aFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            muxerRef = mx
             var muxTrack = -1
             var muxStarted = false
             val encInfo = MediaCodec.BufferInfo()
@@ -155,26 +151,26 @@ object NativeVideoHelper {
 
             fun drainEncoder(eos: Boolean) {
                 while (true) {
-                    val outIdx = encoder.dequeueOutputBuffer(encInfo, if (eos) 10_000L else 0L)
+                    val outIdx = enc.dequeueOutputBuffer(encInfo, if (eos) 10_000L else 0L)
                     when {
                         outIdx == MediaCodec.INFO_TRY_AGAIN_LATER -> {
                             if (!eos) return
                         }
                         outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                             if (!muxStarted) {
-                                muxTrack = muxer.addTrack(encoder.outputFormat)
-                                muxer.start()
+                                muxTrack = mx.addTrack(enc.outputFormat)
+                                mx.start()
                                 muxStarted = true
                             }
                         }
                         outIdx >= 0 -> {
-                            val outBuf = encoder.getOutputBuffer(outIdx)
+                            val outBuf = enc.getOutputBuffer(outIdx)
                             if (outBuf != null && (encInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0 && encInfo.size > 0 && muxStarted) {
                                 outBuf.position(encInfo.offset)
                                 outBuf.limit(encInfo.offset + encInfo.size)
-                                muxer.writeSampleData(muxTrack, outBuf, encInfo)
+                                mx.writeSampleData(muxTrack, outBuf, encInfo)
                             }
-                            encoder.releaseOutputBuffer(outIdx, false)
+                            enc.releaseOutputBuffer(outIdx, false)
                             if ((encInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) return
                         }
                     }
@@ -184,14 +180,14 @@ object NativeVideoHelper {
             fun feedPcmToEncoder(pcmBytes: ByteArray, length: Int) {
                 var offset = 0
                 while (offset < length) {
-                    val inIdx = encoder.dequeueInputBuffer(15_000L)
+                    val inIdx = enc.dequeueInputBuffer(15_000L)
                     if (inIdx >= 0) {
-                        val dst = encoder.getInputBuffer(inIdx) ?: continue
+                        val dst = enc.getInputBuffer(inIdx) ?: continue
                         dst.clear()
                         val chunk = minOf(dst.remaining(), length - offset)
                         dst.put(pcmBytes, offset, chunk)
                         val ptsUs = (totalPcmBytesWritten * 1_000_000L) / (sampleRate.toLong() * bytesPerSampleFrame.toLong())
-                        encoder.queueInputBuffer(inIdx, 0, chunk, ptsUs, 0)
+                        enc.queueInputBuffer(inIdx, 0, chunk, ptsUs, 0)
                         totalPcmBytesWritten += chunk
                         offset += chunk
                     }
@@ -200,7 +196,6 @@ object NativeVideoHelper {
             }
 
             if (inMime == MediaFormat.MIMETYPE_AUDIO_RAW) {
-                // Direct raw PCM / WAV stream!
                 val rawBuf = ByteBuffer.allocate(32768)
                 val tmpArr = ByteArray(32768)
                 while (true) {
@@ -217,32 +212,34 @@ object NativeVideoHelper {
                     onProgress(pct, "Ses kodlanıyor (AAC)...")
                 }
             } else {
-                // Decode compressed audio (mp3, ogg, flac, etc.) -> PCM -> AAC
-                decoder = MediaCodec.createDecoderByType(inMime)
-                decoder.configure(inFormat, null, null, 0)
-                decoder.start()
+                val dec = MediaCodec.createDecoderByType(inMime)
+                decoderRef = dec
+                dec.configure(inFormat, null, null, 0)
+                dec.start()
                 val decInfo = MediaCodec.BufferInfo()
                 var decInDone = false
                 var decOutDone = false
                 while (!decOutDone) {
                     if (!decInDone) {
-                        val inIdx = decoder.dequeueInputBuffer(10_000L)
+                        val inIdx = dec.dequeueInputBuffer(10_000L)
                         if (inIdx >= 0) {
-                            val inBuf = decoder.getInputBuffer(inIdx)!!
-                            val sampleSize = extractor.readSampleData(inBuf, 0)
-                            val sampleTime = extractor.sampleTime
-                            if (sampleSize < 0 || sampleTime > maxDurationUs + 250_000L) {
-                                decoder.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                                decInDone = true
-                            } else {
-                                decoder.queueInputBuffer(inIdx, 0, sampleSize, sampleTime, 0)
-                                extractor.advance()
+                            val inBuf = dec.getInputBuffer(inIdx)
+                            if (inBuf != null) {
+                                val sampleSize = extractor.readSampleData(inBuf, 0)
+                                val sampleTime = extractor.sampleTime
+                                if (sampleSize < 0 || sampleTime > maxDurationUs + 250_000L) {
+                                    dec.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                    decInDone = true
+                                } else {
+                                    dec.queueInputBuffer(inIdx, 0, sampleSize, sampleTime, 0)
+                                    extractor.advance()
+                                }
                             }
                         }
                     }
-                    val outIdx = decoder.dequeueOutputBuffer(decInfo, 10_000L)
+                    val outIdx = dec.dequeueOutputBuffer(decInfo, 10_000L)
                     if (outIdx >= 0) {
-                        val outBuf = decoder.getOutputBuffer(outIdx)
+                        val outBuf = dec.getOutputBuffer(outIdx)
                         if (outBuf != null && decInfo.size > 0) {
                             val arr = ByteArray(decInfo.size)
                             outBuf.position(decInfo.offset)
@@ -251,17 +248,16 @@ object NativeVideoHelper {
                             val pct = 20 + ((decInfo.presentationTimeUs.toFloat() / maxOf(1L, maxDurationUs)) * 35f).toInt().coerceIn(0, 35)
                             onProgress(pct, "Ses dönüştürülüyor...")
                         }
-                        decoder.releaseOutputBuffer(outIdx, false)
+                        dec.releaseOutputBuffer(outIdx, false)
                         if ((decInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) decOutDone = true
                     }
                 }
             }
 
-            // Signal EOS to AAC encoder
-            val eosIdx = encoder.dequeueInputBuffer(15_000L)
+            val eosIdx = enc.dequeueInputBuffer(15_000L)
             if (eosIdx >= 0) {
                 val ptsUs = (totalPcmBytesWritten * 1_000_000L) / (sampleRate.toLong() * bytesPerSampleFrame.toLong())
-                encoder.queueInputBuffer(eosIdx, 0, 0, ptsUs, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                enc.queueInputBuffer(eosIdx, 0, 0, ptsUs, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
             }
             drainEncoder(true)
             return muxStarted && tempM4aFile.exists() && tempM4aFile.length() > 100L
@@ -269,10 +265,10 @@ object NativeVideoHelper {
             return false
         } finally {
             try { extractor.release() } catch (_: Exception) {}
-            try { decoder?.stop(); decoder?.release() } catch (_: Exception) {}
-            try { encoder?.stop(); encoder?.release() } catch (_: Exception) {}
-            try { muxer?.stop() } catch (_: Exception) {}
-            try { muxer?.release() } catch (_: Exception) {}
+            try { decoderRef?.stop(); decoderRef?.release() } catch (_: Exception) {}
+            try { encoderRef?.stop(); encoderRef?.release() } catch (_: Exception) {}
+            try { muxerRef?.stop() } catch (_: Exception) {}
+            try { muxerRef?.release() } catch (_: Exception) {}
         }
     }
 
@@ -281,15 +277,15 @@ object NativeVideoHelper {
         videoUri: Uri,
         startMs: Long,
         endMs: Long,
-        audioMode: String, // "keep" | "mute" | "replace"
+        audioMode: String,
         extAudioUri: Uri?,
         outFile: File,
         onProgress: (Int, String) -> Unit
     ): Pair<Boolean, String> {
         val vExtractor = MediaExtractor()
-        var extAudioExtractor: MediaExtractor? = null
-        var tempAacFile: File? = null
-        var muxer: MediaMuxer? = null
+        var extAudioExtractorRef: MediaExtractor? = null
+        var tempAacFileRef: File? = null
+        var muxerRef: MediaMuxer? = null
         try {
             onProgress(5, "Video analiz ediliyor...")
             val mmr = MediaMetadataRetriever()
@@ -329,41 +325,44 @@ object NativeVideoHelper {
                 }
 
                 val readyUri = if (needTranscode) {
-                    tempAacFile = File(ctx.cacheDir, "et_tmp_aac_${System.currentTimeMillis()}.m4a")
-                    val okEnc = transcodeAudioToAacM4a(ctx, extAudioUri, targetDurUs, tempAacFile, onProgress)
+                    val tmpF = File(ctx.cacheDir, "et_tmp_aac_${System.currentTimeMillis()}.m4a")
+                    tempAacFileRef = tmpF
+                    val okEnc = transcodeAudioToAacM4a(ctx, extAudioUri, targetDurUs, tmpF, onProgress)
                     if (!okEnc) return Pair(false, "Seçilen ses dosyası AAC formatına dönüştürülemedi.")
-                    Uri.fromFile(tempAacFile)
+                    Uri.fromFile(tmpF)
                 } else {
                     extAudioUri
                 }
 
-                extAudioExtractor = MediaExtractor()
-                if (readyUri.scheme == "file") {
-                    extAudioExtractor.setDataSource(readyUri.path!!)
+                val extEx = MediaExtractor()
+                extAudioExtractorRef = extEx
+                if (readyUri.scheme == "file" && readyUri.path != null) {
+                    extEx.setDataSource(readyUri.path!!)
                 } else {
-                    extAudioExtractor.setDataSource(ctx, readyUri, null)
+                    extEx.setDataSource(ctx, readyUri, null)
                 }
-                extTrackIn = findTrack(extAudioExtractor, "audio/")
+                extTrackIn = findTrack(extEx, "audio/")
                 if (extTrackIn < 0) return Pair(false, "Seçilen ses dosyasında ses kanalı bulunamadı.")
             }
 
             onProgress(58, "MP4 dosyası oluşturuluyor...")
-            muxer = MediaMuxer(outFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-            if (rotation in listOf(90, 180, 270)) muxer.setOrientationHint(rotation)
+            val mx = MediaMuxer(outFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            muxerRef = mx
+            if (rotation in listOf(90, 180, 270)) mx.setOrientationHint(rotation)
 
-            val vTrackOut = muxer.addTrack(vExtractor.getTrackFormat(vTrackIn))
+            val vTrackOut = mx.addTrack(vExtractor.getTrackFormat(vTrackIn))
             var aTrackOut = -1
+            val extExNonNull = extAudioExtractorRef
             if (audioMode == "keep" && aTrackIn >= 0) {
-                aTrackOut = muxer.addTrack(vExtractor.getTrackFormat(aTrackIn))
-            } else if (audioMode == "replace" && extAudioExtractor != null && extTrackIn >= 0) {
-                aTrackOut = muxer.addTrack(extAudioExtractor.getTrackFormat(extTrackIn))
+                aTrackOut = mx.addTrack(vExtractor.getTrackFormat(aTrackIn))
+            } else if (audioMode == "replace" && extExNonNull != null && extTrackIn >= 0) {
+                aTrackOut = mx.addTrack(extExNonNull.getTrackFormat(extTrackIn))
             }
-            muxer.start()
+            mx.start()
 
             val buffer = ByteBuffer.allocate(1024 * 1024)
             val info = MediaCodec.BufferInfo()
 
-            // 1) Copy Video track
             vExtractor.selectTrack(vTrackIn)
             vExtractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
             var baseVideoPtsUs = -1L
@@ -383,7 +382,7 @@ object NativeVideoHelper {
                     flags = flags or MediaCodec.BUFFER_FLAG_KEY_FRAME
                 }
                 info.flags = flags
-                muxer.writeSampleData(vTrackOut, buffer, info)
+                mx.writeSampleData(vTrackOut, buffer, info)
                 lastVideoOutPtsUs = maxOf(lastVideoOutPtsUs, adjPts)
                 vExtractor.advance()
                 val pct = 60 + ((adjPts.toFloat() / maxOf(1L, targetDurUs)) * 22f).toInt().coerceIn(0, 22)
@@ -393,7 +392,6 @@ object NativeVideoHelper {
 
             val actualVideoDurUs = maxOf(500_000L, lastVideoOutPtsUs)
 
-            // 2) Copy Audio track (original or external)
             if (audioMode == "keep" && aTrackIn >= 0 && aTrackOut >= 0) {
                 val audioBaseUs = if (baseVideoPtsUs >= 0L) baseVideoPtsUs else startUs
                 vExtractor.selectTrack(aTrackIn)
@@ -408,19 +406,19 @@ object NativeVideoHelper {
                     info.size = sampleSize
                     info.presentationTimeUs = maxOf(0L, pts - audioBaseUs)
                     info.flags = if ((vExtractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
-                    muxer.writeSampleData(aTrackOut, buffer, info)
+                    mx.writeSampleData(aTrackOut, buffer, info)
                     vExtractor.advance()
                 }
                 vExtractor.unselectTrack(aTrackIn)
-            } else if (audioMode == "replace" && extAudioExtractor != null && extTrackIn >= 0 && aTrackOut >= 0) {
+            } else if (audioMode == "replace" && extExNonNull != null && extTrackIn >= 0 && aTrackOut >= 0) {
                 onProgress(86, "Ses videoya birleştiriliyor...")
-                extAudioExtractor.selectTrack(extTrackIn)
-                extAudioExtractor.seekTo(0L, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+                extExNonNull.selectTrack(extTrackIn)
+                extExNonNull.seekTo(0L, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
                 var baseExtPts = -1L
                 while (true) {
-                    val sampleSize = extAudioExtractor.readSampleData(buffer, 0)
+                    val sampleSize = extExNonNull.readSampleData(buffer, 0)
                     if (sampleSize < 0) break
-                    val pts = extAudioExtractor.sampleTime
+                    val pts = extExNonNull.sampleTime
                     if (pts < 0L) break
                     if (baseExtPts < 0L) baseExtPts = pts
                     val adjPts = maxOf(0L, pts - baseExtPts)
@@ -428,9 +426,9 @@ object NativeVideoHelper {
                     info.offset = 0
                     info.size = sampleSize
                     info.presentationTimeUs = adjPts
-                    info.flags = if ((extAudioExtractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
-                    muxer.writeSampleData(aTrackOut, buffer, info)
-                    extAudioExtractor.advance()
+                    info.flags = if ((extExNonNull.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+                    mx.writeSampleData(aTrackOut, buffer, info)
+                    extExNonNull.advance()
                 }
             }
 
@@ -440,10 +438,10 @@ object NativeVideoHelper {
             return Pair(false, e.message ?: "Video işlenirken hata oluştu.")
         } finally {
             try { vExtractor.release() } catch (_: Exception) {}
-            try { extAudioExtractor?.release() } catch (_: Exception) {}
-            try { muxer?.stop() } catch (_: Exception) {}
-            try { muxer?.release() } catch (_: Exception) {}
-            try { tempAacFile?.delete() } catch (_: Exception) {}
+            try { extAudioExtractorRef?.release() } catch (_: Exception) {}
+            try { muxerRef?.stop() } catch (_: Exception) {}
+            try { muxerRef?.release() } catch (_: Exception) {}
+            try { tempAacFileRef?.delete() } catch (_: Exception) {}
         }
     }
 }

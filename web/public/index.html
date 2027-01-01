@@ -25,7 +25,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
-  <script src="./sync-config.js?v=2027010190"></script>
+  <script src="./sync-config.js?v=2027010191"></script>
   <style>
     :root, html[data-theme="gece"] {
       --bg: #08111f; --surface: #0e1c30; --card: #12233c; --card2: #1a3052;
@@ -3182,6 +3182,168 @@
       max-height: 210px;
       object-fit: contain;
     }
+
+    /* ==================== v91: TAM EKRAN ÜRÜN YERLEŞTİRME + NET AYRAÇ ÇİZGİLERİ ==================== */
+    .place-fs-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 285;
+      background: #020617;
+      display: none;
+      flex-direction: column;
+      padding: calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+    .place-fs-modal.show { display: flex; }
+    .place-fs-topbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .place-fs-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    .place-fs-results {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 30;
+      background: #0b1526;
+      border: 1.5px solid #38bdf8;
+      border-radius: 12px;
+      max-height: 56dvh;
+      overflow-y: auto;
+      box-shadow: 0 14px 36px rgba(0,0,0,.78);
+      display: none;
+    }
+    .place-fs-results.show { display: block; }
+    .place-fs-res-row {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(148,163,184,.28);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .place-fs-res-row:nth-child(even) {
+      background: rgba(255,255,255,.025);
+    }
+    .place-fs-res-row:last-child {
+      border-bottom: none;
+    }
+    .place-fs-res-row:active {
+      background: rgba(56,189,248,.18);
+    }
+    .place-fs-half {
+      flex: 1;
+      background: #ffffff;
+      color: #000000;
+      border-radius: 14px;
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+    }
+    .place-fs-half svg,
+    .place-fs-half canvas {
+      max-width: 100%;
+      height: auto;
+    }
+    .place-fs-guard {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      background: #0b1526;
+      border: 1px solid #1e3a5f;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .place-fs-guard .btn {
+      flex: 1;
+      min-height: 32px;
+      font-size: 11.5px;
+      padding: 2px 6px;
+    }
+    .place-drawer-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 295;
+      background: rgba(2,6,23,.82);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .place-drawer-bg.show { display: flex; }
+    .place-drawer-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 82dvh;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-bottom: none;
+      border-radius: 18px 18px 0 0;
+      padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .place-drawer-list {
+      overflow-y: auto;
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--input-bg);
+    }
+    .place-drawer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 11px;
+      border-bottom: 1px solid rgba(148,163,184,.25);
+      cursor: pointer;
+    }
+    .place-drawer-item:last-child { border-bottom: none; }
+    .place-drawer-item.active { background: rgba(16,185,129,.16); }
+    .place-bc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .place-bc-pill {
+      border: 1px solid #94a3b8;
+      background: #f1f5f9;
+      color: #0f172a;
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .place-bc-pill.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+    #placeSearchResults .search-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(148,163,184,.28);
+    }
+    #placeSearchResults .search-item:last-child { border-bottom: none; }
   </style>
 
 
@@ -5856,6 +6018,7 @@
             <button id="btnToggleBetaPlacementBody" class="btn btn-sm btn-primary" type="button">Kapat</button>
           </div>
           <div id="betaPlacementBody" class="collapsible-body open">
+            <button id="btnPlaceLaunchFullV91" class="btn btn-ok btn-block" type="button" style="min-height:50px; font-size:14.5px; margin-bottom:8px;">Tam Ekran Ürün Yerleştirmeyi Aç</button>
             <!-- ÜST YARI: ÜRÜN ARAMA + MİKROFON + ÜRÜN BARKODU -->
             <div id="placeTopHalf" class="place-split-card">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -5897,9 +6060,11 @@
                 <input id="placeNewName" class="input" placeholder="Görünen ad (ör: Soğuk Dolap 2, Raf A3)" maxlength="60" style="min-height:36px; margin-bottom:6px;" />
                 <div class="row" style="gap:6px; margin-bottom:6px;">
                   <input id="placeNewCode" class="input" placeholder="Kod değeri (QR / Barkod)" maxlength="100" style="flex:1; min-height:36px;" />
-                  <select id="placeNewFmt" class="input" style="width:108px; min-height:36px; font-size:12px !important;">
-                    <option value="QR" selected>QR Kod</option>
-                    <option value="CODE128">Barkod</option>
+                  <select id="placeNewFmt" class="input" style="width:124px; min-height:36px; font-size:12px !important;">
+                    <option value="CODE39" selected>CODE39 (Raf)</option>
+                    <option value="CODE128">CODE128</option>
+                    <option value="QR">QR Kod</option>
+                    <option value="EAN13">EAN-13</option>
                   </select>
                 </div>
                 <label id="placeAdminLockRow" class="remember-row" style="display:none; margin:0 0 6px; font-size:12px;">
@@ -6722,15 +6887,69 @@
   </div>
 
 
-  <!-- ÜRÜN YERLEŞTİRME TAM EKRAN ÇİFT BARKOD MODALI (v90) -->
+  <!-- ÜRÜN YERLEŞTİRME TAM EKRAN ÇİFT BARKOD EKRANI (v91 — SADECE TAM EKRAN, CODE39 KORUMALI) -->
   <div id="placeFsModal" class="place-fs-modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-shrink:0;">
-      <strong style="color:#f8fafc; font-size:13.5px;">Ürün Yerleştirme — Çift Kod</strong>
-      <button id="btnClosePlaceFs" class="btn btn-sm btn-danger" type="button" style="min-height:34px; padding:0 14px;">Kapat</button>
+    <div class="place-fs-topbar">
+      <div class="place-fs-search-wrap">
+        <input id="placeFsSearchInput" class="input" placeholder="Ürün adı, barkod veya SKU ara..." autocomplete="off" style="min-height:42px; padding-right:34px; background:#0b1526; color:#f8fafc; border-color:#334155;" />
+        <button id="btnPlaceFsClear" type="button" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:transparent; border:none; color:#94a3b8; font-size:19px; width:30px; height:30px; cursor:pointer; display:none;">&times;</button>
+        <div id="placeFsSearchResults" class="place-fs-results"></div>
+      </div>
+      <button id="btnPlaceFsMic" class="btn btn-mic-inline" type="button" title="Sesle Ürün Ara" style="min-height:42px; min-width:42px;"><svg class="ic"><use href="#ic-mic"/></svg></button>
+      <button id="btnPlaceFsOpenDrawer" class="btn btn-sm btn-ok" type="button" style="min-height:42px; padding:0 10px; font-size:12px;">Raf Seç</button>
+      <button id="btnClosePlaceFs" class="btn btn-sm btn-danger" type="button" style="min-height:42px; padding:0 11px; font-size:12px;">Kapat</button>
     </div>
+
     <div id="placeFsProdHalf" class="place-fs-half"></div>
-    <div class="place-fs-guard">ÜRÜN (ÜST)  |  RAF / DOLAP (ALT)</div>
+
+    <div class="place-fs-guard">
+      <button id="btnPlaceFsModeBoth" class="btn btn-sm btn-primary" type="button">İkisi Açık</button>
+      <button id="btnPlaceFsModeProd" class="btn btn-sm" type="button">Sadece Ürün</button>
+      <button id="btnPlaceFsModeShelf" class="btn btn-sm" type="button">Sadece Raf</button>
+    </div>
+
     <div id="placeFsShelfHalf" class="place-fs-half"></div>
+  </div>
+
+  <!-- TAM EKRAN RAF / DOLAP SEÇİCİ & YENİ RAF KAYDET ÇEKMECESİ (v91) -->
+  <div id="placeFsShelfDrawer" class="place-drawer-bg">
+    <div class="place-drawer-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong style="font-size:14.5px; color:var(--ok);">Raf / Dolap Seç veya Ekle</strong>
+        <div class="row" style="gap:5px;">
+          <button id="btnPlaceDrwToggleAdd" class="btn btn-sm btn-ok" type="button" style="min-height:32px; font-size:11.5px;">+ Yeni Raf</button>
+          <button id="btnPlaceDrwClose" class="btn btn-sm" type="button" style="min-height:32px; padding:0 10px;">Kapat</button>
+        </div>
+      </div>
+
+      <div id="placeDrwAddForm" class="sub-block" style="display:none; border-color:var(--ok); padding:9px; margin:0;">
+        <input id="placeDrwNewName" class="input" placeholder="Görünen ad (ör: İçecek Rafı, Soğuk Dolap 2)" maxlength="60" style="min-height:36px; margin-bottom:6px;" />
+        <div class="row" style="gap:6px; margin-bottom:6px;">
+          <input id="placeDrwNewCode" class="input" placeholder="Barkod / QR değeri (ör: D10-02-D11)" maxlength="100" style="flex:1; min-height:36px;" />
+          <select id="placeDrwNewFmt" class="input" style="width:124px; min-height:36px; font-size:12px !important;">
+            <option value="CODE39" selected>CODE39 (Raf)</option>
+            <option value="CODE128">CODE128</option>
+            <option value="QR">QR Kod</option>
+            <option value="EAN13">EAN-13</option>
+          </select>
+        </div>
+        <label id="placeDrwAdminLockRow" class="remember-row" style="display:none; margin:0 0 6px; font-size:12px;">
+          <input id="chkPlaceDrwAdminLock" type="checkbox" checked />
+          <span>Depo Geneli Sabitle (Tüm personelde görünsün — Admin)</span>
+        </label>
+        <div class="grid2" style="gap:6px;">
+          <button id="btnPlaceDrwSave" class="btn btn-sm btn-ok" type="button" style="min-height:36px;">Kaydet &amp; Seç</button>
+          <button id="btnPlaceDrwCancel" class="btn btn-sm" type="button" style="min-height:36px;">Vazgeç</button>
+        </div>
+      </div>
+
+      <div class="grid2" style="gap:6px;">
+        <button id="btnPlaceDrwSrcStore" class="btn btn-sm btn-primary" type="button" style="min-height:36px; font-size:12px;">Depo Raf / Dolapları</button>
+        <button id="btnPlaceDrwSrcCustom" class="btn btn-sm" type="button" style="min-height:36px; font-size:12px;">Yerleştirme Kodları</button>
+      </div>
+      <input id="placeDrwFilter" class="input" placeholder="Raf / dolap adı veya kodu ara..." autocomplete="off" style="min-height:38px; font-size:13px !important;" />
+      <div id="placeDrwList" class="place-drawer-list"></div>
+    </div>
   </div>
 
   <!-- TAM EKRAN BARKOD / QR -->
@@ -8389,7 +8608,7 @@
         const m = s.match(/\.(\d+)$/);
         return m ? ('v' + m[1]) : (s || 'v2');
       }
-      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2027.01.01.90');
+      const CUR_SHORT_VER = formatShortBuildVer(CFG.APP_BUILD || '2027.01.01.91');
       $('setupBuildBadge').textContent = 'Sürüm ' + CUR_SHORT_VER;
       $('adminBuildText').textContent = CUR_SHORT_VER + ' (' + (CFG.APP_BUILD || '') + ')';
 
@@ -40985,6 +41204,431 @@
       })();
 
       try { applyFeatureFlagsUI(); applyPanelCustomColors(); renderPanelColorPickerUI(); } catch (_) {}
+
+      // =========================================================================
+      // v91: TAM EKRAN ÜRÜN YERLEŞTİRME + CODE39/1D FORMAT KORUMA + NET AYRAÇLI ARAMA
+      // =========================================================================
+
+      function normalizePlacementFmtV91(rawFmt) {
+        const u = String(rawFmt || 'CODE39').trim().toUpperCase();
+        if (u === 'QR' || u === 'CODE39' || u === 'CODE128' || u === 'EAN13' || u === 'EAN8' || u === 'UPC') return u;
+        return 'CODE128';
+      }
+
+      function makePlacementBarcodeVisualV91(value, rawFmt, isLargeFocus) {
+        const fmt = normalizePlacementFmtV91(rawFmt);
+        const rawStr = String(value || '').trim();
+        const box = document.createElement('div');
+        box.style.cssText = 'display:flex;justify-content:center;align-items:center;width:100%;overflow:hidden;';
+        if (!rawStr) return box;
+
+        if (fmt === 'QR') {
+          return makeVisualCode(rawStr, 'QR', isLargeFocus ? 250 : 185);
+        }
+
+        const encVal = (fmt === 'CODE39') ? rawStr.toUpperCase() : rawStr;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.style.maxWidth = '100%';
+        svg.style.width = '100%';
+        svg.style.height = (isLargeFocus ? 168 : 114) + 'px';
+        box.appendChild(svg);
+        const bcOpts = {
+          format: fmt,
+          displayValue: false,
+          width: isLargeFocus ? 2.8 : 2.3,
+          height: isLargeFocus ? 156 : 104,
+          margin: 14,
+          lineColor: '#000000',
+          background: '#ffffff'
+        };
+        try {
+          if (window.JsBarcode) JsBarcode(svg, encVal, bcOpts);
+        } catch (_) {
+          try { if (window.JsBarcode) JsBarcode(svg, rawStr, { ...bcOpts, format: 'CODE128' }); } catch (__) {}
+        }
+        return box;
+      }
+
+      // Eski panel içi önizlemeyi de CODE39 korumalı hale getir
+      renderPlaceShelfStageV90 = function() {
+        const stage = $('placeShelfCodeStage');
+        if (!stage) return;
+        if (!placeSelectedShelfV90 || !placeSelectedShelfV90.code) {
+          stage.innerHTML = '<div style="color:#64748b; font-size:12.5px; font-weight:700;">Alttan bir raf / dolap kodu seçin — burada sabit kalır</div>';
+          return;
+        }
+        const sh = placeSelectedShelfV90;
+        const fmt = normalizePlacementFmtV91(sh.format || 'CODE39');
+        stage.innerHTML = '';
+        const title = document.createElement('div');
+        title.style.cssText = 'font-size:13.5px;font-weight:900;color:#0f172a;margin-bottom:4px;';
+        title.textContent = sh.name + (sh.group ? (' (' + sh.group + ')') : '');
+        stage.appendChild(title);
+        stage.appendChild(makePlacementBarcodeVisualV91(sh.code, fmt, false));
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:12.5px;font-weight:800;color:#334155;margin-top:3px;letter-spacing:.6px;';
+        sub.textContent = sh.code + ' • [' + fmt + ']';
+        stage.appendChild(sub);
+      };
+
+      let placeFsModeV91 = 'both';       // 'both' | 'prod' | 'shelf'
+      let placeDrwSourceV91 = 'store';   // 'store' | 'custom'
+      let placePrevSecIdV91 = 'secRks';
+
+      function applyPlaceFsModeV91(mode) {
+        placeFsModeV91 = mode;
+        const pH = $('placeFsProdHalf');
+        const sH = $('placeFsShelfHalf');
+        if (pH) pH.style.display = (mode === 'shelf') ? 'none' : 'flex';
+        if (sH) sH.style.display = (mode === 'prod') ? 'none' : 'flex';
+        if ($('btnPlaceFsModeBoth')) $('btnPlaceFsModeBoth').className = 'btn btn-sm ' + (mode === 'both' ? 'btn-primary' : '');
+        if ($('btnPlaceFsModeProd')) $('btnPlaceFsModeProd').className = 'btn btn-sm ' + (mode === 'prod' ? 'btn-primary' : '');
+        if ($('btnPlaceFsModeShelf')) $('btnPlaceFsModeShelf').className = 'btn btn-sm ' + (mode === 'shelf' ? 'btn-primary' : '');
+        renderPlaceFsStagesV91();
+      }
+
+      function renderPlaceFsStagesV91() {
+        const topH = $('placeFsProdHalf');
+        const botH = $('placeFsShelfHalf');
+        if (!topH || !botH) return;
+        const bigProd = (placeFsModeV91 === 'prod');
+        const bigShelf = (placeFsModeV91 === 'shelf');
+
+        // 1) ÜST YARI — ÜRÜN BARKODU
+        topH.innerHTML = '';
+        if (placeSelectedProdV90 && placeSelectedBcV90) {
+          const p = placeSelectedProdV90;
+          const t1 = document.createElement('div');
+          t1.style.cssText = 'font-size:13.5px;font-weight:900;color:#0f172a;text-align:center;line-height:1.22;margin-bottom:4px;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;';
+          t1.textContent = p.name;
+          topH.appendChild(t1);
+
+          const bcs = Array.from(new Set([...(p.barcodes || []), p.sku].filter(Boolean)));
+          if (bcs.length > 1) {
+            const pills = document.createElement('div');
+            pills.className = 'place-bc-pills';
+            bcs.forEach(bc => {
+              const pb = document.createElement('button');
+              pb.type = 'button';
+              pb.className = 'place-bc-pill' + (bc === placeSelectedBcV90 ? ' active' : '');
+              pb.textContent = bc;
+              pb.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                placeSelectedBcV90 = bc;
+                renderPlaceFsStagesV91();
+                renderPlaceProdStageV90();
+                haptic('tick');
+              });
+              pills.appendChild(pb);
+            });
+            topH.appendChild(pills);
+          }
+
+          topH.appendChild(makePlacementBarcodeVisualV91(placeSelectedBcV90, 'CODE128', bigProd));
+          const s1 = document.createElement('div');
+          s1.style.cssText = 'font-size:15px;font-weight:900;letter-spacing:1.1px;color:#0f172a;margin-top:4px;';
+          s1.textContent = placeSelectedBcV90;
+          topH.appendChild(s1);
+        } else {
+          topH.innerHTML =
+            '<div style="color:#475569;font-size:14px;font-weight:800;text-align:center;">Üst kutudan ürün ara veya mikrofona bas</div>' +
+            '<div style="color:#64748b;font-size:12px;margin-top:4px;text-align:center;">Seçilen ürünün barkodu burada tam genişlikte açılır</div>';
+        }
+
+        // 2) ALT YARI — RAF / DOLAP KODU (CODE39 / CODE128 / QR ORİJİNAL FORMAT!)
+        botH.innerHTML = '';
+        if (placeSelectedShelfV90 && placeSelectedShelfV90.code) {
+          const sh = placeSelectedShelfV90;
+          const fmt = normalizePlacementFmtV91(sh.format || 'CODE39');
+          const t2 = document.createElement('div');
+          t2.style.cssText = 'font-size:14px;font-weight:900;color:#0f172a;text-align:center;margin-bottom:4px;';
+          t2.textContent = sh.name + (sh.group ? (' (' + sh.group + ')') : '');
+          botH.appendChild(t2);
+
+          botH.appendChild(makePlacementBarcodeVisualV91(sh.code, fmt, bigShelf));
+
+          const s2 = document.createElement('div');
+          s2.style.cssText = 'font-size:14px;font-weight:900;letter-spacing:.9px;color:#1e293b;margin-top:4px;';
+          s2.textContent = sh.code + '  [' + fmt + ']';
+          botH.appendChild(s2);
+        } else {
+          const emptyBtn = document.createElement('button');
+          emptyBtn.type = 'button';
+          emptyBtn.className = 'btn btn-ok';
+          emptyBtn.style.cssText = 'min-height:44px;padding:0 18px;font-size:13.5px;';
+          emptyBtn.textContent = 'Raf / Dolap Kodu Seç';
+          emptyBtn.addEventListener('click', openPlaceShelfDrawerV91);
+          botH.appendChild(emptyBtn);
+          const hint = document.createElement('div');
+          hint.style.cssText = 'color:#64748b;font-size:12px;margin-top:6px;text-align:center;';
+          hint.textContent = 'CODE39 raf barkodları orijinal CODE39 formatında açılır';
+          botH.appendChild(hint);
+        }
+      }
+
+      function runPlaceFsSearchV91() {
+        const inp = $('placeFsSearchInput');
+        const box = $('placeFsSearchResults');
+        if (!inp || !box) return;
+        const q = inp.value.trim();
+        if ($('btnPlaceFsClear')) $('btnPlaceFsClear').style.display = q ? 'block' : 'none';
+        if (!q) { box.classList.remove('show'); box.innerHTML = ''; return; }
+        const hits = searchCatalog(q, 24);
+        box.innerHTML = '';
+        if (!hits.length) {
+          box.innerHTML = '<div style="padding:14px;text-align:center;color:#94a3b8;font-size:13px;">Eşleşen ürün bulunamadı.</div>';
+          box.classList.add('show');
+          return;
+        }
+        hits.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'place-fs-res-row';
+          row.innerHTML =
+            '<div style="font-weight:800;font-size:13.5px;color:#f8fafc;line-height:1.3;">' + escHtml(p.name) + '</div>' +
+            '<div style="font-size:11.5px;color:#94a3b8;font-weight:700;">SKU: ' + escHtml(p.sku) + '  •  Barkod: ' + escHtml((p.barcodes && p.barcodes[0]) || p.sku) + '</div>';
+          row.addEventListener('click', () => {
+            placeSelectedProdV90 = p;
+            placeSelectedBcV90 = (p.barcodes && p.barcodes[0]) || p.sku || '';
+            inp.value = p.name;
+            box.classList.remove('show');
+            inp.blur();
+            renderPlaceFsStagesV91();
+            renderPlaceProdStageV90();
+            haptic('ok');
+          });
+          box.appendChild(row);
+        });
+        box.classList.add('show');
+      }
+
+      function renderPlaceShelfDrawerListV91() {
+        const listEl = $('placeDrwList');
+        if (!listEl) return;
+        const isAdm = !!(session && session.role === 'admin');
+        if ($('placeDrwAdminLockRow')) $('placeDrwAdminLockRow').style.display = isAdm ? 'flex' : 'none';
+        if ($('btnPlaceDrwSrcStore')) $('btnPlaceDrwSrcStore').className = 'btn btn-sm ' + (placeDrwSourceV91 === 'store' ? 'btn-primary' : '');
+        if ($('btnPlaceDrwSrcCustom')) $('btnPlaceDrwSrcCustom').className = 'btn btn-sm ' + (placeDrwSourceV91 === 'custom' ? 'btn-primary' : '');
+
+        const q = ($('placeDrwFilter') && $('placeDrwFilter').value || '').trim();
+        const toks = normTr(q).split(/\s+/).filter(Boolean);
+        const src = (placeDrwSourceV91 === 'custom')
+          ? getAllCustomPlacementCodesV90()
+          : (storeBarcodes || []).filter(x => x && x.code);
+
+        const matches = src.filter(x => {
+          if (!toks.length) return true;
+          const hay = normTr((x.name || '') + ' ' + (x.code || '') + ' ' + (x.group || '') + ' ' + (x.format || ''));
+          return toks.every(tk => hay.includes(tk));
+        });
+
+        listEl.innerHTML = '';
+        if (!matches.length) {
+          listEl.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">' +
+            (placeDrwSourceV91 === 'custom' ? 'Henüz özel yerleştirme kodu yok — üstten "+ Yeni Raf" ile ekle.' : 'Eşleşen depo raf/dolap kodu yok.') + '</div>';
+          return;
+        }
+        matches.slice(0, 120).forEach(item => {
+          const fmt = normalizePlacementFmtV91(item.format || 'CODE39');
+          const isSel = placeSelectedShelfV90 && placeSelectedShelfV90.code === item.code && placeSelectedShelfV90.name === item.name;
+          const row = document.createElement('div');
+          row.className = 'place-drawer-item' + (isSel ? ' active' : '');
+          const info = document.createElement('div');
+          info.style.cssText = 'min-width:0;flex:1;';
+          info.innerHTML =
+            '<div style="font-weight:800;font-size:13px;overflow-wrap:anywhere;">' + (item.adminLocked ? '[Sabit] ' : '') + escHtml(item.name) + '</div>' +
+            '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">' + escHtml(item.code) + '  •  <strong style="color:var(--accent);">' + escHtml(fmt) + '</strong>' + (item.group ? (' • ' + escHtml(item.group)) : '') + '</div>';
+          row.appendChild(info);
+
+          const acts = document.createElement('div');
+          acts.className = 'row';
+          acts.style.gap = '5px';
+          if (placeDrwSourceV91 === 'custom' && (!item.adminLocked || isAdm)) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn btn-sm btn-danger';
+            delBtn.style.cssText = 'min-height:32px;min-width:32px;padding:0;font-size:14px;';
+            delBtn.textContent = '×';
+            delBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (item.adminLocked) {
+                placementLockedCodesV90 = placementLockedCodesV90.filter(x => x.id !== item.id);
+                safeStorageSet('et_v2_placement_locked_v90', JSON.stringify(placementLockedCodesV90));
+                if (!IS_OFFLINE_ONLY) apiPost('savePlacementCodes', { codes: placementLockedCodesV90 }).catch(() => {});
+              } else {
+                placementLocalCodesV90 = placementLocalCodesV90.filter(x => x.id !== item.id);
+                safeStorageSet(PLACE_LOCAL_KEY_V90, JSON.stringify(placementLocalCodesV90));
+              }
+              if (isSel) { placeSelectedShelfV90 = null; renderPlaceFsStagesV91(); renderPlaceShelfStageV90(); }
+              renderPlaceShelfDrawerListV91();
+              renderPlaceShelfChipsV90();
+              showToast('Raf kodu silindi.');
+            });
+            acts.appendChild(delBtn);
+          }
+          const pickBtn = document.createElement('span');
+          pickBtn.className = 'btn btn-sm ' + (isSel ? 'btn-ok' : 'btn-primary');
+          pickBtn.style.cssText = 'min-height:32px;padding:0 11px;font-size:11.5px;';
+          pickBtn.textContent = isSel ? 'Seçili' : 'Seç';
+          acts.appendChild(pickBtn);
+          row.appendChild(acts);
+
+          row.addEventListener('click', () => {
+            placeSelectedShelfV90 = { ...item, format: fmt };
+            renderPlaceFsStagesV91();
+            renderPlaceShelfStageV90();
+            closePlaceShelfDrawerV91();
+            haptic('ok');
+          });
+          listEl.appendChild(row);
+        });
+      }
+
+      function openPlaceShelfDrawerV91() {
+        if ($('placeDrwFilter')) $('placeDrwFilter').value = '';
+        renderPlaceShelfDrawerListV91();
+        if ($('placeFsShelfDrawer')) $('placeFsShelfDrawer').classList.add('show');
+      }
+      function closePlaceShelfDrawerV91() {
+        if ($('placeFsShelfDrawer')) $('placeFsShelfDrawer').classList.remove('show');
+      }
+
+      function openPlaceFullscreenWorkspaceV91() {
+        if ($('placeFsSearchResults')) $('placeFsSearchResults').classList.remove('show');
+        if ($('placeFsSearchInput') && placeSelectedProdV90) $('placeFsSearchInput').value = placeSelectedProdV90.name || '';
+        applyPlaceFsModeV91(placeFsModeV91 || 'both');
+        if ($('placeFsModal')) $('placeFsModal').classList.add('show');
+        if (maxBrightOn && window.AndroidBridge && typeof window.AndroidBridge.setMaxBrightness === 'function') {
+          try { window.AndroidBridge.setMaxBrightness(true); } catch (_) {}
+        }
+      }
+
+      function closePlaceFullscreenWorkspaceV91() {
+        closePlaceShelfDrawerV91();
+        if ($('placeFsSearchResults')) $('placeFsSearchResults').classList.remove('show');
+        if ($('placeFsModal')) $('placeFsModal').classList.remove('show');
+        if (window.AndroidBridge && typeof window.AndroidBridge.setMaxBrightness === 'function') {
+          try { window.AndroidBridge.setMaxBrightness(false); } catch (_) {}
+        }
+        const act = document.querySelector('.section.active');
+        if (act && act.id === 'secBetaPlacement') {
+          const backSec = (placePrevSecIdV91 && placePrevSecIdV91 !== 'secBetaPlacement' && $(placePrevSecIdV91)) ? placePrevSecIdV91 : 'secRks';
+          switchMenu(backSec);
+        }
+      }
+
+      // Menüden Ürün Yerleştirme'ye basınca DOĞRUDAN TAM EKRAN AÇ!
+      const _origSwitchMenuV91 = switchMenu;
+      switchMenu = function(secId, skipScroll = false) {
+        const curAct = document.querySelector('.section.active');
+        if (curAct && curAct.id && curAct.id !== 'secBetaPlacement') {
+          placePrevSecIdV91 = curAct.id;
+        }
+        _origSwitchMenuV91(secId, skipScroll);
+        if (secId === 'secBetaPlacement') {
+          // Eski sayfa içi paneli gizli tut, doğrudan tam ekran çalışma modunu aç
+          if ($('placeTopHalf')) $('placeTopHalf').style.display = 'none';
+          if ($('placeBottomHalf')) $('placeBottomHalf').style.display = 'none';
+          const divBar = document.querySelector('#betaPlacementBody .place-divider-bar');
+          if (divBar) divBar.style.display = 'none';
+          openPlaceFullscreenWorkspaceV91();
+        }
+      };
+
+      // Olay bağlantıları (Tam Ekran + Çekmece + Mikrofon)
+      if ($('btnPlaceLaunchFullV91')) $('btnPlaceLaunchFullV91').addEventListener('click', openPlaceFullscreenWorkspaceV91);
+      if ($('btnClosePlaceFs')) {
+        const oldCl = $('btnClosePlaceFs');
+        const newCl = oldCl.cloneNode(true);
+        oldCl.parentNode.replaceChild(newCl, oldCl);
+        newCl.addEventListener('click', closePlaceFullscreenWorkspaceV91);
+      }
+      if ($('placeFsSearchInput')) {
+        $('placeFsSearchInput').addEventListener('input', runPlaceFsSearchV91);
+        $('placeFsSearchInput').addEventListener('focus', () => {
+          if ($('placeFsSearchInput').value.trim()) runPlaceFsSearchV91();
+        });
+        $('placeFsSearchInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const hits = searchCatalog($('placeFsSearchInput').value.trim(), 5);
+            if (hits.length === 1) {
+              placeSelectedProdV90 = hits[0];
+              placeSelectedBcV90 = (hits[0].barcodes && hits[0].barcodes[0]) || hits[0].sku || '';
+              $('placeFsSearchResults').classList.remove('show');
+              $('placeFsSearchInput').blur();
+              renderPlaceFsStagesV91();
+            }
+          }
+        });
+      }
+      if ($('btnPlaceFsClear')) {
+        $('btnPlaceFsClear').addEventListener('click', () => {
+          if ($('placeFsSearchInput')) { $('placeFsSearchInput').value = ''; $('placeFsSearchInput').focus(); }
+          if ($('placeFsSearchResults')) { $('placeFsSearchResults').classList.remove('show'); $('placeFsSearchResults').innerHTML = ''; }
+          $('btnPlaceFsClear').style.display = 'none';
+        });
+      }
+      if ($('btnPlaceFsMic')) $('btnPlaceFsMic').addEventListener('click', () => startMicDictationV71('placeFsSearchInput'));
+      if ($('btnPlaceFsOpenDrawer')) $('btnPlaceFsOpenDrawer').addEventListener('click', openPlaceShelfDrawerV91);
+      if ($('btnPlaceFsModeBoth')) $('btnPlaceFsModeBoth').addEventListener('click', () => applyPlaceFsModeV91('both'));
+      if ($('btnPlaceFsModeProd')) $('btnPlaceFsModeProd').addEventListener('click', () => applyPlaceFsModeV91('prod'));
+      if ($('btnPlaceFsModeShelf')) $('btnPlaceFsModeShelf').addEventListener('click', () => applyPlaceFsModeV91('shelf'));
+
+      if ($('btnPlaceDrwClose')) $('btnPlaceDrwClose').addEventListener('click', closePlaceShelfDrawerV91);
+      if ($('placeFsShelfDrawer')) $('placeFsShelfDrawer').addEventListener('click', (e) => { if (e.target === $('placeFsShelfDrawer')) closePlaceShelfDrawerV91(); });
+      if ($('btnPlaceDrwSrcStore')) $('btnPlaceDrwSrcStore').addEventListener('click', () => { placeDrwSourceV91 = 'store'; renderPlaceShelfDrawerListV91(); });
+      if ($('btnPlaceDrwSrcCustom')) $('btnPlaceDrwSrcCustom').addEventListener('click', () => { placeDrwSourceV91 = 'custom'; renderPlaceShelfDrawerListV91(); });
+      if ($('placeDrwFilter')) $('placeDrwFilter').addEventListener('input', renderPlaceShelfDrawerListV91);
+      if ($('btnPlaceDrwToggleAdd')) {
+        $('btnPlaceDrwToggleAdd').addEventListener('click', () => {
+          const f = $('placeDrwAddForm');
+          if (f) f.style.display = (f.style.display === 'none' || !f.style.display) ? 'block' : 'none';
+        });
+      }
+      if ($('btnPlaceDrwCancel')) $('btnPlaceDrwCancel').addEventListener('click', () => { if ($('placeDrwAddForm')) $('placeDrwAddForm').style.display = 'none'; });
+      if ($('btnPlaceDrwSave')) {
+        $('btnPlaceDrwSave').addEventListener('click', () => {
+          const nm = ($('placeDrwNewName') && $('placeDrwNewName').value || '').trim();
+          const cd = ($('placeDrwNewCode') && $('placeDrwNewCode').value || '').trim();
+          const fmt = normalizePlacementFmtV91(($('placeDrwNewFmt') && $('placeDrwNewFmt').value) || 'CODE39');
+          if (!nm || !cd) return showToast('Raf adı ve kod değeri zorunludur.');
+          if (blockProfanityIfFound(nm, cd)) return;
+          const isAdm = !!(session && session.role === 'admin');
+          const lockAll = isAdm && !!($('chkPlaceDrwAdminLock') && $('chkPlaceDrwAdminLock').checked);
+          const rec = { id: 'pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: nm, code: cd, format: fmt, group: 'Yerleştirme', adminLocked: lockAll };
+          if (lockAll) {
+            placementLockedCodesV90.unshift(rec);
+            safeStorageSet('et_v2_placement_locked_v90', JSON.stringify(placementLockedCodesV90));
+            if (!IS_OFFLINE_ONLY) apiPost('savePlacementCodes', { codes: placementLockedCodesV90 }).catch(() => {});
+          } else {
+            placementLocalCodesV90.unshift(rec);
+            safeStorageSet(PLACE_LOCAL_KEY_V90, JSON.stringify(placementLocalCodesV90));
+          }
+          placeSelectedShelfV90 = rec;
+          placeDrwSourceV91 = 'custom';
+          if ($('placeDrwNewName')) $('placeDrwNewName').value = '';
+          if ($('placeDrwNewCode')) $('placeDrwNewCode').value = '';
+          if ($('placeDrwAddForm')) $('placeDrwAddForm').style.display = 'none';
+          renderPlaceFsStagesV91();
+          renderPlaceShelfDrawerListV91();
+          closePlaceShelfDrawerV91();
+          playSound('kaydet'); haptic('ok');
+          showToast(lockAll ? ('Depo geneli ' + fmt + ' raf kodu kaydedildi.') : (fmt + ' raf kodu kaydedildi.'));
+        });
+      }
+
+      // Tam ekran mikrofon diktesini bağla
+      const _origOnVoiceV91 = window.__onNativeVoiceResult;
+      window.__onNativeVoiceResult = function(targetId, spokenText) {
+        if (targetId === 'placeFsSearchInput') {
+          if ($('placeFsSearchInput')) {
+            $('placeFsSearchInput').value = String(spokenText || '').trim();
+            runPlaceFsSearchV91();
+          }
+          return;
+        }
+        if (typeof _origOnVoiceV91 === 'function') return _origOnVoiceV91(targetId, spokenText);
+      };
     })();
   </script>
 </body>

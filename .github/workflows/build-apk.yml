@@ -169,7 +169,7 @@ jobs:
           {
             "versionCode": ${{ steps.ver.outputs.code }},
             "versionName": "${{ steps.ver.outputs.name }}",
-            "bridgeVer": 90,
+            "bridgeVer": 91,
             "hasNativePaddle": true,
             "apkUrl": "https://github.com/${{ github.repository }}/releases/download/v2-latest/El_Terminali_v2.apk"
           }
@@ -193,7 +193,7 @@ jobs:
           tag_name: v2-latest
           name: El Terminali v2 (Android APK v${{ steps.ver.outputs.name }})
           body: |
-            Otomatik derlenen güncel Android APK (v${{ steps.ver.outputs.name }} - Kod: ${{ steps.ver.outputs.code }} / Çekirdek v90).
+            Otomatik derlenen güncel Android APK (v${{ steps.ver.outputs.name }} - Kod: ${{ steps.ver.outputs.code }} / Çekirdek v91).
             PaddleOCR PP-OCRv4 (ONNX Runtime) + Native C++ Tesseract + Hibrit ML Kit Barkod/QR + 4 Widget + Kilit Ekranı + İkon RKS Rozeti.
           files: |
             dist/El_Terminali_v2.apk

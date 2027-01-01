@@ -457,6 +457,7 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+    @SuppressLint("MissingPermission")
     private fun startNativeDecibelInternal(): Boolean {
         if (dbMeterRunning) return true
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -468,7 +469,6 @@ class MainActivity : AppCompatActivity() {
             val sr = 16000
             val minBuf = AudioRecord.getMinBufferSize(sr, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val bufSize = maxOf(minBuf, 2048)
-            @SuppressLint("MissingPermission")
             val ar = AudioRecord(
                 MediaRecorder.AudioSource.MIC,
                 sr,
@@ -605,7 +605,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun saveTempFileToDownloads(tempFile: File, finalName: String, mimeType: String): Pair<Uri?, String> {
-        val safeName = finalName.replace(Regex("[^A-Za-z0-9._\-ğüşöçıİĞÜŞÖÇ ]"), "_")
+        val safeName = finalName.replace(Regex("[^A-Za-z0-9._\\-ğüşöçıİĞÜŞÖÇ ]"), "_")
         val displayPath = "İndirilenler/ElTerminali/$safeName"
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -1138,7 +1138,7 @@ class MainActivity : AppCompatActivity() {
                 put("isApk", true)
                 put("versionName", BuildConfig.VERSION_NAME)
                 put("versionCode", BuildConfig.VERSION_CODE)
-                put("bridgeVer", 90)
+                put("bridgeVer", 91)
                 put("hasNativeTesseract", true)
                 put("hasNativePaddle", true)
                 put("hasNativePedometer", true)
@@ -1298,25 +1298,25 @@ class MainActivity : AppCompatActivity() {
                             val qe = JSONObject.quote(errJson)
                             webView.evaluateJavascript("if(window.__onNativeVideoDone) window.__onNativeVideoDone($qe);", null)
                         }
-                        return@Thread
-                    }
-                    val cleanBase = outBaseName.ifBlank { "Video" }.replace(Regex("[^A-Za-z0-9._\-ğüşöçıİĞÜŞÖÇ ]"), "_").take(45)
-                    val finalFileName = "${cleanBase}_duzenli_${System.currentTimeMillis() % 10000}.mp4"
-                    val (savedUri, displayPath) = saveTempFileToDownloads(tmpOut, finalFileName, "video/mp4")
-                    val info = JSONObject().apply {
-                        put("ok", savedUri != null)
-                        put("fileName", finalFileName)
-                        put("displayPath", displayPath)
-                        put("uriStr", savedUri?.toString() ?: "")
-                        put("mimeType", "video/mp4")
-                        if (savedUri == null) put("error", "Video İndirilenler klasörüne yazılamadı.")
-                    }.toString()
-                    runOnUiThread {
-                        val qInfo = JSONObject.quote(info)
-                        if (savedUri != null) {
-                            webView.evaluateJavascript("if(window.__onNativeFileSaved) window.__onNativeFileSaved($qInfo);", null)
+                    } else {
+                        val cleanBase = outBaseName.ifBlank { "Video" }.replace(Regex("[^A-Za-z0-9._\\-ğüşöçıİĞÜŞÖÇ ]"), "_").take(45)
+                        val finalFileName = "${cleanBase}_duzenli_${System.currentTimeMillis() % 10000}.mp4"
+                        val (savedUri, displayPath) = saveTempFileToDownloads(tmpOut, finalFileName, "video/mp4")
+                        val info = JSONObject().apply {
+                            put("ok", savedUri != null)
+                            put("fileName", finalFileName)
+                            put("displayPath", displayPath)
+                            put("uriStr", savedUri?.toString() ?: "")
+                            put("mimeType", "video/mp4")
+                            if (savedUri == null) put("error", "Video İndirilenler klasörüne yazılamadı.")
+                        }.toString()
+                        runOnUiThread {
+                            val qInfo = JSONObject.quote(info)
+                            if (savedUri != null) {
+                                webView.evaluateJavascript("if(window.__onNativeFileSaved) window.__onNativeFileSaved($qInfo);", null)
+                            }
+                            webView.evaluateJavascript("if(window.__onNativeVideoDone) window.__onNativeVideoDone($qInfo);", null)
                         }
-                        webView.evaluateJavascript("if(window.__onNativeVideoDone) window.__onNativeVideoDone($qInfo);", null)
                     }
                 } catch (e: Exception) {
                     val errJson = JSONObject().apply { put("ok", false); put("error", e.message ?: "Hata") }.toString()

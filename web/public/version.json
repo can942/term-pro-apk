@@ -1,6 +1,6 @@
 {
   "version": "v2",
-  "build": "2027.01.01.90",
-  "shortVer": "v90",
-  "notes": "v90: Yeni Ürün Yerleştirme BETA (üstte ürün barkodu + altta özel kayıtlı raf/dolap çift barkod ekranı & tam ekran odak), Desibel Ölçer yerel Android mikrofon düzeltmesi, Açı Ölçer canlı Kamera İletkisi (3 noktalı sürüklenebilir açı kolu + flaş + dondur), Ses Kırpıcı için ayrı Sesler klasörü ve sade siyah kapak, ve yeni Video Kırpıcı & Videoya Ses Ekleme BETA (MP4)."
+  "build": "2027.01.01.91",
+  "shortVer": "v91",
+  "notes": "v91: GitHub Actions APK derleme hataları (MainActivity illegal escape + return@Thread + NativeVideoHelper smart-cast) tamamen giderildi; Ürün Yerleştirme artık doğrudan Tam Ekran Çift Barkod modunda açılır, arama sonuçlarına net ayraç çizgileri eklendi ve CODE39 raf barkodları artık QR'a çevrilmeden orijinal CODE39 formatında açılır."
 }
